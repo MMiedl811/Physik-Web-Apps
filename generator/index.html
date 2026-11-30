@@ -33,14 +33,20 @@
     <section class="card apparatus" aria-labelledby="apparatus-title">
       <div class="card-head"><h2 id="apparatus-title">Der Generator</h2><span id="motionState">Momentaufnahme</span></div>
       <div class="transport" aria-label="Drehung steuern"><button id="run" class="primary">Start</button><button id="step">Schritt +15°</button><output id="sceneAngle" aria-label="Aktueller Drehwinkel">θ = 45°</output></div>
-      <div class="view-controls" aria-label="3D-Ansicht"><button data-view="space" aria-pressed="true">Räumlich</button><button data-view="front" aria-pressed="false">Vorne</button><button data-view="top" aria-pressed="false">Von oben</button><button data-view="contacts" aria-pressed="false">Kontakte</button></div>
-      <fieldset class="overlays"><legend>In der Grafik anzeigen</legend><label><input id="showForce" type="checkbox">Lorentzkraft</label><label><input id="showMotion" type="checkbox" checked>Leiterbewegung</label><label><input id="showField" type="checkbox">Magnetfeld</label></fieldset>
-      <p id="viewHint" class="view-hint">Drehe die Spule mit Start oder untersuche eine Stellung mit Schritt +15°.</p>
+      <fieldset class="overlays"><legend class="visually-hidden">Pfeile in der Grafik</legend>
+        <label class="motion-key"><input id="showMotion" type="checkbox" checked><span id="motionSymbol" aria-hidden="true"></span>Leiterbewegung</label>
+        <label class="force-key"><input id="showForce" type="checkbox"><span id="forceSymbol" aria-hidden="true"></span>Lorentzkraft</label>
+        <label class="field-key"><input id="showField" type="checkbox"><span id="fieldSymbol" aria-hidden="true"></span>Magnetfeld</label>
+      </fieldset>
       <canvas id="scene" tabindex="0" aria-label="Drehbares 3D-Modell des Generators. Ziehen oder Pfeiltasten dreht die Ansicht; Plus und Minus zoomen."></canvas>
       <p class="small" id="driveNote">Die Hand treibt die Spule über Kurbel und Achse mechanisch an.</p>
-      <p class="small scene-help" id="sceneHelp">Ansicht ziehen · Pfeiltasten drehen · +/− zoomen. Magnetpole transparent; Achse elektrisch isoliert.</p>
+      <p class="small scene-help" id="sceneHelp">Ansicht ziehen oder mit Pfeiltasten drehen.</p>
       <p class="small" id="sceneMessage" hidden>3D ist hier nicht verfügbar. Die Funktionsskizze und alle Untersuchungen bleiben bedienbar.</p>
       <svg id="machine" viewBox="0 0 760 360" role="img" aria-labelledby="machineTitle machineDesc"><title id="machineTitle">Rotierende Spule im festen Magnetfeld</title><desc id="machineDesc">Schematische räumliche Ansicht. Nordpol links, Südpol rechts. Die Spule dreht sich um die senkrechte Achse.</desc></svg>
+      <div class="readouts"><div><span>In der Spule</span><output id="coilU"></output></div><div><span id="outerLabel">An den Bürsten (Wechselspannung)</span><output id="outerU"></output></div></div>
+      <p id="commonText" class="small"></p>
+      <div class="view-controls" aria-label="3D-Ansicht"><button data-view="space" aria-pressed="true">Räumlich</button><button data-view="front" aria-pressed="false">Vorne</button><button data-view="top" aria-pressed="false">Von oben</button><button data-view="contacts" aria-pressed="false">Kontakte</button></div>
+      <p id="viewHint" class="view-hint" hidden></p>
       <div class="pole-key" aria-label="Magnetpole"><span class="north"><b>N</b> Nordpol</span><span class="south"><b>S</b> Südpol</span></div>
       <div class="legend" id="sceneLegend"><span id="sideLegend" hidden><i class="copper"></i>A · <i class="teal"></i>B: Leiterseiten</span><span id="vectorLegend"></span></div>
       <section id="contactDetail" hidden aria-labelledby="contactTitle">
@@ -52,7 +58,7 @@
       </section>
     </section>
     <section class="card plot-card" aria-labelledby="plot-title"><div class="card-head"><h2 id="plot-title">Spannungen vergleichen</h2><span id="periodRead"></span></div>
-      <div class="plot-tools"><p id="plotHint">Markierte Punkte bei 0°, 90°, 180° und 270° anklicken: oben dieselbe Spulenstellung anzeigen.</p><label class="help-option"><input id="showStopHelp" type="checkbox">Erklärung beim Anklicken</label></div>
+      <div class="plot-tools"><p id="plotHint">Tippe auf einen Punkt, um die Spule in dieser Stellung zu sehen.</p><label class="help-option"><input id="showStopHelp" type="checkbox">Erklärung beim Anklicken</label></div>
       <div class="plot-surface" role="group" aria-label="Spannungsdiagramm mit vier wählbaren Stellungen" aria-describedby="plotHint">
       <svg id="plot" viewBox="0 0 760 270" role="img" aria-labelledby="plotSvgTitle"><title id="plotSvgTitle">Spannung beider Generatorarten über einer Umdrehung</title></svg>
       <button class="plot-hit" data-angle="0" aria-label="0 Grad: Stellung anzeigen"></button><button class="plot-hit" data-angle="90" aria-label="90 Grad: Stellung anzeigen"></button><button class="plot-hit" data-angle="180" aria-label="180 Grad: Stellung anzeigen"></button><button class="plot-hit" data-angle="270" aria-label="270 Grad: Stellung anzeigen"></button>
@@ -64,19 +70,20 @@
     <div class="right-stack">
     <section class="card controls" aria-labelledby="controls-title">
       <h2 id="controls-title">Untersuchen</h2>
-      <fieldset><legend>Betrachtungsweise</legend><div class="segments"><button data-carrier="positive" aria-pressed="false">Positive (+)</button><button data-carrier="electrons" aria-pressed="false">Elektronen (−)</button></div></fieldset>
-      <p id="carrierNote" class="small"></p>
       <fieldset><legend>Spannung abgreifen</legend><div class="segments"><button data-kind="ac" aria-pressed="true">Schleifringe<span>Wechselspannung</span></button><button data-kind="dc" aria-pressed="false">Kommutator<span>Gleichspannung</span></button></div></fieldset>
-      <fieldset><legend>Erklärung</legend><div class="segments"><button data-explanation="lorentz" aria-pressed="true">Lorentzkraft</button><button data-explanation="flux" aria-pressed="false">Spulenfläche</button></div></fieldset>
       <p class="small" id="pauseNote">Momentaufnahme bei eingestellter Drehzahl. „0 U/min“ zeigt den Stillstand.</p>
       <label for="angle">Drehwinkel θ <output id="angleRead">45°</output></label><input id="angle" type="range" min="0" max="360" step="1" value="45">
       <label for="rpm">Drehzahl <output id="rpmRead">12 U/min</output></label><input id="rpm" type="range" min="0" max="30" step="1" value="12">
       <button id="reverse" aria-pressed="false">Drehsinn umkehren</button>
-      <div class="readouts"><div><span>In der Spule</span><output id="coilU"></output></div><div><span>An den Bürsten</span><output id="outerU"></output></div></div>
       <p id="polarity" class="small"></p>
       <button id="reset">Zurücksetzen</button>
+      <details class="settings"><summary>Betrachtungsweise und Erklärung</summary>
+      <fieldset><legend>Betrachtungsweise</legend><div class="segments"><button data-carrier="positive" aria-pressed="false">Positive (+)</button><button data-carrier="electrons" aria-pressed="false">Elektronen (−)</button></div></fieldset>
+      <p id="carrierNote" class="small"></p>
+      <fieldset><legend>Erklärung</legend><div class="segments"><button data-explanation="lorentz" aria-pressed="true">Lorentzkraft</button><button data-explanation="flux" aria-pressed="false">Spulenfläche</button></div></fieldset>
+      </details>
     </section>
-    <section class="card explanation" aria-labelledby="explainTitle"><p class="eyebrow" id="explainLabel">LORENTZKRAFT & LADUNGSTRENNUNG</p><h2 id="explainTitle"></h2><p id="explainText"></p><div id="fluxReadout" class="flux-readout" hidden><span>Magnetischer Fluss je Windung</span><output id="fluxValue"></output><meter id="fluxMeter" min="-8" max="8" value="0" aria-label="Magnetischer Fluss in Milliweber"></meter></div><p id="positionText" class="observation"></p><p id="commonText"></p></section>
+    <section class="card explanation" aria-labelledby="explainTitle"><p class="eyebrow" id="explainLabel">LORENTZKRAFT & LADUNGSTRENNUNG</p><h2 id="explainTitle"></h2><p id="explainText"></p><div id="fluxReadout" class="flux-readout" hidden><span>Magnetischer Fluss je Windung</span><output id="fluxValue"></output><meter id="fluxMeter" min="-8" max="8" value="0" aria-label="Magnetischer Fluss in Milliweber"></meter></div><p id="positionText" class="observation"></p></section>
     </div>
     <details class="card notes"><summary>Entdecken, Modell & Quellen</summary><div class="notes-grid"><div><h3>Probiere es aus</h3><ol><li>Stelle 0°, 90°, 180° und 270° ein. Wann ist die Spannung null, wann maximal?</li><li>Wechsle zum Kommutator. Was ändert sich innen, was außen?</li><li>Verdopple die Drehzahl. Vergleiche Spannungshöhe und Umlaufdauer.</li><li>Halte die Spule mit 0 U/min an. Reicht eine bestimmte Stellung allein für Induktion?</li></ol></div><div><h3>Was dieses Modell zeigt</h3><p>Vorgegebene, gleichmäßige Drehung in einem homogenen, konstanten Magnetfeld. Die Grafik zeigt eine repräsentative Windung; berechnet wird eine Spule mit 100 Windungen, 200 cm² Fläche je Windung und 0,4 T.</p><p>Wir messen idealisiert hochohmig: nahezu kein Laststrom. Eine Ladungsverschiebung erzeugt Spannung; ein dauerhafter Strom benötigt einen geschlossenen Stromkreis. Verluste, Selbstinduktion, Bürstenfunken und Lastbremsung sind nicht modelliert. Die Kontaktlücke am Kommutator ist zur Sichtbarkeit vergrößert; gerechnet wird mit idealem Umschalten im Nulldurchgang.</p><p>Mechanische Energie → elektrische Energie, sobald ein Verbraucher angeschlossen ist. Dafür muss der Antrieb Arbeit leisten.</p></div><div><h3>Vertiefung: Fluss und Vorzeichen</h3><p>θ ist der orientierte Drehwinkel der Flächennormalen n gegenüber B. Die positive Umlaufrichtung führt an A nach unten und an B nach oben. U₁₂ zählt Spulenende 1 gegen 2; Uₓᵧ zählt Bürste X gegen Y.</p><p class="formula">Φ = B · A · cos θ<br>U₁₂ = −N · dΦ/dt = N · B · A · ω · sin θ</p><p>Der Kommutator vertauscht 1 und 2 bei jedem halben Umlauf. Bei umgekehrtem Drehsinn wechselt auch die Polung der pulsierenden Gleichspannung.</p><h3>Fachliche Orientierung</h3><a href="https://www.leifiphysik.de/elektrizitaetslehre/induktion-generator-und-transformator/versuche/generator-simulation-von-walter-fendt" target="_blank" rel="noopener">LEIFI: Generator (Walter Fendt) ↗</a><a href="https://www.leifiphysik.de/elektrizitaetslehre/induktion-und-transformator/grundwissen/generator-und-motorprinzip" target="_blank" rel="noopener">LEIFI: Generator- und Motorprinzip ↗</a><a href="https://www.leifiphysik.de/elektrizitaetslehre/elektromagnetische-induktion/grundwissen/induktion-durch-aenderung-der-winkelweite" target="_blank" rel="noopener">LEIFI: Änderung der Winkelweite ↗</a><p class="small">Eigene Grafik, Texte und Umsetzung; keine Übernahme der LEIFI-Abbildungen oder der Fendt-Simulation.</p></div></div></details>
   </main>

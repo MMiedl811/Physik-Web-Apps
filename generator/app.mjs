@@ -1,8 +1,12 @@
 import { defaults, sample, advance, wrap, radians, parameters, carrierForceA } from './model.mjs';
 import {checkpointExplanation,checkpointAngles} from './checkpoints.mjs';
-import {vectorMath,vectorSVG} from './vectors.mjs';
+import {vectorMath,vectorColors} from './vectors.mjs';
 
 const $ = id => document.getElementById(id);
+for(const [id,key,symbol] of [['motionSymbol','motion','v'],['forceSymbol','force','F'],['fieldSymbol','field','B']]){
+  $(id).style.color=vectorColors[key];
+  $(id).innerHTML=vectorMath(symbol);
+}
 const state = { ...defaults, running: false };
 let scene=null;
 const fmt = (n, digits = 2) => (Math.abs(n) < 1e-9 ? 0 : n).toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -29,14 +33,13 @@ function magnet(x, label, fill) {
   return poly(face,fill)+poly(side,label==='N'?'#f1c0c1':'#b9dac5')+poly(top,label==='N'?'#f5d6d6':'#d5eadd')+poly(front,label==='N'?'#f9eeee':'#eef7f1')+text(center[0],center[1]+11,label,'text-anchor="middle" class="big"');
 }
 function machine(m) {
-  const force=carrierForceA(m,state.carrier),forceLabel=state.carrier==='positive'?'F₊':'Fₑ';
+  const force=carrierForceA(m,state.carrier);
   $('machine').dataset.forceA=String(force);
   const r=m.sideA, at=(factor,y)=>[r[0]*factor,y,r[2]*factor];
   const title='<title id="machineTitle">Rotierende Spule im festen Magnetfeld</title><desc id="machineDesc">Nordpol links, Südpol rechts. Leiterseite A ist kupferfarben, B türkis. Die Darstellung und alle Werte gehören zum gleichen Drehwinkel.</desc>';
   let out=title+magnet(-2.1,'N','#b54a4f')+magnet(1.62,'S','#22834d');
   if(state.showField){
-    for(const y of [-.55,0,.55])out+=arrow(project([-1.55,y,-.5]),project([1.5,y,-.5]),'#788e9d',2);
-    out+=vectorSVG(515,58,'B','#47545c');
+    for(const y of [-.55,0,.55])out+=arrow(project([-1.55,y,-.5]),project([1.5,y,-.5]),vectorColors.field,3);
   }
   out+=path3([[0,-1.15,0],[0,1.3,0]],'#8c8c95',3,'stroke-dasharray="7 7"');
   // The open winding is split into two colored sides; the gap is at its bottom.
@@ -47,7 +50,6 @@ function machine(m) {
   out+=path3([at(.24,-.8),at(1,-.8),at(1,.8),at(0,.8)],'#a84b0b',7);
   out+=path3([at(0,.8),at(-1,.8),at(-1,-.8),at(-.24,-.8)],'#08766f',7);
   const a=project(at(1,0)),b=project(at(-1,0));
-  if(state.showForce)out+=dot(a[0],a[1],'A','#a84b0b')+dot(b[0],b[1],'B','#08766f');
   const t1=project(at(.24,-.8)),t2=project(at(-.24,-.8));
   out+=path3([at(.24,-.8),at(.24,-1.2)],'#a84b0b',4)+path3([at(-.24,-.8),at(-.24,-1.2)],'#08766f',4);
   // Static labels identify coil ends without implying a permanent pole.
@@ -55,19 +57,19 @@ function machine(m) {
   if(state.contactDetail)out+=text(t1[0]+14,t1[1]+45,`1 ${sign===0?'':sign>0?'+':'−'}`,'style="font-size:23px;fill:#a84b0b"')+text(t2[0]-48,t2[1]+45,`2 ${sign===0?'':sign>0?'−':'+'}`,'style="font-size:23px;fill:#08766f"');
     if(state.showMotion&&m.omega!==0){
       const v=m.velocityA.map(x=>x/Math.abs(m.omega)*.57), tip=project([r[0]+v[0],0,r[2]+v[2]]);
-      out+=arrow(a,tip,'#315c8a',4)+vectorSVG(tip[0]+8,tip[1]+4,'v','#315c8a');
+      out+=arrow(a,tip,vectorColors.motion,4);
     }
     if(state.showForce&&force!==0){
       const tip=project(at(1,.48*force));
       const insetA=a[0]>380?-1:1;
-      out+=arrow([a[0]+22*insetA,a[1]],[tip[0]+22*insetA,tip[1]],'#6f3a9e',4)+vectorSVG(tip[0]+(insetA>0?30:-48),tip[1]+7,forceLabel,'#6f3a9e');
+      out+=arrow([a[0]+22*insetA,a[1]],[tip[0]+22*insetA,tip[1]],vectorColors.force,4);
       const btip=project(at(-1,-.48*force));
       const insetB=b[0]>380?-1:1;
-      out+=arrow([b[0]+22*insetB,b[1]],[btip[0]+22*insetB,btip[1]],'#6f3a9e',4)+vectorSVG(btip[0]+(insetB>0?30:-48),btip[1]+7,forceLabel,'#6f3a9e');
+      out+=arrow([b[0]+22*insetB,b[1]],[btip[0]+22*insetB,btip[1]],vectorColors.force,4);
     }
   if(state.explanation==='flux'){
     const tip=project(m.normal.map(x=>1.05*x));
-    out+=arrow(project([0,0,0]),tip,'#6f3a9e',4)+vectorSVG(tip[0]+12,tip[1]-7,'n','#6f3a9e');
+    out+=arrow(project([0,0,0]),tip,vectorColors.normal,4);
     // Small end-on inset: oriented normal, B, and the exact same rotation angle.
     out+=`<rect x="28" y="282" width="242" height="65" rx="12" fill="#f5f5f7"/>`;
     out+=text(42,308,'Fluss je Windung','class="minor"')+text(42,334,`${fmt(m.linkage/parameters.turns*1000,1)} mWb`,'style="font-size:22px;font-weight:600"');
@@ -160,8 +162,14 @@ function explain(m){
     $('explainText').textContent='Das Magnetfeld B bleibt gleich stark, auch die Spulenfläche A bleibt gleich groß. Beim Drehen ändert sich ihre Orientierung zum Feld. Dadurch ändert sich der magnetische Fluss durch die Spule. Nur eine zeitliche Änderung erzeugt Induktionsspannung.';
     $('positionText').textContent=still?'Stillstand: Der magnetische Fluss bleibt zeitlich konstant. Auch bei großem Fluss entsteht keine Spannung.':zero?'Die Flächennormale n ist parallel oder antiparallel zum Feld. Der Fluss hat einen Extremwert und ändert sich in diesem Moment nicht: U = 0.':peak?'Die Spulenfläche liegt parallel zum Magnetfeld: Der Fluss ist gerade null, seine zeitliche Änderung ist betragsmäßig maximal. Deshalb ist der Spannungsbetrag maximal.':`Fluss je Windung: ${fmt(m.linkage/parameters.turns*1000,1)} mWb. Entscheidend für die Spannung ist, wie schnell sich dieser Wert ändert, nicht wie groß er gerade ist.`;
   }
-  $('commonText').textContent=state.kind==='ac'?'Schleifringe verbinden dieselben Spulenenden stets mit denselben Bürsten. Daher wechselt die Spannung auch außen ihr Vorzeichen.':'Der Kommutator ändert die Spannungserzeugung in der Spule nicht. Er tauscht nur die äußeren Anschlüsse: Die Spannung pulsiert und wird nach jeder halben Umdrehung null.';
-  $('vectorLegend').innerHTML=[state.showMotion?`${vectorMath('v')}: Leiterbewegung`:null,state.showForce?`${vectorMath('F',positive?'+':'e')}: Kraft auf ${carriers}`:null,state.showField?`${vectorMath('B')}: Magnetfeld von N nach S`:null,state.explanation==='flux'?`${vectorMath('n')}: Flächennormale`:null].filter(Boolean).map(v=>`<span class="vector-entry">${v}</span>`).join(' ');
+  $('commonText').textContent=state.kind==='ac'?'Nach jeder halben Drehung kehrt sich die Polung um. Die Schleifringe geben diese Wechselspannung an die Bürsten weiter.':'Der Kommutator ändert die Spannungserzeugung in der Spule nicht. Er tauscht nur die äußeren Anschlüsse: Die Spannung pulsiert und wird nach jeder halben Umdrehung null.';
+  $('vectorLegend').hidden=state.explanation!=='flux';
+  $('vectorLegend').innerHTML=state.explanation==='flux'?`<span style="color:${vectorColors.normal}">${vectorMath('n')} Flächennormale</span>`:'';
+  const forceSymbol=state.carrier==='positive'?'+':'e';
+  if($('forceSymbol').dataset.chargeKind!==state.carrier){
+    $('forceSymbol').innerHTML=vectorMath('F',forceSymbol);
+    $('forceSymbol').dataset.chargeKind=state.carrier;
+  }
   $('sideLegend').hidden=!state.showForce;
 }
 function viewUI(){
@@ -171,6 +179,7 @@ function viewUI(){
   $('sceneLegend').hidden=state.contactDetail;
   document.querySelector('.explanation').hidden=state.contactDetail;
   $('driveNote').hidden=state.contactDetail;
+  $('viewHint').hidden=!state.contactDetail;
   $('viewHint').textContent=state.contactDetail?'Hier untersuchst du, wie die drehenden Spulenenden mit den ruhenden Bürsten verbunden bleiben. Nutze die Einzelschritte, um den Kontaktwechsel zu verfolgen.':state.view==='top'?'Blick entlang der Drehachse: Verfolge die Leiterbewegung relativ zum Magnetfeld.':state.view==='front'?'Die feste Vorderansicht hilft, Leiterbewegung und Kraftrichtung zu vergleichen.':'Starte die Drehung oder gehe mit Schritt +15° von Stellung zu Stellung. Blende die Pfeile einzeln ein.';
 }
 function onView(name){state.view=name;if(name!=='custom')state.contactDetail=name==='contacts';viewUI();if(state.carrier)render();}
@@ -183,7 +192,11 @@ function render(){
   document.querySelectorAll('[data-angle]').forEach(b=>{b.setAttribute('aria-pressed',String(Math.abs(wrap(state.angle)-Number(b.dataset.angle))<1e-8));b.setAttribute('aria-label',`${b.dataset.angle} Grad: Stellung anzeigen${state.showStopHelp?' und erklären':''}`);});
   viewUI();
   $('rpm').value=state.rpm;$('rpmRead').textContent=`${state.rpm} U/min`;
-  $('coilU').textContent=`${fmt(m.emf)} V`;$('outerU').textContent=`${fmt(outer)} V`;
+  $('coilU').textContent=`${fmt(m.emf)} V`;
+  $('outerU').textContent=`${fmt(outer)} V`;
+  $('outerLabel').textContent=state.kind==='ac'
+    ? 'An den Bürsten (Wechselspannung)'
+    : 'An den Bürsten (pulsierende Gleichspannung)';
   $('polarity').textContent=`U₁₂: Spulenende 1 gegen 2. Uₓᵧ: Bürste X gegen Y. ${state.direction<0?'Drehsinn umgekehrt.':''}`;
   $('run').textContent=state.running?'Pause':'Start';
   $('motionState').textContent=state.rpm===0?'Stillstand':state.running?'Drehung läuft':'Momentaufnahme';

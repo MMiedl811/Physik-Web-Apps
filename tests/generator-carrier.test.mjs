@@ -18,7 +18,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
       assert.equal(await p.evaluate(()=>!!document.activeElement.closest('#carrierDialog')),true);
       await p.waitForTimeout(180);
       if([1440,1024,820,390,720].includes(width))await p.locator('#carrierDialog').screenshot({path:`/tmp/generator-carrier-${name}-${width}-dialog.png`});
-      await p.locator('[data-choose-carrier=positive]').click();
+      await p.locator('[data-choose-carrier=positive]').click();await p.locator('.settings summary').click();
       await p.waitForFunction(()=>document.querySelector('#machine').hasAttribute('hidden'));
       assert.equal(await p.locator('#carrierDialog').isVisible(),false);
       assert.equal(await p.locator('[data-carrier=positive]').getAttribute('aria-pressed'),'true');
@@ -40,7 +40,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
             await p.locator(`[data-carrier=${carrier}]`).click();
           }
           if(explanation==='lorentz'){
-            assert.equal(await p.locator(`#vectorLegend math[aria-label="Vektor F ${carrier==='positive'?'+':'e'}"]`).count(),1);
+            assert.equal(await p.locator(`#forceSymbol math[aria-label="Vektor F ${carrier==='positive'?'+':'e'}"]`).count(),1);
             assert.match(await p.locator('#positionText').textContent(),carrier==='positive'?/nach oben, an B nach unten/:/nach unten, an B nach oben/);
           }
           assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

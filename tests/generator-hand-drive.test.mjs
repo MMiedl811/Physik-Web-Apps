@@ -9,7 +9,7 @@ for(const [name,engine]of Object.entries({chromium,webkit})){
   for(const [width,height]of [[1440,1000],[1024,768],[820,1180],[390,844]]){
    const p=await b.newPage({viewport:{width,height},hasTouch:true}),errors=[],failed=[],external=[];
    p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>failed.push(r.url()));p.on('request',r=>{if(!r.url().startsWith(base))external.push(r.url())});
-   await p.goto(base+'/generator/');await p.locator('[data-choose-carrier=electrons]').click();await p.waitForFunction(()=>document.querySelector('#scene').dataset.handVisible==='true');
+   await p.goto(base+'/generator/');await p.locator('[data-choose-carrier=electrons]').click();await p.locator('.settings summary').click();await p.waitForFunction(()=>document.querySelector('#scene').dataset.handVisible==='true');
    const pose=()=>p.locator('#scene').evaluate(e=>({hand:JSON.parse(e.dataset.handPosition),grip:JSON.parse(e.dataset.gripPosition),rotation:JSON.parse(e.dataset.handRotation),visible:e.dataset.handVisible}));
    for(const angle of [0,45,90,180,270,360]){
     await p.locator('#angle').fill(String(angle));const s=await pose();

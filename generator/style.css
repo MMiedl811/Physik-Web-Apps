@@ -21,3 +21,30 @@
 @media(max-width:480px){.help-option{width:100%}#positionDialog{padding:20px}}
 
 .plot-tools{margin:12px 0 4px}.plot-tools p{margin:0;font-size:14px;color:var(--muted)}.plot-surface{position:relative;margin-top:8px}.plot-hit{position:absolute;width:48px;min-width:48px;min-height:48px;transform:translateX(-50%);padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer}.plot-hit:hover,.plot-hit:active{background:rgba(0,102,204,.07)}.plot-hit:focus-visible{outline:3px solid var(--action);outline-offset:0;background:rgba(0,102,204,.04)}.checkpoint-dot{pointer-events:none}
+
+/* Keep the model, its arrow controls and output voltage together. */
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.workspace{grid-template-columns:minmax(0,1fr) 260px}
+.apparatus{padding:16px}
+.transport{margin:8px 0 6px}
+.transport #run{min-width:112px}
+.transport #run,.transport #step{min-height:48px}
+.overlays{display:flex;gap:4px 12px;margin:0 0 6px;padding:0;border:0}
+.overlays label{width:auto;min-width:48px;gap:6px;padding:6px 4px;border:0;border-radius:6px}
+.overlays label:has(input:checked){background:transparent}
+.overlays label:has(input:focus-visible){outline:3px solid var(--action);outline-offset:0}
+.overlays label span{display:inline-flex;min-width:16px;justify-content:center;font-size:17px}
+.overlays input{width:16px;height:16px}
+#scene{height:clamp(330px,min(48vw,53vh),510px);background:#f7f8fa;border:1px solid #dfe5ec}
+.view-controls{margin:8px 0;background:var(--paper);padding:2px;gap:4px;border-radius:12px}
+.view-controls button{border-color:transparent;background:transparent;padding:6px}
+.view-controls button[aria-pressed=true]{background:var(--surface);border-color:#93939d}
+.apparatus .readouts{margin:10px 0 6px}
+.apparatus .readouts>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+#commonText{margin:0 0 4px}
+.settings{margin-top:12px;border-top:1px solid var(--line)}
+.settings summary{display:list-item;min-height:48px;padding:12px 0;cursor:pointer}
+.settings[open] summary{margin-bottom:8px}
+#driveNote,.scene-help{margin:4px 0}
+@media(max-width:739px){.workspace{grid-template-columns:1fr}.plot-card{order:2}.controls{order:3}}
+@media(max-width:480px){.overlays{gap:0 8px}.overlays label{font-size:13px}.transport output{flex-basis:auto;margin-left:auto}.view-controls button{font-size:13px}}

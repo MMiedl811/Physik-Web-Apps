@@ -10,14 +10,14 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>failed.push(r.url()));p.on('request',r=>{if(!r.url().startsWith(base))external.push(r.url())});
    await p.goto(base+'/generator/');await p.locator('#carrierDialog').waitFor();
    assert.equal(await p.locator('[data-carrier][aria-pressed=true]').count(),0);await p.keyboard.press('Escape');assert.equal(await p.locator('#carrierDialog').isVisible(),true);
-   await p.locator('[data-choose-carrier=electrons]').click();await p.waitForFunction(()=>document.querySelector('#scene').dataset.motionVisible);
+   await p.locator('[data-choose-carrier=electrons]').click();await p.locator('.settings summary').click();await p.waitForFunction(()=>document.querySelector('#scene').dataset.motionVisible);
    const snapshot=async()=>[await p.locator('#angle').inputValue(),await p.locator('#rpm').inputValue(),await p.locator('#coilU').textContent(),await p.locator('#outerU').textContent()];
    const start=await snapshot();
    const visible=()=>p.locator('#scene').evaluate(e=>({force:e.dataset.forceVisible,motion:e.dataset.motionVisible,field:e.dataset.fieldVisible,poles:e.dataset.polesVisible}));
    assert.deepEqual(await visible(),{force:'false',motion:'true',field:'false',poles:'true'});
    assert.equal(await p.locator('#contactDetail').isVisible(),false);
    const rects=await p.locator('.apparatus').evaluate(e=>{const box=s=>{const r=e.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}};return {run:box('#run'),step:box('#step'),canvas:box('#scene'),views:box('.view-controls')}});
-   assert.ok(rects.run.bottom<=rects.canvas.top&&rects.step.bottom<=rects.canvas.top);assert.ok(rects.run.height>=56);
+   assert.ok(rects.run.bottom<=rects.canvas.top&&rects.step.bottom<=rects.canvas.top);assert.ok(rects.run.height>=48);
    async function layout(){const r=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,small:[...document.querySelectorAll('button,input,a,summary')].filter(e=>e.getClientRects().length&&(!e.closest('details:not([open])')||e.tagName==='SUMMARY')).filter(e=>{const r=(e.type==='checkbox'?e.closest('label'):e).getBoundingClientRect();return r.width<47.9||r.height<47.9}).map(e=>e.id||e.textContent)}));assert.equal(r.overflow,false);assert.deepEqual(r.small,[]);}
    await layout();await p.screenshot({path:`/tmp/generator-simplified-${name}-${width}-default.png`,fullPage:true});
    for(const [id,key]of [['showMotion','motion'],['showForce','force'],['showField','field']]){
@@ -44,9 +44,9 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
    assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(external,[]);console.log(name,width,'toggles, poles, transport, contact phases and state preservation PASS');await p.close();
   }
   const p=await browser.newPage();await p.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:get.call(this,type,...args)}});
-  await p.goto(base+'/generator/');await p.locator('[data-choose-carrier=positive]').click();await p.locator('#sceneMessage').waitFor();
-  await p.locator('#showMotion').uncheck();await p.locator('#showForce').check();assert.match(await p.locator('#machine').textContent(),/F₊/);assert.equal(await p.locator('#machine .vector-label[aria-label="Vektor B"]').count(),0);
-  await p.locator('#showField').check();assert.equal(await p.locator('#machine .vector-label[aria-label="Vektor B"]').count(),1);await p.locator('[data-view=contacts]').click();assert.equal(await p.locator('#contactDetail').isVisible(),true);
+  await p.goto(base+'/generator/');await p.locator('[data-choose-carrier=positive]').click();await p.locator('.settings summary').click();await p.locator('#sceneMessage').waitFor();
+  await p.locator('#showMotion').uncheck();await p.locator('#showForce').check();assert.equal(await p.locator('#machine polyline[stroke="#7533a1"]').count(),2);assert.equal(await p.locator('#machine polyline[stroke="#946000"]').count(),0);
+  await p.locator('#showField').check();assert.equal(await p.locator('#machine polyline[stroke="#946000"]').count(),3);await p.locator('[data-view=contacts]').click();assert.equal(await p.locator('#contactDetail').isVisible(),true);
   console.log(name,'SVG fallback toggles and contacts PASS');await p.close();
  }finally{await browser.close()}
 }

@@ -15,7 +15,9 @@ for(const [name,engine]of Object.entries({chromium,webkit})){
   for(const [width,height]of [[1440,1000],[1024,768],[820,1180],[390,844],[720,500]]){
    const p=await b.newPage({viewport:{width,height},hasTouch:true}),errors=[],failed=[],external=[];
    p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>failed.push(r.url()));p.on('request',r=>{if(!r.url().startsWith(base))external.push(r.url())});
-   await p.goto(base+'/generator/');await p.locator('[data-choose-carrier=electrons]').click();await p.waitForFunction(()=>document.querySelector('#scene').dataset.vectorAccents==='true');
+   await p.goto(base+'/generator/');await p.locator('[data-choose-carrier=electrons]').click();
+   assert.equal(await p.locator('.settings').getAttribute('open'),null);
+   await p.locator('.settings summary').click();await p.waitForFunction(()=>document.querySelector('#scene').dataset.motionVisible==='true');
    assert.equal(await p.locator('#showStopHelp').isChecked(),false);
    assert.equal(await p.locator('.apparatus [data-angle]').count(),0);
    assert.equal(await p.locator('.plot-surface [data-angle]').count(),4);
@@ -33,7 +35,9 @@ for(const [name,engine]of Object.entries({chromium,webkit})){
    }
    await p.locator('[data-kind=dc]').click();
    const curve=await p.locator('#plot').boundingBox();await p.touchscreen.tap(curve.x+(72+644*270/360)/760*curve.width,curve.y+56/270*curve.height);
-   assert.equal(await p.locator('#angle').inputValue(),'270');assert.equal(await p.locator('#outerU').textContent(),'1,01 V');await p.locator('[data-kind=ac]').click();
+   assert.equal(await p.locator('#angle').inputValue(),'270');assert.equal(await p.locator('#outerU').textContent(),'1,01 V');
+   assert.match(await p.locator('#outerLabel').textContent(),/pulsierende Gleichspannung/);
+   await p.locator('[data-kind=ac]').click();
    await p.locator('#showStopHelp').check();assert.equal(await p.locator('#positionDialog').isVisible(),false);
    for(const angle of [0,90,180,270]){
     await p.locator(`[data-angle="${angle}"]`).click();assert.equal(await p.locator('#positionDialog').isVisible(),true);assert.match(await p.locator('#positionTitle').textContent(),new RegExp(angle+'°'));
@@ -49,8 +53,7 @@ for(const [name,engine]of Object.entries({chromium,webkit})){
    await p.locator('[data-angle="0"]').click();assert.equal(await p.locator('#run').textContent(),'Start');await p.locator('#closePosition').click();await p.locator('#step').click();assert.equal(await p.locator('#positionDialog').isVisible(),false);
    await p.locator('#showStopHelp').uncheck();await p.locator('[data-angle="90"]').click();assert.equal(await p.locator('#positionDialog').isVisible(),false);
    await p.locator('[data-explanation=lorentz]').click();await p.locator('#showForce').check();await p.locator('#showField').check();await p.locator('[data-carrier=positive]').click();
-   assert.equal(await p.locator('#vectorLegend math[aria-label="Vektor F +"]').count(),1);assert.equal(await p.locator('#vectorLegend math[aria-label="Vektor v"]').count(),1);assert.equal(await p.locator('#vectorLegend mover').count(),3);
-   assert.equal(await p.locator('#scene').getAttribute('data-vector-accents'),'true');
+   assert.equal(await p.locator('#forceSymbol math[aria-label="Vektor F +"]').count(),1);assert.equal(await p.locator('#motionSymbol math[aria-label="Vektor v"]').count(),1);assert.equal(await p.locator('.overlays mover').count(),3);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    const small=await p.locator('button:visible').evaluateAll(es=>es.filter(e=>{const r=e.getBoundingClientRect();return r.width<47.9||r.height<47.9}).map(e=>e.id||e.textContent));assert.deepEqual(small,[]);
    if([1440,1024,820].includes(width)){await p.locator('.apparatus').screenshot({path:`/tmp/generator-vector-${name}-${width}.png`});await p.locator('.plot-card').screenshot({path:`/tmp/generator-diagram-${name}-${width}.png`});}
@@ -58,8 +61,8 @@ for(const [name,engine]of Object.entries({chromium,webkit})){
    assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(external,[]);console.log(name,width,'voluntary explanations, exact jumps, pause/focus, stillstand and vector labels PASS');await p.close();
   }
   const p=await b.newPage();await p.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t.startsWith('webgl')?null:get.call(this,t,...a)}});
-  await p.goto(base+'/generator/');await p.locator('[data-choose-carrier=electrons]').click();await p.locator('#sceneMessage').waitFor();await p.locator('#showForce').check();await p.locator('#showField').check();
-  assert.equal(await p.locator('#machine .vector-label[aria-label="Vektor F Elektron"]').count(),2);assert.equal(await p.locator('#machine .vector-label[aria-label="Vektor v"]').count(),1);assert.equal(await p.locator('#machine .vector-label[aria-label="Vektor B"]').count(),1);
+  await p.goto(base+'/generator/');await p.locator('[data-choose-carrier=electrons]').click();await p.locator('.settings summary').click();await p.locator('#sceneMessage').waitFor();await p.locator('#showForce').check();await p.locator('#showField').check();
+  assert.equal(await p.locator('#machine text').filter({hasText:/^(Fₑ|v|B →)$/}).count(),0);
   await p.locator('#showStopHelp').check();await p.locator('[data-angle="0"]').click();assert.match(await p.locator('#positionMechanism').textContent(),/keine magnetische Lorentzkraft/);await p.locator('#closePosition').click();await p.locator('#showStopHelp').uncheck();await p.locator('[data-angle="90"]').click();await p.screenshot({path:`/tmp/generator-vector-${name}-fallback.png`,fullPage:true});
   console.log(name,'SVG vectors and checkpoint fallback PASS');await p.close();
  }finally{await b.close()}

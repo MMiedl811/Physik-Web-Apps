@@ -12,7 +12,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
       page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>failed.push(r.url()));
       page.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('data:'))external.push(r.url());});
       await page.goto(base+'/generator/');
-      await page.locator('[data-choose-carrier=electrons]').click();
+      await page.locator('[data-choose-carrier=electrons]').click();await page.locator('.settings summary').click();
       await page.waitForFunction(()=>document.querySelector('#machine').hasAttribute('hidden')||!document.querySelector('#sceneMessage').hidden);
       assert.equal(await page.locator('#sceneMessage').isVisible(),false,'WebGL must work');
       assert.equal(await page.locator('#machine').isVisible(),false);
@@ -55,20 +55,20 @@ for(const [name,engine] of Object.entries({chromium,webkit})){
       assert.equal(await page.locator('[data-kind=ac]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-explanation=lorentz]').getAttribute('aria-pressed'),'true');
       await page.locator('#step').click();assert.equal(await page.locator('#angle').inputValue(),'60');
       await page.locator('#run').click();await page.waitForFunction(()=>Number(document.querySelector('#angle').value)>62);
-      await page.locator('#run').click();const paused=await page.locator('#angle').inputValue();await page.waitForTimeout(150);assert.equal(await page.locator('#angle').inputValue(),paused);
+      await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#run').textContent==='Start');const paused=await page.locator('#angle').inputValue();await page.waitForTimeout(150);assert.equal(await page.locator('#angle').inputValue(),paused);
       await page.locator('#rpm').fill('0');assert.equal(await page.locator('#outerU').textContent(),'0,00 V');assert.match(await page.locator('#positionText').textContent(),/Stillstand/);
       await page.locator('#run').click();const stopped=await page.locator('#angle').inputValue();await page.waitForTimeout(150);assert.equal(await page.locator('#angle').inputValue(),stopped);
-      await page.locator('#reset').click();await page.locator('summary').click();await layout();
+      await page.locator('#reset').click();await page.locator('.notes summary').click();await layout();
       // Zoom-equivalent: half desktop viewport plus 200% font scaling at the narrow layout.
       if(width===720){await page.addStyleTag({content:'body{font-size:200%}'});await layout();}
-      await page.locator('header .back').click();await page.locator('a.card[href="generator/"]').click();await page.locator('[data-choose-carrier=electrons]').click();await page.locator('footer a').click();assert.match(page.url(),/index.html#nutzung$/);
+      await page.locator('header .back').click();await page.locator('a.card[href="generator/"]').click();await page.locator('[data-choose-carrier=electrons]').click();await page.locator('.settings summary').click();await page.locator('footer a').click();assert.match(page.url(),/index.html#nutzung$/);
       assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(external,[]);
       console.log(name,width,'modes, views, limits, controls, navigation and layout PASS');await page.close();
     }
     const page=await browser.newPage();
     await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:get.call(this,type,...args);};});
     await page.goto(base+'/generator/');await page.waitForFunction(()=>!document.querySelector('#sceneMessage').hidden);
-    await page.locator('[data-choose-carrier=electrons]').click();
+    await page.locator('[data-choose-carrier=electrons]').click();await page.locator('.settings summary').click();
     assert.equal(await page.locator('#machine').isVisible(),true);await page.locator('[data-kind=dc]').click();await page.locator('[data-explanation=flux]').click();await page.locator('#angle').fill('270');assert.equal(await page.locator('#outerU').textContent(),'1,01 V');
     console.log(name,'WebGL unavailable fallback PASS');await page.close();
     // A fresh context with all non-local network access blocked proves local runtime use.
