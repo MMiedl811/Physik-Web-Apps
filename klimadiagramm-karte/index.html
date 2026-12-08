@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Klimastationen weltweit erkunden und Walter-Lieth-Klimadiagramme für 1991–2020 lesen.">
+  <title>Klimadiagramm-Karte</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/maplibre-gl.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <a class="back" href="../index.html">← Zur App-Übersicht</a>
+    <h1>Klimadiagramm-Karte</h1>
+    <p>Wähle eine Klimastation auf der Weltkarte und erkunde ihren Jahresverlauf.</p>
+  </header>
+  <main>
+    <section class="panel exploration" aria-labelledby="map-title">
+      <div class="exploration-head">
+        <div class="section-title">
+          <h2 id="map-title">Physische Weltkarte</h2>
+          <span id="catalogue-count"></span>
+        </div>
+        <form id="search" role="search">
+          <label for="query">Station, Ort oder Land suchen</label>
+          <div class="search-line">
+            <input id="query" type="search" placeholder="z. B. München oder Japan" autocomplete="off" disabled>
+            <button type="submit" class="primary" disabled>Suchen</button>
+          </div>
+        </form>
+        <div id="results" class="results" hidden>
+          <div class="results-head">
+            <p id="result-status" role="status"></p>
+            <button type="button" id="close-results">Schließen</button>
+          </div>
+          <ul id="result-list"></ul>
+          <button type="button" id="more-results" hidden>Weitere Treffer zeigen</button>
+        </div>
+      </div>
+      <div class="map-frame">
+        <div id="map" aria-label="Interaktive Weltkarte mit Klimastationen"></div>
+        <div class="map-controls" hidden>
+          <button id="zoom-in" type="button" aria-label="Vergrößern" title="Vergrößern">+</button>
+          <button id="zoom-out" type="button" aria-label="Verkleinern" title="Verkleinern">−</button>
+          <button id="world" type="button" aria-label="Weltansicht" title="Weltansicht">Welt</button>
+        </div>
+        <div class="map-credit" id="map-credit"></div>
+        <p id="map-message" class="map-message" role="status">Die Stationskarte wird geladen …</p>
+      </div>
+      <p class="map-help" id="map-help">Beim Hineinzoomen erscheinen weitere Gebirgsnamen. Eine Zahl im blauen Kreis steht für mehrere Stationen.</p>
+    </section>
+    <section class="panel diagram" id="diagram" aria-labelledby="diagram-title">
+      <div class="diagram-head">
+        <div>
+          <h2 id="diagram-title" tabindex="-1">Klimadiagramm</h2>
+          <p id="station-details">Wähle eine Station auf der Karte oder über die Suche.</p>
+          <p class="station-coordinates" id="station-coordinates"></p>
+        </div>
+        <button id="to-map" type="button" hidden>Zur Karte ↑</button>
+      </div>
+      <div id="station-chart" hidden>
+        <dl class="annual">
+          <div><dt>Jahresmittel&shy;temperatur</dt><dd id="annual-temperature"></dd></div>
+          <div><dt>Jahres&shy;niederschlag</dt><dd id="annual-rain"></dd></div>
+        </dl>
+        <div id="chart" class="chart">
+          <svg id="plot" role="img"></svg>
+          <div id="month-targets" class="month-targets" role="group" aria-label="Monat auswählen"></div>
+        </div>
+        <p id="month-reading" class="month-reading" aria-live="polite"></p>
+        <ul class="legend" aria-label="Legende">
+          <li><i class="legend-temperature"></i>Temperatur</li>
+          <li><i class="legend-rain"></i>Niederschlag</li>
+          <li><i class="legend-dry"></i>Trocken (arid)</li>
+          <li><i class="legend-wet"></i>Feucht (humid)</li>
+          <li id="very-wet" hidden><i class="legend-very-wet"></i>Über 100 mm</li>
+        </ul>
+        <p id="scale-note" class="note"></p>
+        <details>
+          <summary>Alle Monatswerte als Tabelle</summary>
+          <table>
+            <caption class="sr-only">Monatliche Klimanormalwerte der ausgewählten Station</caption>
+            <thead><tr><th scope="col">Monat</th><th scope="col">°C</th><th scope="col">mm</th><th scope="col">Monatstyp</th></tr></thead>
+            <tbody id="month-table"></tbody>
+          </table>
+        </details>
+        <p class="source"><a href="https://doi.org/10.25921/800j-vn07">Datenquelle NOAA/NCEI ↗</a><span id="source-id"></span></p>
+        <div class="diagram-actions">
+          <button id="start-comparison" type="button" aria-controls="comparison" aria-expanded="false">Vergleichen</button>
+          <button id="add-comparison" type="button" hidden>Zum Vergleich hinzufügen</button>
+          <a id="show-comparison" href="#comparison-title" hidden>Vergleich ansehen ↓</a>
+        </div>
+      </div>
+    </section>
+    <section class="panel comparison" id="comparison" aria-labelledby="comparison-title" hidden>
+      <div class="comparison-head">
+        <div>
+          <h2 id="comparison-title" tabindex="-1">Stationsvergleich</h2>
+          <p>Wähle weitere Stationen auf der Karte oder über die Suche und füge sie zum Vergleich hinzu.</p>
+          <p id="comparison-status" role="status"></p>
+        </div>
+        <div class="diagram-actions">
+          <button id="comparison-search" type="button">Station suchen ↑</button>
+          <button id="close-comparison" type="button">Vergleich schließen</button>
+        </div>
+      </div>
+      <div class="comparison-grid" id="comparison-grid"></div>
+      <ul class="legend" aria-label="Legende" id="comparison-legend">
+        <li><i class="legend-temperature"></i>Temperatur</li>
+        <li><i class="legend-rain"></i>Niederschlag</li>
+        <li><i class="legend-dry"></i>Trocken (arid)</li>
+        <li><i class="legend-wet"></i>Feucht (humid)</li>
+        <li id="comparison-wet" hidden><i class="legend-very-wet"></i>Über 100 mm</li>
+      </ul>
+      <p class="note" id="comparison-scale"></p>
+    </section>
+  </main>
+  <template id="comparison-template">
+    <article class="comparison-card">
+      <div class="card-heading">
+        <div><h3></h3><p class="station-meta"></p><p class="station-coordinates"></p></div>
+        <button class="remove" type="button">×</button>
+      </div>
+      <dl class="annual">
+        <div><dt>Jahresmittel&shy;temperatur</dt><dd class="annual-t"></dd></div>
+        <div><dt>Jahres&shy;niederschlag</dt><dd class="annual-p"></dd></div>
+      </dl>
+      <div class="chart">
+        <svg role="img"></svg>
+        <div class="month-targets" role="group" aria-label="Monat auswählen"></div>
+      </div>
+      <p class="month-reading" aria-live="polite"></p>
+    </article>
+  </template>
+  <noscript><p>Für Karte, Suche und Diagramm muss JavaScript aktiviert sein.</p></noscript>
+</body>
+</html>

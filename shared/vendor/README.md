@@ -36,3 +36,10 @@ Die Anwendungen müssen ohne CDN und ohne Netzwerkzugriff funktionieren. Jede Bi
 - MIT, Copyright 2010–2025 Three.js Authors. Unveränderte Originaldateien inklusive Lizenz, am 1. November 2026 bytegleich mit dem Tag r180 abgeglichen. Keine Fremdschriften oder weiteren Assets.
 - SHA-256: Modul `e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6`, Core `61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de`, OrbitControls `b97879c748170baadeb3fb84cea1ffdf4674e283dc06042f34e2acb95a76042c`, LICENSE `bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601`.
 - Zweck: echtes drehbares 3D-Funktionsmodell der Generator-App. Die Drittanbieterrechte gelten unabhängig von den Zustimmungsvorbehalten für eigene Projektbestandteile.
+
+## MapLibre GL JS 5.24.0 (Klimadiagramm-Karte)
+
+- App-lokal und unverändert: `klimadiagramm-karte/vendor/maplibre-gl.js` und `maplibre-gl.css` aus [maplibre-gl 5.24.0](https://www.npmjs.com/package/maplibre-gl/v/5.24.0).
+- BSD-3-Clause, Copyright 2023 MapLibre contributors. Vollständige Texte in `klimadiagramm-karte/vendor/LICENSE.txt` und `THIRD_PARTY_NOTICES.txt`. Die gebündelten Abhängigkeiten wurden anhand der Paket-Quellkarte und der Sperrdatei des Tags v5.24.0 ermittelt. Es werden keine Schriften lokal mit der Bibliothek ausgeliefert.
+- SHA-256: JavaScript `45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb`, CSS `ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732`.
+- Verwendet in: `klimadiagramm-karte/` für Kartendarstellung und Stationscluster. Die Kartendienste und lokalen Daten sind in der app-spezifischen `ASSETS.md` dokumentiert.
