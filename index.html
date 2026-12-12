@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#f5f5f7">
+    <meta name="theme-color" content="#011324">
     <title>Physik-Web-Apps für den Unterricht</title>
     <link rel="icon" href="data:,">
     <style>
         :root {
-            --paper: #f5f5f7;
-            --surface: #fff;
-            --ink: #141e34;
-            --muted: #526078;
-            --line: #dce1ea;
-            --action: #0066cc;
-            --accent: #155ccb;
-            --wash: #e7f1ff;
+            --paper: #050a12;
+            --surface: #0d1725;
+            --ink: #f6f9ff;
+            --muted: #b6c4d6;
+            --line: #243246;
+            --action: #9ccfff;
+            --accent: #89c5ff;
+            --wash: #172f4a;
         }
         * { box-sizing: border-box; }
         html { background: var(--paper); scroll-padding-top: 20px; }
@@ -33,37 +33,55 @@
         .masthead {
             margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left))) calc(-1 * max(var(--gutter), env(safe-area-inset-right)));
             padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
-            background: var(--surface);
+            background: #050a12;
             border-bottom: 1px solid var(--line);
         }
         header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            width: auto;
+            position: relative;
+            isolation: isolate;
+            margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left))) calc(-1 * max(var(--gutter), env(safe-area-inset-right)));
             padding-top: env(safe-area-inset-top);
-            gap: 20px;
+            color: white;
+            text-align: center;
+            background: linear-gradient(#011324, #021a30 34%, var(--paper));
         }
-        .intro { padding: 32px 0; }
+        .sky {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            mask-image: linear-gradient(black 55%, transparent 100%);
+        }
         h1 {
-            font-size: clamp(2.125rem, 4.2vw, 3.5rem);
-            font-weight: 600;
-            line-height: 1.1;
-            letter-spacing: -.035em;
+            min-height: clamp(264px, 26vw, 374px);
             margin: 0;
-            text-wrap: balance;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(20px, 2.1vw, 32px) 16px 8px;
+            font-size: clamp(3.4rem, 7.3vw, 6.7rem);
+            font-weight: 600;
+            line-height: 1.06;
+            letter-spacing: -.055em;
         }
-        h1 span { color: var(--action); }
-        .hero-meta { margin: 12px 0 0; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.125rem); text-wrap: pretty; }
-        .orbit { display: block; width: min(38%, 400px); margin-block: 14px; color: var(--accent); flex: none; }
+        h1 span {
+            font-size: clamp(1.24rem, 2.2vw, 2.125rem);
+            letter-spacing: -.035em;
+            line-height: 1.2;
+        }
+        .hero-meta { margin: 4px 0 12px; color: var(--muted); font-size: 1rem; }
         a { color: var(--action); touch-action: manipulation; text-underline-offset: 4px; }
         a:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
         .topic-nav {
             display: flex;
             flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 8px;
-            border-top: 1px solid var(--line);
-            padding: 10px 0;
+            justify-content: center;
+            gap: clamp(8px, 2vw, 32px);
+            padding: 8px 0 16px;
         }
         .topic-nav a, .back-to-top, footer a {
             display: inline-flex;
@@ -83,11 +101,11 @@
             transition: background-color .15s ease;
         }
         .topic-nav svg { width: 25px; height: 25px; color: var(--accent); }
-        #topic-elektrodynamik, [href="#topic-elektrodynamik"] { --accent: #6942bf; --wash: #f0ebff; }
-        #topic-atomphysik, [href="#topic-atomphysik"] { --accent: #ad3b5f; --wash: #ffedf2; }
-        #topic-methoden, [href="#topic-methoden"] { --accent: #096f67; --wash: #e2f5f1; }
-        #topic-geographie, [href="#topic-geographie"] { --accent: #366e37; --wash: #e6f4e3; }
-        #app-grid { display: grid; gap: 40px; margin-top: 32px; }
+        #topic-elektrodynamik, [href="#topic-elektrodynamik"] { --accent: #c7afff; --wash: #2b2344; }
+        #topic-atomphysik, [href="#topic-atomphysik"] { --accent: #ffabc3; --wash: #412337; }
+        #topic-methoden, [href="#topic-methoden"] { --accent: #80e5d4; --wash: #103635; }
+        #topic-geographie, [href="#topic-geographie"] { --accent: #a6e59b; --wash: #1c352c; }
+        #app-grid { display: grid; gap: 40px; margin-top: 24px; }
         .topic-section { min-width: 0; }
         .topic-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
         .topic-head h2 {
@@ -136,10 +154,10 @@
         .card-meta { color: var(--muted); font-size: .96rem; line-height: 1.45; hyphens: auto; overflow-wrap: anywhere; }
         .card-foot { padding-top: 18px; margin-top: auto; }
         .work-badge { display: inline-flex; gap: 7px; align-items: center; font-size: .8125rem; color: var(--muted); }
-        .work-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d68b1f; }
+        .work-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #f5bc72; }
         .open { font-size: .94rem; color: var(--action); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
         .open svg { width: 18px; height: 18px; transition: transform .15s ease; }
-        .card:active { border-color: var(--action); background: #eef6ff; }
+        .card:active { border-color: var(--action); background: var(--wash); }
         footer {
             display: flex;
             align-items: center;
@@ -168,15 +186,14 @@
         }
         @media (max-width: 790px) {
             .topic-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-            .topic-nav a { grid-column: span 2; background: var(--paper); }
+            .topic-nav a { grid-column: span 2; background: var(--surface); }
             .topic-nav a:nth-child(-n+2) { grid-column: span 3; }
-            .hero-meta { text-wrap: balance; }
-            .orbit { width: 32%; }
-            .intro { padding: 24px 0; }
+            .topic-nav { gap: 8px; }
         }
         @media (max-width: 600px) {
             .shell { --gutter: 16px; }
-            .orbit { display: none; }
+            h1 { min-height: 236px; }
+            .hero-meta { font-size: .94rem; }
             .topic-nav a { flex-direction: column; padding: 8px 2px; gap: 4px; font-size: .875rem; }
             .topic-nav svg { width: 20px; height: 20px; }
             .card-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -187,7 +204,7 @@
             #app-grid { gap: 32px; margin-top: 24px; }
         }
         @media (max-width: 400px) {
-            .topic-count { display: none; }
+            .topic-count, .hero-meta span { display: none; }
             .card-title { hyphens: auto; }
         }
         .topic-nav a:active { background: var(--wash); }
@@ -201,11 +218,9 @@
     <div class="shell" id="top" tabindex="-1">
         <div class="masthead">
             <header>
-                <div class="intro">
-                    <h1>Physik <span>&amp;</span> Geographie</h1>
-                    <p class="hero-meta">25 interaktive Lernapps für den Unterricht · Ohne Anmeldung</p>
-                </div>
-                <svg aria-hidden="true" class="orbit" viewBox="0 0 430 170" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".9" fill="#b3c9ed" stroke="none"/></pattern></defs><rect x="4" y="15" width="420" height="140" stroke="none" fill="url(#dots)"/><g transform="translate(220 85) rotate(-17)"><g stroke="#679be7" stroke-width="1.25"><ellipse cx="0" cy="0" rx="189" ry="38" transform="rotate(0 0 0)"/><path d="M-159 -6A160 59 0 1 0 159 6A160 59 0 1 0 -159 -6" stroke-dasharray="3 4" opacity=".55"/></g><circle cx="0" cy="0" r="63" fill="#eaf3ff"/><g transform="rotate(39)" stroke-width="1" stroke="#709fea"><ellipse cx="0" cy="0" rx="24" ry="63" transform="rotate(0 0 0)"/><ellipse cx="0" cy="0" rx="46" ry="63" transform="rotate(0 0 0)"/><ellipse cx="0" cy="0" rx="59" ry="63" transform="rotate(0 0 0)"/><path d="M0 -63V63M-63 0H63M-59 -22Q0 -12 59 -22M-48 -41Q0 -26 48 -41M-32 -54Q0 -44 32 -54M-59 22Q0 12 59 22M-48 41Q0 26 48 41M-32 54Q0 44 32 54" /></g><path d="M-189 0A189 38 0 0 0 189 0" stroke="white" stroke-width="6"/><path d="M-189 0A189 38 0 0 0 189 0" stroke-width="2.3"/><circle cx="126" cy="28.32" r="8" fill="#ffc156"/><circle cx="-145" cy="24.38" r="4" fill="currentColor" stroke="none"/><circle cx="-99" cy="-32.36" r="5" fill="currentColor" stroke="none"/><circle cx="40" cy="37.14" r="3" fill="currentColor" stroke="none"/></g><path d="M92 37h14m-7 -7v14M345 121h12m-6 -6v12M59 85h8m-4 -4v8" stroke-width="1.6"/><circle cx="127" cy="62" r="3" fill="#f4ae34" stroke="none"/><circle cx="312" cy="103" r="2.7" fill="currentColor" stroke="none"/><circle cx="376" cy="96" r="3" fill="#f4ae34" stroke="none"/></svg>
+                <canvas class="sky" aria-hidden="true"></canvas>
+                <h1><span>Physik &amp; Geographie</span> Lernapps</h1>
+                <p class="hero-meta">25 Apps<span> für den Unterricht</span> · Ohne Anmeldung</p>
             </header>
 
             <nav id="themen" class="topic-nav" aria-label="Schnellnavigation zu Themenbereichen">
@@ -222,7 +237,7 @@
                 <div class="topic-head"><h2 id="mechanik-title">Mechanik</h2><span class="topic-count">10 Apps</span></div>
                 <div class="card-grid" aria-label="Mechanik-Anwendungen">
                     <a class="card" href="v_aenderung/">
-                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39 64 39 44 7Z" fill="var(--wash)"/><path d="M55 34l9 5-9 5M34 9l10-2-2 10" /><path d="M64 39 44 7m0 9V7l8 4" stroke="#be660c"/><circle cx="9" cy="39" r="3" fill="currentColor" stroke="none"/></svg><span class="grade-badge">Klasse 8</span></div>
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39 64 39 44 7Z" fill="var(--wash)"/><path d="M55 34l9 5-9 5M34 9l10-2-2 10" /><path d="M64 39 44 7m0 9V7l8 4" stroke="#ffc37e"/><circle cx="9" cy="39" r="3" fill="currentColor" stroke="none"/></svg><span class="grade-badge">Klasse 8</span></div>
                         <h3 class="card-title">Geschwindigkeitsänderung</h3>
                         <div class="card-meta">Geschwindigkeitsvektoren addieren</div>
                         <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
@@ -246,7 +261,7 @@
                         <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
                     </a>
                     <a class="card" href="freier-fall-energie/">
-                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 44h64M12 5h10M12 13h10M12 25h10M12 41h10M13 5v36" stroke-width="1" opacity=".42"/><path d="M37 6v32" stroke-dasharray="3 4" opacity=".55"/><circle cx="37" cy="4" r="2" fill="#9fbff3" stroke="none"/><circle cx="37" cy="8" r="2.5" fill="#649aeb" stroke="none"/><circle cx="37" cy="19" r="4" fill="currentColor" stroke="none"/><circle cx="37" cy="38" r="6" fill="var(--wash)"/><path d="M58 10v26m-6-7 6 7 6-7" /></svg><span class="grade-badge">Klasse 10</span></div>
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 44h64M12 5h10M12 13h10M12 25h10M12 41h10M13 5v36" stroke-width="1" opacity=".42"/><path d="M37 6v32" stroke-dasharray="3 4" opacity=".55"/><circle cx="37" cy="4" r="2" fill="#42648f" stroke="none"/><circle cx="37" cy="8" r="2.5" fill="#649aeb" stroke="none"/><circle cx="37" cy="19" r="4" fill="currentColor" stroke="none"/><circle cx="37" cy="38" r="6" fill="var(--wash)"/><path d="M58 10v26m-6-7 6 7 6-7" /></svg><span class="grade-badge">Klasse 10</span></div>
                         <h3 class="card-title">Freier Fall in Zeitlupe</h3>
                         <div class="card-meta">Energieerhaltung mit und ohne Luftwiderstand</div>
                         <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
@@ -312,13 +327,13 @@
                         <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
                     </a>
                     <a class="card" href="generator/">
-                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14v24H4zM62 12h14v24H62z" fill="var(--wash)"/><path d="M18 24h44M28 12l24 7v17l-24-7z" /><path d="M35 9C55 -2 65 21 54 28m0-7v7l7-1" stroke="#be660c"/></svg><span class="grade-badge">Klasse 10</span></div>
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14v24H4zM62 12h14v24H62z" fill="var(--wash)"/><path d="M18 24h44M28 12l24 7v17l-24-7z" /><path d="M35 9C55 -2 65 21 54 28m0-7v7l7-1" stroke="#ffc37e"/></svg><span class="grade-badge">Klasse 10</span></div>
                         <h3 class="card-title">Generator: Von der Drehung zur Spannung</h3>
                         <div class="card-meta">Schleifringe und Kommutator mit Lorentzkraft und magnetischem Fluss vergleichen</div>
                         <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
                     </a>
                     <a class="card" href="transformator/">
-                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5h50v38H15zM24 13v22h32V13z" fill="var(--wash)"/><path d="M11 16l17 -2 M11 21l17 -2 M11 26l17 -2 M11 31l17 -2 M11 36l17 -2 M52 16l17 -2 M52 19l17 -2 M52 22l17 -2 M52 25l17 -2 M52 28l17 -2 M52 31l17 -2 M52 34l17 -2" stroke="#a05c16" stroke-width="2.4"/></svg><span class="grade-badge">Klasse 10</span></div>
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5h50v38H15zM24 13v22h32V13z" fill="var(--wash)"/><path d="M11 16l17 -2 M11 21l17 -2 M11 26l17 -2 M11 31l17 -2 M11 36l17 -2 M52 16l17 -2 M52 19l17 -2 M52 22l17 -2 M52 25l17 -2 M52 28l17 -2 M52 31l17 -2 M52 34l17 -2" stroke="#ffc37e" stroke-width="2.4"/></svg><span class="grade-badge">Klasse 10</span></div>
                         <h3 class="card-title">Wie funktioniert ein Transformator?</h3>
                         <div class="card-meta">Magnetfeld, induzierte Spannung und Lampenstrom bei Wechsel- und Gleichspannung untersuchen</div>
                         <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
@@ -360,7 +375,7 @@
                 <div class="topic-head"><h2 id="atomphysik-title">Atomphysik</h2><span class="topic-count">1 App</span><a class="back-to-top" href="#themen">Themen ↑</a></div>
                 <div class="card-grid" aria-label="Atomphysik-Anwendungen">
                     <a class="card" href="energiestufenmodell/">
-                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 41h47M8 20h47M8 8h47M31 8v33m-5-7 5 7 5-7" /><circle cx="31" cy="8" r="4" fill="#f4ae34" stroke="none"/><path d="M46 30q4-12 8 0t8 0 8 0" stroke="#be660c"/></svg><span class="grade-badge">Klasse 9</span></div>
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 41h47M8 20h47M8 8h47M31 8v33m-5-7 5 7 5-7" /><circle cx="31" cy="8" r="4" fill="#f4ae34" stroke="none"/><path d="M46 30q4-12 8 0t8 0 8 0" stroke="#ffc37e"/></svg><span class="grade-badge">Klasse 9</span></div>
                         <h3 class="card-title">Quanten-Labor</h3>
                         <div class="card-meta">Energiestufen und Übergänge deuten</div>
                         <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
@@ -410,6 +425,101 @@
     </div>
     <script>
         document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Render once per size. Reuse the same star positions when the viewport changes.
+        const sky = document.querySelector('.sky');
+        const ctx = sky.getContext('2d');
+        function paintSky() {
+            const w = sky.clientWidth, h = sky.clientHeight;
+            if (!w || !h) return;
+            const ratio = Math.min(window.devicePixelRatio || 1, 2);
+            sky.width = Math.round(w * ratio);
+            sky.height = Math.round(h * ratio);
+            ctx.scale(ratio, ratio);
+            let seed = 3963;
+            function random() {
+                seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+                return seed / 4294967296;
+            }
+            const mid = w / 2, crest = h * .33;
+            const span = Math.min(w * .53, h * 2.45);
+            const arc = t => crest + h * (.46 * t * t + .13 * t ** 4);
+            function glow(x, y, rx, ry, color, strength) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(rx, ry);
+                const light = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+                light.addColorStop(0, color);
+                light.addColorStop(1, 'transparent');
+                ctx.globalAlpha = strength;
+                ctx.fillStyle = light;
+                ctx.fillRect(-1, -1, 2, 2);
+                ctx.restore();
+            }
+            ctx.globalCompositeOperation = 'lighter';
+            glow(mid, crest, span * 1.4, h * .9, '#06406b', .68);
+            glow(mid, crest + h * .08, span * .74, h * .46, '#1569ae', .48);
+            for (let i = -75; i <= 75; i++) {
+                const t = i / 75;
+                const x = mid + t * span;
+                const falloff = Math.exp(-4.2 * t * t);
+                glow(x, arc(t) + 8, span * .08, h * .14, '#62baff', .082 * falloff);
+                glow(x, arc(t), span * .035, h * .027, '#fff0e3', .21 * falloff);
+            }
+            glow(mid, crest, span * .31, h * .19, '#ffc9a6', .52);
+            // Compact luminous sprites keep the many faint stars cheap to draw.
+            const lights = ['#60baff', '#c4e7ff', '#ffd6ac'].map(color => {
+                const sprite = document.createElement('canvas');
+                sprite.width = sprite.height = 64;
+                const c = sprite.getContext('2d');
+                const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+                g.addColorStop(0, '#fff');
+                g.addColorStop(.14, '#fff');
+                g.addColorStop(.19, color);
+                g.addColorStop(.28, color + '64');
+                g.addColorStop(.55, color + '20');
+                g.addColorStop(1, color + '00');
+                c.fillStyle = g;
+                c.fillRect(0, 0, 64, 64);
+                return sprite;
+            });
+            function star(x, y, radius, brightness) {
+                const sprite = lights[random() < .72 ? 0 : random() < .64 ? 1 : 2];
+                ctx.globalAlpha = brightness;
+                ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+            }
+            for (let i = 0; i < w * .28; i++) {
+                star(random() * w, random() * h, 1 + random() ** 5 * 7, .15 + random() * .66);
+            }
+            for (let i = 0; i < span * 23; i++) {
+                const t = random() * 2 - 1;
+                const offset = (random() ** 2.4 * .54 - random() ** 4 * .09);
+                const y = arc(t) + h * offset;
+                const intensity = (1 - t ** 4) * Math.max(0, 1 - y / h) ** .68;
+                star(mid + span * t, y, 1.1 + random() ** 4 * 3.4 + random() ** 95 * 11, intensity * (.24 + random() * .76));
+            }
+            ctx.globalAlpha = 1;
+            const peak = crest - h * .036;
+            glow(mid, peak, 46, 46, '#ffd7b7', .48);
+            ctx.fillStyle = 'white';
+            ctx.translate(mid, peak);
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) {
+                ctx.moveTo(0, -21);
+                ctx.quadraticCurveTo(1, -1, 21, 0);
+                ctx.lineTo(0, 0);
+                ctx.rotate(Math.PI / 2);
+            }
+            ctx.fill();
+        }
+        if (ctx) {
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(paintSky).observe(sky);
+            } else {
+                paintSky();
+                window.addEventListener('resize', paintSky);
+            }
+        }
     </script>
 </body>
 </html>
