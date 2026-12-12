@@ -9,84 +9,104 @@
     <style>
         :root {
             --paper: #f5f5f7;
-            --surface: #ffffff;
-            --surface-soft: #eaf3ff;
-            --ink: #1d1d1f;
-            --muted: #626269;
+            --surface: #fff;
+            --ink: #141e34;
+            --muted: #526078;
+            --line: #dce1ea;
             --action: #0066cc;
-            --action-pressed: #0055aa;
-            --line: #dedee3;
-            --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --accent: #155ccb;
+            --wash: #e7f1ff;
         }
         * { box-sizing: border-box; }
         html { background: var(--paper); scroll-padding-top: 20px; }
         body {
-            min-height: 100vh;
             margin: 0;
-            padding: 24px max(24px, env(safe-area-inset-right)) 16px max(24px, env(safe-area-inset-left));
             color: var(--ink);
-            font: 400 17px/1.5 var(--font);
-            background: var(--paper);
+            font: 400 17px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
-        .shell { width: min(1160px, 100%); margin: auto; }
-        header { padding: clamp(16px, 3vw, 30px) 0 26px; }
-        .eyebrow { color: var(--muted); font-size: .82rem; font-weight: 600; letter-spacing: .02em; }
+        .shell {
+            --gutter: 24px;
+            padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+            padding-bottom: max(16px, env(safe-area-inset-bottom));
+        }
+        header, nav, main, footer { width: min(1160px, 100%); margin-inline: auto; }
+        .masthead {
+            margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left))) calc(-1 * max(var(--gutter), env(safe-area-inset-right)));
+            padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: env(safe-area-inset-top);
+            gap: 20px;
+        }
+        .intro { padding: 32px 0; }
         h1 {
-            max-width: 1000px;
-            margin: 12px 0 0;
-            font-size: clamp(2.1rem, 4.5vw, 3.5rem);
+            font-size: clamp(2.125rem, 4.2vw, 3.5rem);
             font-weight: 600;
             line-height: 1.1;
             letter-spacing: -.035em;
-            overflow-wrap: break-word;
+            margin: 0;
+            text-wrap: balance;
         }
-        .hero-meta { max-width: 760px; margin: 12px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
-        .topic-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; }
-        .topic-nav a {
+        h1 span { color: var(--action); }
+        .hero-meta { margin: 12px 0 0; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.125rem); text-wrap: pretty; }
+        .orbit { display: block; width: min(38%, 400px); margin-block: 14px; color: var(--accent); flex: none; }
+        a { color: var(--action); touch-action: manipulation; text-underline-offset: 4px; }
+        a:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+        .topic-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            border-top: 1px solid var(--line);
+            padding: 10px 0;
+        }
+        .topic-nav a, .back-to-top, footer a {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 48px;
             min-height: 48px;
-            padding: 10px 16px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            color: var(--action);
-            background: var(--surface);
             font-size: 1rem;
+            font-weight: 500;
+        }
+        .topic-nav a {
+            color: var(--ink);
+            padding: 8px 14px;
+            border-radius: 12px;
+            gap: 10px;
             font-weight: 600;
             text-decoration: none;
+            transition: background-color .15s ease;
         }
-        a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-        a:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
-        .topic-nav a:active { color: var(--action-pressed); background: var(--surface-soft); }
-        .grade-badge, .work-badge {
-            display: inline-block;
-            margin: 0 6px 8px 0;
-            padding: 3px 9px;
-            border: 1px solid var(--line);
-            border-radius: 999px;
-            background: var(--paper);
-            color: var(--muted);
-            font-size: .75rem;
-            font-weight: 500;
-            line-height: 1.5;
-            white-space: nowrap;
+        .topic-nav svg { width: 25px; height: 25px; color: var(--accent); }
+        #topic-elektrodynamik, [href="#topic-elektrodynamik"] { --accent: #6942bf; --wash: #f0ebff; }
+        #topic-atomphysik, [href="#topic-atomphysik"] { --accent: #ad3b5f; --wash: #ffedf2; }
+        #topic-methoden, [href="#topic-methoden"] { --accent: #096f67; --wash: #e2f5f1; }
+        #topic-geographie, [href="#topic-geographie"] { --accent: #366e37; --wash: #e6f4e3; }
+        #app-grid { display: grid; gap: 40px; margin-top: 32px; }
+        .topic-section { min-width: 0; }
+        .topic-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .topic-head h2 {
+            margin: 0;
+            font-size: clamp(1.5rem, 2.8vw, 2rem);
+            line-height: 1.2;
+            letter-spacing: -.025em;
+            font-weight: 600;
+            hyphens: auto;
+            overflow-wrap: anywhere;
         }
-        .work-badge { border-color: #edc784; background: #fff4df; color: #784500; }
-        #app-grid { display: grid; gap: 34px; }
-        .topic-section { min-width: 0; scroll-margin-top: 20px; }
-        .topic-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-        .topic-head h2 { margin: 0; font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; hyphens: auto; }
+        .topic-count { color: var(--muted); font-size: .94rem; white-space: nowrap; }
+        .back-to-top { margin-left: auto; flex: none; text-decoration: none; font-size: .94rem; }
         .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
         .card {
-            position: relative;
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
             min-width: 0;
-            min-height: 176px;
-            padding: 20px;
+            padding: 18px 22px 16px;
             border: 1px solid var(--line);
             border-radius: 20px;
             background: var(--surface);
@@ -94,101 +114,285 @@
             text-decoration: none;
             transition: border-color .15s ease, background-color .15s ease;
         }
-        .card::after { content: 'Öffnen →'; display: block; margin-top: auto; padding-top: 16px; color: var(--action); font-size: .94rem; font-weight: 600; }
-        .card:active { border-color: var(--action); background: #f0f6ff; }
-        .card-title { overflow-wrap: anywhere; hyphens: auto; font-size: 1.12rem; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; }
-        .card-meta { overflow-wrap: anywhere; hyphens: auto; margin-top: 12px; color: var(--muted); font-size: .94rem; line-height: 1.5; }
-        footer { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-top: 36px; padding: 16px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
-        .back-to-top { display: inline-flex; align-items: center; min-height: 48px; flex-shrink: 0; color: var(--action); text-decoration: none; font-size: .94rem; font-weight: 500; }
-        .back-to-top:hover { text-decoration: underline; }
-        footer a { display: inline-flex; align-items: center; min-height: 48px; color: var(--action); font-weight: 500; text-underline-offset: 4px; }
+        .card-top, .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .sketch { width: 80px; height: 48px; margin-left: -4px; color: var(--accent); }
+        .grade-badge {
+            padding: 4px 10px;
+            background: var(--wash);
+            color: var(--accent);
+            font-size: .8125rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        .card-title {
+            margin: 12px 0 6px;
+            font-weight: 600;
+            font-size: 1.22rem;
+            line-height: 1.25;
+            letter-spacing: -.02em;
+            overflow-wrap: anywhere;
+            text-wrap: pretty;
+        }
+        .card-meta { color: var(--muted); font-size: .96rem; line-height: 1.45; hyphens: auto; overflow-wrap: anywhere; }
+        .card-foot { padding-top: 18px; margin-top: auto; }
+        .work-badge { display: inline-flex; gap: 7px; align-items: center; font-size: .8125rem; color: var(--muted); }
+        .work-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d68b1f; }
+        .open { font-size: .94rem; color: var(--action); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+        .open svg { width: 18px; height: 18px; transition: transform .15s ease; }
+        .card:active { border-color: var(--action); background: #eef6ff; }
+        footer {
+            display: flex;
+            align-items: center;
+            gap: 8px 20px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .88rem;
+        }
+        footer a { font-size: .94rem; }
         .usage { flex-basis: 100%; min-width: 0; padding-bottom: 8px; }
         .usage h2 { margin: 0 0 8px; color: var(--ink); font-size: 1rem; font-weight: 600; }
-        .usage p { max-width: 85ch; margin: 0 0 8px; overflow-wrap: anywhere; }
+        .usage p { max-width: 90ch; margin: 0 0 8px; overflow-wrap: anywhere; }
         @media (hover: hover) and (pointer: fine) {
             .card:hover { border-color: var(--action); }
-            .topic-nav a:hover { border-color: var(--action); background: var(--surface-soft); }
+            .card:hover .open svg { transform: translateX(3px); }
+            .topic-nav a:hover { background: var(--wash); }
+            .back-to-top:hover { text-decoration: underline; }
         }
-        @media (max-width: 1000px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 1000px) {
+            .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .topic-nav a { padding-inline: 8px; gap: 6px; font-size: .94rem; }
+            .topic-nav svg { width: 22px; height: 22px; }
+        }
+        @media (max-width: 790px) {
+            .topic-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+            .topic-nav a { grid-column: span 2; background: var(--paper); }
+            .topic-nav a:nth-child(-n+2) { grid-column: span 3; }
+            .hero-meta { text-wrap: balance; }
+            .orbit { width: 32%; }
+            .intro { padding: 24px 0; }
+        }
         @media (max-width: 600px) {
-            body { padding: 16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); }
-            header { padding: 18px 0 22px; }
-            .topic-nav { margin-bottom: 28px; gap: 8px; }
-            .topic-nav a { padding-inline: 12px; }
+            .shell { --gutter: 16px; }
+            .orbit { display: none; }
+            .topic-nav a { flex-direction: column; padding: 8px 2px; gap: 4px; font-size: .875rem; }
+            .topic-nav svg { width: 20px; height: 20px; }
             .card-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-            .card { min-height: 174px; padding: 20px; }
-            #app-grid { gap: 32px; }
+            .card { padding: 16px 20px; }
+            .sketch { width: 68px; height: 41px; }
+            .topic-head { gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+            .topic-head h2 { flex: 1 1 min-content; }
+            #app-grid { gap: 32px; margin-top: 24px; }
         }
-        @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+        @media (max-width: 400px) {
+            .topic-count { display: none; }
+            .card-title { hyphens: auto; }
+        }
+        .topic-nav a:active { background: var(--wash); }
+        @media (prefers-reduced-motion: reduce) {
+            .card, .open svg, .topic-nav a { transition: none; }
+            .card:hover .open svg { transform: none; }
+        }
     </style>
 </head>
 <body>
     <div class="shell" id="top" tabindex="-1">
-        <header>
-            <div class="eyebrow">Physik und Geographie</div>
-            <h1>Lernapps für den Unterricht</h1>
-            <p class="hero-meta">25 Apps in der Testphase · Für iPad und Desktop · Ohne Anmeldung</p>
-        </header>
+        <div class="masthead">
+            <header>
+                <div class="intro">
+                    <h1>Physik <span>&amp;</span> Geographie</h1>
+                    <p class="hero-meta">25 interaktive Lernapps für den Unterricht · Ohne Anmeldung</p>
+                </div>
+                <svg aria-hidden="true" class="orbit" viewBox="0 0 430 170" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".9" fill="#b3c9ed" stroke="none"/></pattern></defs><rect x="4" y="15" width="420" height="140" stroke="none" fill="url(#dots)"/><g transform="translate(220 85) rotate(-17)"><g stroke="#679be7" stroke-width="1.25"><ellipse cx="0" cy="0" rx="189" ry="38" transform="rotate(0 0 0)"/><path d="M-159 -6A160 59 0 1 0 159 6A160 59 0 1 0 -159 -6" stroke-dasharray="3 4" opacity=".55"/></g><circle cx="0" cy="0" r="63" fill="#eaf3ff"/><g transform="rotate(39)" stroke-width="1" stroke="#709fea"><ellipse cx="0" cy="0" rx="24" ry="63" transform="rotate(0 0 0)"/><ellipse cx="0" cy="0" rx="46" ry="63" transform="rotate(0 0 0)"/><ellipse cx="0" cy="0" rx="59" ry="63" transform="rotate(0 0 0)"/><path d="M0 -63V63M-63 0H63M-59 -22Q0 -12 59 -22M-48 -41Q0 -26 48 -41M-32 -54Q0 -44 32 -54M-59 22Q0 12 59 22M-48 41Q0 26 48 41M-32 54Q0 44 32 54" /></g><path d="M-189 0A189 38 0 0 0 189 0" stroke="white" stroke-width="6"/><path d="M-189 0A189 38 0 0 0 189 0" stroke-width="2.3"/><circle cx="126" cy="28.32" r="8" fill="#ffc156"/><circle cx="-145" cy="24.38" r="4" fill="currentColor" stroke="none"/><circle cx="-99" cy="-32.36" r="5" fill="currentColor" stroke="none"/><circle cx="40" cy="37.14" r="3" fill="currentColor" stroke="none"/></g><path d="M92 37h14m-7 -7v14M345 121h12m-6 -6v12M59 85h8m-4 -4v8" stroke-width="1.6"/><circle cx="127" cy="62" r="3" fill="#f4ae34" stroke="none"/><circle cx="312" cy="103" r="2.7" fill="currentColor" stroke="none"/><circle cx="376" cy="96" r="3" fill="#f4ae34" stroke="none"/></svg>
+            </header>
 
-        <nav id="themen" class="topic-nav" aria-label="Schnellnavigation zu Themenbereichen">
-            <a href="#topic-mechanik">Mechanik</a>
-            <a href="#topic-elektrodynamik">Elektrodynamik</a>
-            <a href="#topic-atomphysik">Atomphysik</a>
-            <a href="#topic-methoden">Methoden</a>
-            <a href="#topic-geographie">Geographie</a>
-        </nav>
+            <nav id="themen" class="topic-nav" aria-label="Schnellnavigation zu Themenbereichen">
+                <a href="#topic-mechanik"><svg aria-hidden="true" class="topic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19Q12 -10 22 19M3 21h18" /><circle cx="15" cy="6" r="2.5" fill="currentColor" stroke="none"/></svg>Mechanik</a>
+                <a href="#topic-elektrodynamik"><svg aria-hidden="true" class="topic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 4 14h7l-1 8 10-13h-7z" fill="var(--wash)"/></svg>Elektrodynamik</a>
+                <a href="#topic-atomphysik"><svg aria-hidden="true" class="topic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(43 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-43 12 12)"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg>Atomphysik</a>
+                <a href="#topic-methoden"><svg aria-hidden="true" class="topic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-5 4 2 6-8" /><circle cx="7" cy="15" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>Methoden</a>
+                <a href="#topic-geographie"><svg aria-hidden="true" class="topic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="none"/><ellipse cx="12" cy="12" rx="4.5" ry="10" transform="rotate(0 12 12)"/><path d="M2 12h20" /></svg>Geographie</a>
+            </nav>
+        </div>
 
         <main id="app-grid" aria-label="Lernapps nach Themenbereich">
             <section class="topic-section" id="topic-mechanik" aria-labelledby="mechanik-title">
-                <div class="topic-head"><h2 id="mechanik-title">Mechanik</h2></div>
+                <div class="topic-head"><h2 id="mechanik-title">Mechanik</h2><span class="topic-count">10 Apps</span></div>
                 <div class="card-grid" aria-label="Mechanik-Anwendungen">
-                    <a class="card" href="v_aenderung/"><div class="card-title">Geschwindigkeitsänderung</div><div class="card-meta"><span class="grade-badge">Klasse 8</span><span class="work-badge">In Testphase</span><br>Geschwindigkeitsvektoren addieren</div></a>
-                    <a class="card" href="vektor-labor/index.html"><div class="card-title">Vektor-Labor</div><div class="card-meta"><span class="grade-badge">Klasse 8–12</span><span class="work-badge">In Testphase</span><br>Geschwindigkeit, Kraft, Beschleunigung und Feldstärke konstruieren</div></a>
-                    <a class="card" href="energie-runner/"><div class="card-title">Energie-Runner</div><div class="card-meta"><span class="grade-badge">Klasse 9</span><span class="work-badge">In Testphase</span><br>Energieumwandlungen im Jump-and-Run</div></a>
-                    <a class="card" href="mechanische-leistung/index.html"><div class="card-title">Leistungslabor: Treppe &amp; Heben</div><div class="card-meta"><span class="grade-badge">Klasse 9</span><span class="work-badge">In Testphase</span><br>Treppensteigen und Gewichtheben vergleichen</div></a>
-                    <a class="card" href="freier-fall-energie/"><div class="card-title">Freier Fall in Zeitlupe</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Energieerhaltung mit und ohne Luftwiderstand</div></a>
-                    <a class="card" href="waagrechter%20Wurf/"><div class="card-title">Waagrechter und schräger Wurf</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Teilbewegungen und Abschusswinkel untersuchen</div></a>
-                    <a class="card" href="kreisbewegungs-labor/index.html"><div class="card-title">Kreisbewegungs-Labor</div><div class="card-meta"><span class="grade-badge">Klasse 10–11</span><span class="work-badge">In Testphase</span><br>Winkel-, Bahn- und Kraftgrößen verknüpfen</div></a>
-                    <a class="card" href="zentripetalkraft-labor/index.html"><div class="card-title">Kraft führt zu einer Kreisbewegung</div><div class="card-meta"><span class="grade-badge">Klasse 10–11</span><span class="work-badge">In Testphase</span><br>Kraftwirkung und Zentripetalkraft frei untersuchen</div></a>
-                    <a class="card" href="newtons-kanonenkugel/index.html"><div class="card-title">Newtons Kanonenkugel</div><div class="card-meta"><span class="grade-badge">Klasse 11</span><span class="work-badge">In Testphase</span><br>Vom waagrechten Wurf zur Umlaufbahn</div></a>
-                    <a class="card" href="lagrange-labor/"><div class="card-title">Lagrange-Punkte-Labor</div><div class="card-meta"><span class="grade-badge">Ab Klasse 11</span><span class="work-badge">In Testphase</span><br>Beobachten, wie L2 gemeinsam mit der Erde um die Sonne läuft</div></a>
+                    <a class="card" href="v_aenderung/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39 64 39 44 7Z" fill="var(--wash)"/><path d="M55 34l9 5-9 5M34 9l10-2-2 10" /><path d="M64 39 44 7m0 9V7l8 4" stroke="#be660c"/><circle cx="9" cy="39" r="3" fill="currentColor" stroke="none"/></svg><span class="grade-badge">Klasse 8</span></div>
+                        <h3 class="card-title">Geschwindigkeitsänderung</h3>
+                        <div class="card-meta">Geschwindigkeitsvektoren addieren</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="vektor-labor/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 40h72M13 46V3M29 40V4M45 40V4M61 40V4M13 24h60M13 8h60" stroke-width="1" opacity=".42"/><path d="M13 8H61V40" stroke-dasharray="3 4" opacity=".55"/><path d="M13 40 61 8m-10 0h10l-3 10M13 40h48l-6-4m6 4-6 4" /><circle cx="13" cy="40" r="3" fill="currentColor" stroke="none"/><circle cx="61" cy="8" r="3" fill="#f4ae34" stroke="none"/></svg><span class="grade-badge">Klasse 8–12</span></div>
+                        <h3 class="card-title">Vektor-Labor</h3>
+                        <div class="card-meta">Geschwindigkeit, Kraft, Beschleunigung und Feldstärke konstruieren</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="energie-runner/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 34h25v8H4zM50 24h25v8H50z" fill="var(--wash)"/><path d="M17 29Q35 -9 63 18" stroke-dasharray="3 4" opacity=".55"/><path d="M30 21l8-6 7 4 6-3M38 15l-4 10 8 3-2 7M34 25l-5 5-7-2" stroke-width="2.8"/><circle cx="41" cy="9" r="4" fill="currentColor" stroke="none"/><circle cx="62" cy="14" r="4" fill="#f4ae34" stroke="none"/></svg><span class="grade-badge">Klasse 9</span></div>
+                        <h3 class="card-title">Energie-Runner</h3>
+                        <div class="card-meta">Energieumwandlungen im Jump-and-Run</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="mechanische-leistung/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 42h66V10H56v11H39v11H22v10" fill="var(--wash)"/><path d="M9 30 43 7m-10 0h10l-3 10" /><circle cx="64" cy="5" r="4" fill="#f4ae34" stroke="none"/></svg><span class="grade-badge">Klasse 9</span></div>
+                        <h3 class="card-title">Leistungslabor: Treppe &amp; Heben</h3>
+                        <div class="card-meta">Treppensteigen und Gewichtheben vergleichen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="freier-fall-energie/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 44h64M12 5h10M12 13h10M12 25h10M12 41h10M13 5v36" stroke-width="1" opacity=".42"/><path d="M37 6v32" stroke-dasharray="3 4" opacity=".55"/><circle cx="37" cy="4" r="2" fill="#9fbff3" stroke="none"/><circle cx="37" cy="8" r="2.5" fill="#649aeb" stroke="none"/><circle cx="37" cy="19" r="4" fill="currentColor" stroke="none"/><circle cx="37" cy="38" r="6" fill="var(--wash)"/><path d="M58 10v26m-6-7 6 7 6-7" /></svg><span class="grade-badge">Klasse 10</span></div>
+                        <h3 class="card-title">Freier Fall in Zeitlupe</h3>
+                        <div class="card-meta">Energieerhaltung mit und ohne Luftwiderstand</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="waagrechter%20Wurf/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 42h72" stroke-width="1" opacity=".42"/><path d="M5 42V27h10v15" fill="var(--wash)"/><path d="M12 24Q35 -16 70 41" /><path d="M12 24Q46 24 57 42" stroke-dasharray="3 4" opacity=".55"/><circle cx="12" cy="24" r="3" fill="currentColor" stroke="none"/><circle cx="37" cy="8" r="4" fill="#f4ae34" stroke="none"/><circle cx="53" cy="16" r="2.6" fill="currentColor" stroke="none"/></svg><span class="grade-badge">Klasse 10</span></div>
+                        <h3 class="card-title">Waagrechter und schräger Wurf</h3>
+                        <div class="card-meta">Teilbewegungen und Abschusswinkel untersuchen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="kreisbewegungs-labor/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="24" r="19" fill="var(--wash)"/><path d="M36 24 52 14l16 25m-8-4 8 4v-9" /><circle cx="52" cy="14" r="4" fill="#f4ae34" stroke="none"/><circle cx="36" cy="24" r="2.5" fill="currentColor" stroke="none"/><path d="M36 24h19" stroke-dasharray="3 4" opacity=".55"/></svg><span class="grade-badge">Klasse 10–11</span></div>
+                        <h3 class="card-title">Kreisbewegungs-Labor</h3>
+                        <div class="card-meta">Winkel-, Bahn- und Kraftgrößen verknüpfen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="zentripetalkraft-labor/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="24" r="20" fill="var(--wash)"/><circle cx="38" cy="24" r="2.5" fill="currentColor" stroke="none"/><path d="M58 24H43l5-4m-5 4 5 4M18 24h15l-5-4m5 4-5 4" /><circle cx="58" cy="24" r="4" fill="currentColor" stroke="none"/><circle cx="18" cy="24" r="4" fill="#f4ae34" stroke="none"/></svg><span class="grade-badge">Klasse 10–11</span></div>
+                        <h3 class="card-title">Kraft führt zu einer Kreisbewegung</h3>
+                        <div class="card-meta">Kraftwirkung und Zentripetalkraft frei untersuchen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="newtons-kanonenkugel/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="35" cy="29" r="14" fill="var(--wash)"/><path d="M21 29h28M35 15q-13 14 0 28M35 15q13 14 0 28" stroke-width="1" opacity=".42"/><path d="M35 10q30 0 30 31" stroke-dasharray="3 4" opacity=".55"/><path d="M35 10q12 0 13 13M35 10q19 0 21 24" /><circle cx="35" cy="10" r="3" fill="currentColor" stroke="none"/><circle cx="62" cy="26" r="3.8" fill="#f4ae34" stroke="none"/></svg><span class="grade-badge">Klasse 11</span></div>
+                        <h3 class="card-title">Newtons Kanonenkugel</h3>
+                        <div class="card-meta">Vom waagrechten Wurf zur Umlaufbahn</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="lagrange-labor/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="22" cy="24" rx="19" ry="19" transform="rotate(0 22 24)"/><path d="M3 24H76" stroke-dasharray="3 4" opacity=".55"/><circle cx="22" cy="24" r="8" fill="#f4ae34" stroke="none"/><circle cx="41" cy="24" r="5" fill="var(--wash)"/><ellipse cx="58" cy="24" rx="7" ry="14" transform="rotate(24 58 24)"/><circle cx="62" cy="13" r="3" fill="currentColor" stroke="none"/></svg><span class="grade-badge">Ab Klasse 11</span></div>
+                        <h3 class="card-title">Lagrange-Punkte-Labor</h3>
+                        <div class="card-meta">Beobachten, wie L2 gemeinsam mit der Erde um die Sonne läuft</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
                 </div>
             </section>
 
             <section class="topic-section" id="topic-elektrodynamik" aria-labelledby="elektrodynamik-title">
-                <div class="topic-head"><h2 id="elektrodynamik-title">Elektrodynamik</h2><a class="back-to-top" href="#themen">Themen ↑</a></div>
+                <div class="topic-head"><h2 id="elektrodynamik-title">Elektrodynamik</h2><span class="topic-count">11 Apps</span><a class="back-to-top" href="#themen">Themen ↑</a></div>
                 <div class="card-grid" aria-label="Elektrodynamik-Anwendungen">
-                    <a class="card" href="magnetische-felder/"><div class="card-title">Magnetische Felder</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Leiter setzen, Magnetfelder überlagern und eine Spule bauen</div></a>
-                    <a class="card" href="drei-finger-quiz/index.html"><div class="card-title">Drei-Finger-Quiz</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Richtungen ergänzen und Teilchenbahnen vergleichen</div></a>
-                    <a class="card" href="leiterschleife-magnetfeld/index.html"><div class="card-title">Leiterschleife im Magnetfeld</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Kräfte, Hebelarme und den Totpunkt untersuchen</div></a>
-                    <a class="card" href="induktion-leiterstab/index.html"><div class="card-title">Induktion am bewegten Leiterstab</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Lorentzkraft, Ladungstrennung und Spannung beobachten</div></a>
-                    <a class="card" href="generator/"><div class="card-title">Generator: Von der Drehung zur Spannung</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Schleifringe und Kommutator mit Lorentzkraft und magnetischem Fluss vergleichen</div></a>
-                    <a class="card" href="transformator/"><div class="card-title">Wie funktioniert ein Transformator?</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Magnetfeld, induzierte Spannung und Lampenstrom bei Wechsel- und Gleichspannung untersuchen</div></a>
-                    <a class="card" href="elektrische-felder/index.html"><div class="card-title">Elektrische Felder</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Feld untersuchen, Vektoren addieren und Probeladungen bewegen</div></a>
-                    <a class="card" href="feldvektor-werkstatt/"><div class="card-title">Feldvektor-Werkstatt</div><div class="card-meta"><span class="grade-badge">Klasse 11–12</span><span class="work-badge">In Testphase</span><br>Feldbeiträge in P vorgeben oder aus bis zu vier Quellladungen berechnen</div></a>
-                    <a class="card" href="kondensator-pendel/"><div class="card-title">Kondensator-Pendel</div><div class="card-meta"><span class="grade-badge">Klasse 12</span><span class="work-badge">In Testphase</span><br>Feldenergie als Fläche im U-Q-Diagramm</div></a>
-                    <a class="card" href="rc-auf-und-entladen/"><div class="card-title">RC-Glied: Aufladen und Entladen</div><div class="card-meta"><span class="grade-badge">Klasse 12</span><span class="work-badge">In Testphase</span><br>Stromrichtung, Spannungen und Ladung als Fläche im Zeitdiagramm untersuchen</div></a>
-                    <a class="card" href="aequipotenziallinien/index.html"><div class="card-title">Äquipotenziallinien erkunden</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Ladungen platzieren und Linien gleichen Potenzials durch einen Messpunkt legen</div></a>
+                    <a class="card" href="magnetische-felder/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24C-10 -4 88 -4 64 24M16 24C-10 52 88 52 64 24M16 24C12 5 68 5 64 24M16 24C12 43 68 43 64 24" stroke-width="1" opacity=".42"/><path d="M17 17h46v14H17z" fill="var(--wash)"/><path d="M40 17v14M24 27v-6l6 6v-6M54 21h-5v3h5v3h-5" stroke-width="1.5"/></svg><span class="grade-badge">Klasse 10–12</span></div>
+                        <h3 class="card-title">Magnetische Felder</h3>
+                        <div class="card-meta">Leiter setzen, Magnetfelder überlagern und eine Spule bauen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="drei-finger-quiz/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M31 29V4m-5 6 5-6 5 6M31 29h37m-7-5 7 5-7 5M31 29 13 43m2-8-2 8 9-1" /><circle cx="31" cy="29" r="4" fill="#ffc156"/></svg><span class="grade-badge">Klasse 10</span></div>
+                        <h3 class="card-title">Drei-Finger-Quiz</h3>
+                        <div class="card-meta">Richtungen ergänzen und Teilchenbahnen vergleichen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="leiterschleife-magnetfeld/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h69M5 24h69M5 35h69" stroke-width="1" opacity=".42"/><path d="M13 31 30 9 67 18 50 40z" fill="var(--wash)"/><path d="M21 20V4m-4 5 4-5 4 5M59 29v15m-4-5 4 5 4-5" /></svg><span class="grade-badge">Klasse 10</span></div>
+                        <h3 class="card-title">Leiterschleife im Magnetfeld</h3>
+                        <div class="card-meta">Kräfte, Hebelarme und den Totpunkt untersuchen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="induktion-leiterstab/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h68M5 38h68" stroke-width="1" opacity=".42"/><path d="M32 5h10v38H32z" fill="var(--wash)"/><path d="M50 24h22m-6-5 6 5-6 5M10 19l9 9m-9 0 9-9M35 12h4m-2-2v4m-2 21h4" stroke-width="1.7"/></svg><span class="grade-badge">Klasse 10–12</span></div>
+                        <h3 class="card-title">Induktion am bewegten Leiterstab</h3>
+                        <div class="card-meta">Lorentzkraft, Ladungstrennung und Spannung beobachten</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="generator/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14v24H4zM62 12h14v24H62z" fill="var(--wash)"/><path d="M18 24h44M28 12l24 7v17l-24-7z" /><path d="M35 9C55 -2 65 21 54 28m0-7v7l7-1" stroke="#be660c"/></svg><span class="grade-badge">Klasse 10</span></div>
+                        <h3 class="card-title">Generator: Von der Drehung zur Spannung</h3>
+                        <div class="card-meta">Schleifringe und Kommutator mit Lorentzkraft und magnetischem Fluss vergleichen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="transformator/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5h50v38H15zM24 13v22h32V13z" fill="var(--wash)"/><path d="M11 16l17 -2 M11 21l17 -2 M11 26l17 -2 M11 31l17 -2 M11 36l17 -2 M52 16l17 -2 M52 19l17 -2 M52 22l17 -2 M52 25l17 -2 M52 28l17 -2 M52 31l17 -2 M52 34l17 -2" stroke="#a05c16" stroke-width="2.4"/></svg><span class="grade-badge">Klasse 10</span></div>
+                        <h3 class="card-title">Wie funktioniert ein Transformator?</h3>
+                        <div class="card-meta">Magnetfeld, induzierte Spannung und Lampenstrom bei Wechsel- und Gleichspannung untersuchen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="elektrische-felder/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 24C15 -2 65 -2 65 24M15 24C15 50 65 50 65 24M15 24Q40 0 65 24M15 24Q40 48 65 24" stroke-width="1" opacity=".42"/><path d="M15 24h50M38 20l5 4-5 4" /><circle cx="15" cy="24" r="8" fill="var(--wash)"/><circle cx="65" cy="24" r="8" fill="var(--wash)"/><path d="M11 24h8m-4-4v8m46-4h8" /></svg><span class="grade-badge">Klasse 10–12</span></div>
+                        <h3 class="card-title">Elektrische Felder</h3>
+                        <div class="card-meta">Feld untersuchen, Vektoren addieren und Probeladungen bewegen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="feldvektor-werkstatt/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 41h57V9H9z" stroke-dasharray="3 4" opacity=".55"/><path d="M9 41H66l-6-4m6 4-6 4M9 41V9l-4 6m4-6 4 6M9 41 66 9m-10 0h10l-4 9" /><circle cx="9" cy="41" r="3" fill="currentColor" stroke="none"/><circle cx="66" cy="9" r="3" fill="#f4ae34" stroke="none"/></svg><span class="grade-badge">Klasse 11–12</span></div>
+                        <h3 class="card-title">Feldvektor-Werkstatt</h3>
+                        <div class="card-meta">Feldbeiträge in P vorgeben oder aus bis zu vier Quellladungen berechnen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="kondensator-pendel/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h6v38h-6zM63 5h6v38h-6z" fill="var(--wash)"/><path d="M40 4v37M25 35q15 9 30 0" stroke-dasharray="3 4" opacity=".55"/><path d="M40 4 53 34M32 4h16" /><circle cx="53" cy="34" r="6" fill="#ffc156"/></svg><span class="grade-badge">Klasse 12</span></div>
+                        <h3 class="card-title">Kondensator-Pendel</h3>
+                        <div class="card-meta">Feldenergie als Fläche im U-Q-Diagramm</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="rc-auf-und-entladen/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v37h65M8 42Q17 7 70 7" /><path d="M8 7Q17 42 70 42M8 7h62" stroke-dasharray="3 4" opacity=".55"/><circle cx="26" cy="18" r="3" fill="#f4ae34" stroke="none"/></svg><span class="grade-badge">Klasse 12</span></div>
+                        <h3 class="card-title">RC-Glied: Aufladen und Entladen</h3>
+                        <div class="card-meta">Stromrichtung, Spannungen und Ladung als Fläche im Zeitdiagramm untersuchen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="aequipotenziallinien/index.html">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="25" cy="24" rx="5" ry="7" transform="rotate(0 25 24)"/><ellipse cx="55" cy="24" rx="5" ry="7" transform="rotate(0 55 24)"/><ellipse cx="25" cy="24" rx="9" ry="14" transform="rotate(0 25 24)"/><ellipse cx="55" cy="24" rx="9" ry="14" transform="rotate(0 55 24)"/><ellipse cx="25" cy="24" rx="13" ry="21" transform="rotate(0 25 24)"/><ellipse cx="55" cy="24" rx="13" ry="21" transform="rotate(0 55 24)"/><circle cx="25" cy="24" r="2" fill="currentColor" stroke="none"/><circle cx="55" cy="24" r="2" fill="currentColor" stroke="none"/><path d="M40 2v44" stroke-width="1" opacity=".42"/></svg><span class="grade-badge">Klasse 10–12</span></div>
+                        <h3 class="card-title">Äquipotenziallinien erkunden</h3>
+                        <div class="card-meta">Ladungen platzieren und Linien gleichen Potenzials durch einen Messpunkt legen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
                 </div>
             </section>
 
             <section class="topic-section" id="topic-atomphysik" aria-labelledby="atomphysik-title">
-                <div class="topic-head"><h2 id="atomphysik-title">Atomphysik</h2><a class="back-to-top" href="#themen">Themen ↑</a></div>
+                <div class="topic-head"><h2 id="atomphysik-title">Atomphysik</h2><span class="topic-count">1 App</span><a class="back-to-top" href="#themen">Themen ↑</a></div>
                 <div class="card-grid" aria-label="Atomphysik-Anwendungen">
-                    <a class="card" href="energiestufenmodell/"><div class="card-title">Quanten-Labor</div><div class="card-meta"><span class="grade-badge">Klasse 9</span><span class="work-badge">In Testphase</span><br>Energiestufen und Übergänge deuten</div></a>
+                    <a class="card" href="energiestufenmodell/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 41h47M8 20h47M8 8h47M31 8v33m-5-7 5 7 5-7" /><circle cx="31" cy="8" r="4" fill="#f4ae34" stroke="none"/><path d="M46 30q4-12 8 0t8 0 8 0" stroke="#be660c"/></svg><span class="grade-badge">Klasse 9</span></div>
+                        <h3 class="card-title">Quanten-Labor</h3>
+                        <div class="card-meta">Energiestufen und Übergänge deuten</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
                 </div>
             </section>
             <section class="topic-section" id="topic-methoden" aria-labelledby="methoden-title">
-                <div class="topic-head"><h2 id="methoden-title">Allgemeine Methoden in Physik</h2><a class="back-to-top" href="#themen">Themen ↑</a></div>
+                <div class="topic-head"><h2 id="methoden-title">Allgemeine Methoden in Physik</h2><span class="topic-count">2 Apps</span><a class="back-to-top" href="#themen">Themen ↑</a></div>
                 <div class="card-grid" aria-label="Allgemeine Methoden in Physik">
-                    <a class="card" href="zabma-protokoll/"><div class="card-title">ZABMA-Versuchsprotokoll</div><div class="card-meta"><span class="grade-badge">Ab Klasse 8</span><span class="work-badge">In Testphase</span><br>ZABMA-Protokoll schreiben, Messwerte darstellen und grafisch auswerten</div></a>
-                    <a class="card" href="diagrammwerkstatt/"><div class="card-title">Diagramme und Auswertung</div><div class="card-meta"><span class="grade-badge">Ab Klasse 8</span><span class="work-badge">In Testphase</span><br>Messwerte darstellen, Steigungen bestimmen, linearisieren und Fehlerbalken nutzen</div></a>
+                    <a class="card" href="zabma-protokoll/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7h39v37H19z" fill="var(--wash)"/><circle cx="38" cy="7" r="4" fill="var(--wash)"/><path d="M25 17l3 3 6-7m4 5h12M25 29l3 3 6-7m4 5h12" /></svg><span class="grade-badge">Ab Klasse 8</span></div>
+                        <h3 class="card-title">ZABMA-Versuchsprotokoll</h3>
+                        <div class="card-meta">ZABMA-Protokoll schreiben, Messwerte darstellen und grafisch auswerten</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
+                    <a class="card" href="diagrammwerkstatt/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h60M10 24h60M28 40V6M47 40V6M66 40V6" stroke-width="1" opacity=".42"/><path d="M10 5v36h64M14 37 67 7" /><circle cx="20" cy="31" r="3" fill="currentColor" stroke="none"/><circle cx="30" cy="30" r="3" fill="currentColor" stroke="none"/><circle cx="42" cy="17" r="3" fill="currentColor" stroke="none"/><circle cx="54" cy="16" r="3" fill="currentColor" stroke="none"/><circle cx="62" cy="8" r="3" fill="currentColor" stroke="none"/></svg><span class="grade-badge">Ab Klasse 8</span></div>
+                        <h3 class="card-title">Diagramme und Auswertung</h3>
+                        <div class="card-meta">Messwerte darstellen, Steigungen bestimmen, linearisieren und Fehlerbalken nutzen</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
                 </div>
             </section>
             <section class="topic-section" id="topic-geographie" aria-labelledby="geographie-title">
-                <div class="topic-head"><h2 id="geographie-title">Geographie</h2><a class="back-to-top" href="#themen">Themen ↑</a></div>
+                <div class="topic-head"><h2 id="geographie-title">Geographie</h2><span class="topic-count">1 App</span><a class="back-to-top" href="#themen">Themen ↑</a></div>
                 <div class="card-grid" aria-label="Geographie-Anwendungen">
-                    <a class="card" href="klimadiagramm-karte/"><div class="card-title">Klimadiagramm-Karte</div><div class="card-meta"><span class="work-badge">In Testphase</span><br>Klimastationen suchen und ihren Jahresverlauf im Walter-Lieth-Diagramm erkunden</div></a>
+                    <a class="card" href="klimadiagramm-karte/">
+                        <div class="card-top"><svg aria-hidden="true" class="sketch" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10 27 5 52 11 73 6v32l-21 5-25-6-21 5z" fill="var(--wash)"/><path d="M27 5v32M52 11v32" stroke-width="1" opacity=".42"/><path d="M40 35Q20 11 40 11T40 35Z" fill="white"/><circle cx="40" cy="19" r="3" fill="currentColor" stroke="none"/></svg></div>
+                        <h3 class="card-title">Klimadiagramm-Karte</h3>
+                        <div class="card-meta">Klimastationen suchen und ihren Jahresverlauf im Walter-Lieth-Diagramm erkunden</div>
+                        <div class="card-foot"><span class="work-badge">In Testphase</span><span class="open">Öffnen <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7" /></svg></span></div>
+                    </a>
                 </div>
             </section>
         </main>
