@@ -10,6 +10,7 @@
   <script defer src="model.js"></script>
   <script defer src="chart.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="measurement.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -23,6 +24,95 @@
         <p>Wie kann in der Sekundärspule Strom fließen, obwohl die beiden Spulen elektrisch getrennt sind?</p>
       </header>
 
+      <div class="segments view-controls" role="group" aria-label="Arbeitsweise">
+        <button id="animate" aria-pressed="true" aria-controls="animation">Animation</button>
+        <button id="measure" aria-pressed="false" aria-controls="labor">Messmodus</button>
+      </div>
+      <section id="labor" hidden aria-labelledby="experiment">
+        <div class="experiment-grid">
+          <section class="card bench">
+            <h2 id="experiment">Idealer Transformator · Effektivwerte</h2>
+            <div class="segments view-controls" role="group" aria-label="Messversuch">
+              <button id="open-circuit" aria-pressed="true">Leerlauf</button>
+              <button id="loaded" aria-pressed="false">Belastung</button>
+            </div>
+            <svg viewBox="0 0 640 254" role="img" aria-labelledby="circuit-title" id="meters">
+              <title id="circuit-title">Spannungsmessung an beiden Spulen</title>
+              <g class="wires">
+                <path d="M40 104V46H66 M106 46H110 M190 46H282V62 M282 190V206H40V148"/>
+                <circle cx="40" cy="104" r="6"/><circle cx="40" cy="148" r="6"/>
+                <path d="M25 126q7-10 15 0t15 0" stroke="var(--source)"/>
+                <path id="ammeter-wire" d="M66 46H106"/>
+                <path id="series-wire" d="M110 46H190"/>
+                <rect id="series-symbol" x="110" y="34" width="80" height="24"/>
+                <path id="coil-p"/><path id="coil-s"/>
+                <path d="M320 58V194" stroke-dasharray="9 7"/>
+                <path d="M358 62V46H457V103 M457 149V206H358V190"/>
+                <path d="M228 46V103 M228 149V206"/>
+                <g fill="currentColor">
+                  <circle cx="228" cy="46" r="4"/><circle cx="228" cy="206" r="4"/>
+                </g>
+                <circle cx="228" cy="126" r="23"/><circle cx="457" cy="126" r="23"/>
+                <g id="load-branch">
+                  <path d="M457 46H505 M551 46H596V88 M596 164V206H457"/>
+                  <circle cx="457" cy="46" r="4" fill="currentColor"/><circle cx="457" cy="206" r="4" fill="currentColor"/>
+                  <circle cx="528" cy="46" r="23"/>
+                  <rect x="584" y="88" width="24" height="76"/>
+                  <circle cx="86" cy="46" r="20"/>
+                </g>
+              </g>
+              <g class="meter-labels">
+                <text x="228" y="134">V</text><text x="457" y="134">V</text>
+                <text id="supply-label" x="40" y="240" fill="var(--source)"/>
+                <text x="262" y="27" id="np-label"/>
+                <text x="390" y="27" id="ns-label"/>
+                <text x="228" y="240" fill="var(--source)">U₁</text>
+                <text x="457" y="240" fill="var(--voltage)">U₂</text>
+                <text id="series-label" x="150" y="22"/>
+                <g id="load-labels">
+                  <text x="86" y="53" fill="var(--primary)">A</text>
+                  <text x="528" y="54" fill="var(--secondary)">A</text>
+                  <text x="86" y="95" fill="var(--primary)">I₁</text>
+                  <text x="528" y="95" fill="var(--secondary)">I₂</text>
+                  <text id="load-label" x="570" y="143" text-anchor="end"/>
+                </g>
+              </g>
+            </svg>
+            <dl class="readouts" aria-label="Effektivwerte" aria-live="polite">
+              <div class="source-readout"><dt>Primär&shy;spannung U₁</dt><dd id="u1"></dd></div>
+              <div class="voltage-readout"><dt>Sekundär&shy;spannung U₂</dt><dd id="u2"></dd></div>
+              <div class="primary-readout"><dt>Primärstrom I₁</dt><dd id="i1"></dd></div>
+              <div class="secondary-readout"><dt>Sekundärstrom I₂</dt><dd id="i2"></dd></div>
+            </dl>
+            <p id="measurement-task"></p>
+          </section>
+          <section class="card settings">
+            <h2>Versuch einstellen</h2>
+            <label>Wechselspannung der Quelle<select id="supply"></select></label>
+            <label>Primärwindungen n₁<select id="np"></select></label>
+            <label>Sekundärwindungen n₂<select id="ns"></select></label>
+            <label>Vorwiderstand primär<select id="series"></select></label>
+            <label>Lastwiderstand sekundär<select id="load"></select></label>
+            <button id="record">Messung aufnehmen</button>
+          </section>
+        </div>
+        <section class="card protocol">
+          <div class="card-heading"><h2>Messprotokoll</h2><span id="count" role="status"></span></div>
+          <p id="empty">Wähle die Einstellungen und nimm die erste Messung auf.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Messwerte beider Versuche" hidden>
+            <table>
+              <thead><tr><th>Versuch</th><th>n₁</th><th>n₂</th><th>Quelle (V)</th><th>Vorw. (Ω)</th><th>Last (Ω)</th><th>U₁ (V)</th><th>U₂ (V)</th><th>I₁ (mA)</th><th>I₂ (mA)</th><th>Aktion</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <p class="model-note"><strong>Idealer Transformator · Effektivwerte bei 50 Hz.</strong> Im Messmodus vernachlässigen wir Verluste im Trafo und den Magnetisierungsstrom. Deshalb zeigt das Modell im Leerlauf für beide Ströme null an. In der Animation benötigt der Aufbau des Magnetfelds einen Primärstrom. Die Messgeräte sind ideal. Die Bögen im Schaltplan zeigen die Windungszahlen vereinfacht. Am Vorwiderstand fällt bei Stromfluss ein Teil der Quellenspannung ab.</p>
+        <div class="references">
+          <a href="https://www.leifiphysik.de/elektrizitaetslehre/induktion-generator-und-transformator/versuche/spannungstransformation" target="_blank" rel="noopener">LEIFIphysik · Spannungsmessreihe ↗</a>
+          <a href="https://www.leifiphysik.de/elektrizitaetslehre/induktion-und-transformator/versuche/stromtransformation" target="_blank" rel="noopener">LEIFIphysik · Strommessreihe ↗</a>
+        </div>
+      </section>
+      <div id="animation">
       <div class="workspace">
         <section class="card apparatus" aria-labelledby="apparatus-title">
           <div class="card-heading">
@@ -300,9 +390,10 @@
         <p>Der Primärstrom erzeugt ein Magnetfeld. Der Eisenkern bündelt es, sodass es beide Spulen durchsetzt. Ändert sich das Feld, entsteht an der Sekundärspule eine Spannung. Je schneller sich das Feld ändert, desto größer ist der Betrag der Spannung. Bei geschlossenem Schalter treibt sie einen Strom im Sekundärkreis an.</p>
         <details>
           <summary>Hinweise zum Modell</summary>
-          <p>Die Geräteansicht zeigt die Feldrichtung im Kern. Die Strompfeile geben die technische Stromrichtung an. Das Modell verwendet zwei Spulen mit gleicher Windungszahl und eine Lampe mit festem Widerstand. U₁ bezeichnet die Quellenspannung. Die Feldwerte im Diagramm beziehen sich auf das stationäre Feld bei Gleichspannung. Bei Wechselspannung zeigt die Grafik die mittlere Helligkeit der Lampe. Das Abspieltempo verändert nur die Wiedergabe.</p>
+          <p>Die Geräteansicht zeigt die Feldrichtung im Kern. Die Strompfeile geben die technische Stromrichtung an. Das Modell verwendet zwei Spulen mit gleicher Windungszahl und eine Lampe mit festem Widerstand. Die Anzeigen geben Momentanwerte an. Positive Spannungen bedeuten, dass der obere Anschluss das höhere Potenzial hat. Die Polung von U₂ hängt vom Wicklungssinn ab. U₁ bezeichnet die Quellenspannung. Der Widerstand der Primärwicklung führt zu einem Spannungsabfall. Bei Belastung trägt auch der Sekundärstrom zum Feld bei. Der Phasenregler zeigt jeweils den eingeschwungenen Zustand für die aktuelle Schalterstellung. Die Feldwerte im Diagramm beziehen sich auf das stationäre Feld bei Gleichspannung. Bei Wechselspannung zeigt die Grafik die mittlere Helligkeit der Lampe. Das Abspieltempo verändert nur die Wiedergabe.</p>
         </details>
       </section>
+      </div>
     </main>
     <footer><a href="../index.html#nutzung">Nutzung und Weitergabe</a></footer>
   </div>

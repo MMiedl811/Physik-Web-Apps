@@ -423,3 +423,66 @@ footer { margin-top: 12px; border-top: 1px solid var(--line); font-size: .9rem; 
   .primary-label { left: 32%; }
   .secondary-label, .stage[data-view="schematic"] .secondary-label { left: 68%; }
 }
+
+.experiment-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 14px;
+  align-items: start;
+}
+#labor .card { padding: 16px; min-width: 0; }
+#labor h2 { margin-bottom: 12px; }
+#labor .view-controls { max-width: 100%; }
+#meters { width: 100%; display: block; background: #f0f4f7; border-radius: 12px; }
+.wires { fill: white; stroke: #344756; stroke-width: 3.5; stroke-linejoin: round; }
+.wires path { fill: none; }
+.meter-labels { text-anchor: middle; font-size: 21px; font-weight: 600; fill: #344756; }
+.source-readout { --signal: var(--source); --wash: #faeaf0; }
+#labor .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#labor .readouts dd { overflow-wrap: anywhere; }
+#measurement-task, .model-note { margin-top: 16px; }
+.settings label { display: block; margin-bottom: 12px; font-weight: 600; }
+.settings select, .settings button, .protocol button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid #8794a2;
+  background-color: white;
+  color: var(--ink);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.settings select { margin-top: 4px; height: 48px; font-weight: 400; }
+.settings button { background: var(--action); color: white; font-weight: 600; border: 0; }
+.settings button:active { background: var(--action-pressed); }
+.protocol { margin-top: 14px; }
+#labor .protocol h2 { margin: 0; }
+.table-wrap { overflow-x: auto; }
+.protocol table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.protocol :is(td,th) { text-align: right; padding: 6px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.protocol :is(td,th):first-child { text-align: left; }
+.protocol th { background: var(--paper); }
+.protocol button { color: var(--action); font-weight: 600; }
+.protocol button:active { background: var(--surface-soft); }
+.model-note, #empty, #count { color: #495362; font-size: .94rem; }
+.references { display: flex; gap: 8px 20px; flex-wrap: wrap; }
+.references a { display: flex; align-items: center; min-height: 48px; }
+@media (max-width: 960px) {
+  .experiment-grid { grid-template-columns: minmax(0, 1fr); }
+  .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  .settings h2 { grid-column: 1/-1; }
+  .settings label { margin: 0; }
+  .settings select { min-width: 0; }
+}
+@media (max-width: 540px) {
+  .settings { grid-template-columns: minmax(0, 1fr); }
+  #labor .card { padding: 12px; }
+  #labor .readouts dt { hyphens: auto; }
+  #labor .readouts dd { font-size: .94rem; }
+}
+@media (min-width: 720px) and (max-width: 960px) {
+  .protocol :is(td,th) { padding-inline: 4px; }
+  .protocol button { padding-inline: 6px; }
+  .settings:has(#load:disabled) button { grid-column: 1 / -1; }
+}

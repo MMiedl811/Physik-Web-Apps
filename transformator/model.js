@@ -61,3 +61,14 @@ const transformerModel = (() => {
 
   return { sample, period, dcDuration, fieldReference };
 })();
+
+// Messversuch mit idealem Transformator und rein ohmschen Außenwiderständen.
+// Die sekundäre Last erscheint primär mit dem Faktor (n₁/n₂)².
+function measureTransformer({ supply, np, ns, series, load }) {
+  const ratio = ns / np;
+  const i1 = load === null ? 0 : supply / (series + load / ratio ** 2);
+  const u1 = supply - series * i1;
+  const u2 = ratio * u1;
+  const i2 = load === null ? 0 : u2 / load;
+  return { u1, u2, i1, i2 };
+}

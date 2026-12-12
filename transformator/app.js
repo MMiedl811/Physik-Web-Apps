@@ -4,7 +4,7 @@
   const byId = id => document.getElementById(id);
   const model = transformerModel;
   const modeButtons = [...document.querySelectorAll('[data-mode]')];
-  const viewButtons = [...document.querySelectorAll('.view-controls button')];
+  const viewButtons = [...document.querySelectorAll('button[data-view]')];
   const stage = document.querySelector('.stage');
   const chart = transformerChart;
   const sourceValue = byId('source-value');
@@ -251,6 +251,8 @@
   }
 
   chart.choice.addEventListener('change', () => chart.render(mode, time, cycleStart, history));
+
+  byId('measure').addEventListener('click', pause);
 
   run.addEventListener('click', () => {
     if (playing) pause();
