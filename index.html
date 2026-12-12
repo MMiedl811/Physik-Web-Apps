@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#f5f5f7">
-    <title>Interaktive Physik-Anwendungen</title>
+    <title>Physik-Web-Apps für den Unterricht</title>
     <link rel="icon" href="data:,">
     <style>
         :root {
@@ -29,8 +29,8 @@
             background: var(--paper);
         }
         .shell { width: min(1160px, 100%); margin: auto; }
-        header { padding: clamp(24px, 4vw, 48px) 0 28px; }
-        .eyebrow { color: var(--muted); font-size: .88rem; font-weight: 500; }
+        header { padding: clamp(16px, 3vw, 30px) 0 26px; }
+        .eyebrow { color: var(--muted); font-size: .82rem; font-weight: 600; letter-spacing: .02em; }
         h1 {
             max-width: 1000px;
             margin: 12px 0 0;
@@ -40,18 +40,17 @@
             letter-spacing: -.035em;
             overflow-wrap: break-word;
         }
-        h1 span { color: var(--ink); }
-        .hero-meta { max-width: 760px; margin: 18px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
-        .topic-nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 40px; }
+        .hero-meta { max-width: 760px; margin: 12px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+        .topic-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; }
         .topic-nav a {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             min-width: 48px;
             min-height: 48px;
-            padding: 10px 20px;
+            padding: 10px 16px;
             border: 1px solid var(--line);
-            border-radius: 999px;
+            border-radius: 12px;
             color: var(--action);
             background: var(--surface);
             font-size: 1rem;
@@ -75,19 +74,19 @@
             white-space: nowrap;
         }
         .work-badge { border-color: #edc784; background: #fff4df; color: #784500; }
-        #app-grid { display: grid; gap: 40px; }
+        #app-grid { display: grid; gap: 34px; }
         .topic-section { min-width: 0; scroll-margin-top: 20px; }
-        .topic-head { margin-bottom: 16px; }
-        .topic-head h2 { margin: 0; font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
-        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 16px; }
+        .topic-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .topic-head h2 { margin: 0; font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; hyphens: auto; }
+        .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
         .card {
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: flex-start;
             min-width: 0;
-            min-height: 190px;
-            padding: 24px;
+            min-height: 176px;
+            padding: 20px;
             border: 1px solid var(--line);
             border-radius: 20px;
             background: var(--surface);
@@ -99,7 +98,9 @@
         .card:active { border-color: var(--action); background: #f0f6ff; }
         .card-title { overflow-wrap: anywhere; hyphens: auto; font-size: 1.12rem; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; }
         .card-meta { overflow-wrap: anywhere; hyphens: auto; margin-top: 12px; color: var(--muted); font-size: .94rem; line-height: 1.5; }
-        footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding: 20px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+        footer { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-top: 36px; padding: 16px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+        .back-to-top { display: inline-flex; align-items: center; min-height: 48px; flex-shrink: 0; color: var(--action); text-decoration: none; font-size: .94rem; font-weight: 500; }
+        .back-to-top:hover { text-decoration: underline; }
         footer a { display: inline-flex; align-items: center; min-height: 48px; color: var(--action); font-weight: 500; text-underline-offset: 4px; }
         .usage { flex-basis: 100%; min-width: 0; padding-bottom: 8px; }
         .usage h2 { margin: 0 0 8px; color: var(--ink); font-size: 1rem; font-weight: 600; }
@@ -111,9 +112,9 @@
         @media (max-width: 1000px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 600px) {
             body { padding: 16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); }
-            header { padding: 24px 0; }
-            .topic-nav { margin-bottom: 32px; gap: 8px; }
-            .topic-nav a { padding-inline: 16px; }
+            header { padding: 18px 0 22px; }
+            .topic-nav { margin-bottom: 28px; gap: 8px; }
+            .topic-nav a { padding-inline: 12px; }
             .card-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
             .card { min-height: 174px; padding: 20px; }
             #app-grid { gap: 32px; }
@@ -122,18 +123,18 @@
     </style>
 </head>
 <body>
-    <div class="shell">
+    <div class="shell" id="top" tabindex="-1">
         <header>
-            <div class="eyebrow">Physikunterricht · digitale Lernumgebungen</div>
-            <h1>Interaktive <span>Physik-Anwendungen</span></h1>
-            <p class="hero-meta">25 Apps · alle Apps in Testphase · iPad und Desktop · ohne Anmeldung</p>
+            <div class="eyebrow">Physik und Geographie</div>
+            <h1>Lernapps für den Unterricht</h1>
+            <p class="hero-meta">25 Apps in der Testphase · Für iPad und Desktop · Ohne Anmeldung</p>
         </header>
 
-        <nav class="topic-nav" aria-label="Schnellnavigation zu Themenbereichen">
+        <nav id="themen" class="topic-nav" aria-label="Schnellnavigation zu Themenbereichen">
             <a href="#topic-mechanik">Mechanik</a>
             <a href="#topic-elektrodynamik">Elektrodynamik</a>
             <a href="#topic-atomphysik">Atomphysik</a>
-            <a href="#topic-methoden">Allgemeine Methoden in Physik</a>
+            <a href="#topic-methoden">Methoden</a>
             <a href="#topic-geographie">Geographie</a>
         </nav>
 
@@ -141,51 +142,51 @@
             <section class="topic-section" id="topic-mechanik" aria-labelledby="mechanik-title">
                 <div class="topic-head"><h2 id="mechanik-title">Mechanik</h2></div>
                 <div class="card-grid" aria-label="Mechanik-Anwendungen">
-                    <a class="card" href="energie-runner/"><div class="card-title">Energie-Runner</div><div class="card-meta"><span class="grade-badge">Klasse 9</span><span class="work-badge">In Testphase</span><br>Energieumwandlungen im Jump-and-Run</div></a>
-                    <a class="card" href="freier-fall-energie/"><div class="card-title">Freier Fall in Zeitlupe</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Energieerhaltung mit und ohne Luftwiderstand</div></a>
-                    <a class="card" href="kreisbewegungs-labor/index.html"><div class="card-title">Kreisbewegungs-Labor</div><div class="card-meta"><span class="grade-badge">Klasse 10–11</span><span class="work-badge">In Testphase</span><br>Winkel-, Bahn- und Kraftgrößen verknüpfen</div></a>
-                    <a class="card" href="mechanische-leistung/index.html"><div class="card-title">Leistungslabor: Treppe &amp; Heben</div><div class="card-meta"><span class="grade-badge">Klasse 9</span><span class="work-badge">In Testphase</span><br>Treppensteigen und Gewichtheben vergleichen</div></a>
-                    <a class="card" href="lagrange-labor/"><div class="card-title">Lagrange-Punkte-Labor</div><div class="card-meta"><span class="grade-badge">Ab Klasse 11</span><span class="work-badge">In Testphase</span><br>Beobachten, wie L2 gemeinsam mit der Erde um die Sonne läuft</div></a>
-                    <a class="card" href="newtons-kanonenkugel/index.html"><div class="card-title">Newtons Kanonenkugel</div><div class="card-meta"><span class="grade-badge">Klasse 11</span><span class="work-badge">In Testphase</span><br>Vom waagrechten Wurf zur Umlaufbahn</div></a>
-                    <a class="card" href="waagrechter%20Wurf/"><div class="card-title">Waagrechter und schräger Wurf</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Teilbewegungen und Abschusswinkel untersuchen</div></a>
-                    <a class="card" href="zentripetalkraft-labor/index.html"><div class="card-title">Kraft führt zu einer Kreisbewegung</div><div class="card-meta"><span class="grade-badge">Klasse 10–11</span><span class="work-badge">In Testphase</span><br>Kraftwirkung und Zentripetalkraft frei untersuchen</div></a>
                     <a class="card" href="v_aenderung/"><div class="card-title">Geschwindigkeitsänderung</div><div class="card-meta"><span class="grade-badge">Klasse 8</span><span class="work-badge">In Testphase</span><br>Geschwindigkeitsvektoren addieren</div></a>
                     <a class="card" href="vektor-labor/index.html"><div class="card-title">Vektor-Labor</div><div class="card-meta"><span class="grade-badge">Klasse 8–12</span><span class="work-badge">In Testphase</span><br>Geschwindigkeit, Kraft, Beschleunigung und Feldstärke konstruieren</div></a>
+                    <a class="card" href="energie-runner/"><div class="card-title">Energie-Runner</div><div class="card-meta"><span class="grade-badge">Klasse 9</span><span class="work-badge">In Testphase</span><br>Energieumwandlungen im Jump-and-Run</div></a>
+                    <a class="card" href="mechanische-leistung/index.html"><div class="card-title">Leistungslabor: Treppe &amp; Heben</div><div class="card-meta"><span class="grade-badge">Klasse 9</span><span class="work-badge">In Testphase</span><br>Treppensteigen und Gewichtheben vergleichen</div></a>
+                    <a class="card" href="freier-fall-energie/"><div class="card-title">Freier Fall in Zeitlupe</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Energieerhaltung mit und ohne Luftwiderstand</div></a>
+                    <a class="card" href="waagrechter%20Wurf/"><div class="card-title">Waagrechter und schräger Wurf</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Teilbewegungen und Abschusswinkel untersuchen</div></a>
+                    <a class="card" href="kreisbewegungs-labor/index.html"><div class="card-title">Kreisbewegungs-Labor</div><div class="card-meta"><span class="grade-badge">Klasse 10–11</span><span class="work-badge">In Testphase</span><br>Winkel-, Bahn- und Kraftgrößen verknüpfen</div></a>
+                    <a class="card" href="zentripetalkraft-labor/index.html"><div class="card-title">Kraft führt zu einer Kreisbewegung</div><div class="card-meta"><span class="grade-badge">Klasse 10–11</span><span class="work-badge">In Testphase</span><br>Kraftwirkung und Zentripetalkraft frei untersuchen</div></a>
+                    <a class="card" href="newtons-kanonenkugel/index.html"><div class="card-title">Newtons Kanonenkugel</div><div class="card-meta"><span class="grade-badge">Klasse 11</span><span class="work-badge">In Testphase</span><br>Vom waagrechten Wurf zur Umlaufbahn</div></a>
+                    <a class="card" href="lagrange-labor/"><div class="card-title">Lagrange-Punkte-Labor</div><div class="card-meta"><span class="grade-badge">Ab Klasse 11</span><span class="work-badge">In Testphase</span><br>Beobachten, wie L2 gemeinsam mit der Erde um die Sonne läuft</div></a>
                 </div>
             </section>
 
             <section class="topic-section" id="topic-elektrodynamik" aria-labelledby="elektrodynamik-title">
-                <div class="topic-head"><h2 id="elektrodynamik-title">Elektrodynamik</h2></div>
+                <div class="topic-head"><h2 id="elektrodynamik-title">Elektrodynamik</h2><a class="back-to-top" href="#themen">Themen ↑</a></div>
                 <div class="card-grid" aria-label="Elektrodynamik-Anwendungen">
-                    <a class="card" href="transformator/"><div class="card-title">Wie funktioniert ein Transformator?</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Magnetfeld, induzierte Spannung und Lampenstrom bei Wechsel- und Gleichspannung untersuchen</div></a>
-                    <a class="card" href="generator/"><div class="card-title">Generator: Von der Drehung zur Spannung</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Schleifringe und Kommutator mit Lorentzkraft und magnetischem Fluss vergleichen</div></a>
+                    <a class="card" href="magnetische-felder/"><div class="card-title">Magnetische Felder</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Leiter setzen, Magnetfelder überlagern und eine Spule bauen</div></a>
                     <a class="card" href="drei-finger-quiz/index.html"><div class="card-title">Drei-Finger-Quiz</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Richtungen ergänzen und Teilchenbahnen vergleichen</div></a>
                     <a class="card" href="leiterschleife-magnetfeld/index.html"><div class="card-title">Leiterschleife im Magnetfeld</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Kräfte, Hebelarme und den Totpunkt untersuchen</div></a>
                     <a class="card" href="induktion-leiterstab/index.html"><div class="card-title">Induktion am bewegten Leiterstab</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Lorentzkraft, Ladungstrennung und Spannung beobachten</div></a>
-                    <a class="card" href="feldvektor-werkstatt/"><div class="card-title">Feldvektor-Werkstatt</div><div class="card-meta"><span class="grade-badge">Klasse 11–12</span><span class="work-badge">In Testphase</span><br>Feldbeiträge in P vorgeben oder aus bis zu vier Quellladungen berechnen</div></a>
+                    <a class="card" href="generator/"><div class="card-title">Generator: Von der Drehung zur Spannung</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Schleifringe und Kommutator mit Lorentzkraft und magnetischem Fluss vergleichen</div></a>
+                    <a class="card" href="transformator/"><div class="card-title">Wie funktioniert ein Transformator?</div><div class="card-meta"><span class="grade-badge">Klasse 10</span><span class="work-badge">In Testphase</span><br>Magnetfeld, induzierte Spannung und Lampenstrom bei Wechsel- und Gleichspannung untersuchen</div></a>
                     <a class="card" href="elektrische-felder/index.html"><div class="card-title">Elektrische Felder</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Feld untersuchen, Vektoren addieren und Probeladungen bewegen</div></a>
-                    <a class="card" href="aequipotenziallinien/index.html"><div class="card-title">Äquipotenziallinien erkunden</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Ladungen platzieren und Linien gleichen Potenzials durch einen Messpunkt legen</div></a>
-                    <a class="card" href="magnetische-felder/"><div class="card-title">Magnetische Felder</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Leiter setzen, Magnetfelder überlagern und eine Spule bauen</div></a>
-                    <a class="card" href="rc-auf-und-entladen/"><div class="card-title">RC-Glied: Aufladen und Entladen</div><div class="card-meta"><span class="grade-badge">Klasse 12</span><span class="work-badge">In Testphase</span><br>Stromrichtung, Spannungen und Ladung als Fläche im Zeitdiagramm untersuchen</div></a>
+                    <a class="card" href="feldvektor-werkstatt/"><div class="card-title">Feldvektor-Werkstatt</div><div class="card-meta"><span class="grade-badge">Klasse 11–12</span><span class="work-badge">In Testphase</span><br>Feldbeiträge in P vorgeben oder aus bis zu vier Quellladungen berechnen</div></a>
                     <a class="card" href="kondensator-pendel/"><div class="card-title">Kondensator-Pendel</div><div class="card-meta"><span class="grade-badge">Klasse 12</span><span class="work-badge">In Testphase</span><br>Feldenergie als Fläche im U-Q-Diagramm</div></a>
+                    <a class="card" href="rc-auf-und-entladen/"><div class="card-title">RC-Glied: Aufladen und Entladen</div><div class="card-meta"><span class="grade-badge">Klasse 12</span><span class="work-badge">In Testphase</span><br>Stromrichtung, Spannungen und Ladung als Fläche im Zeitdiagramm untersuchen</div></a>
+                    <a class="card" href="aequipotenziallinien/index.html"><div class="card-title">Äquipotenziallinien erkunden</div><div class="card-meta"><span class="grade-badge">Klasse 10–12</span><span class="work-badge">In Testphase</span><br>Ladungen platzieren und Linien gleichen Potenzials durch einen Messpunkt legen</div></a>
                 </div>
             </section>
 
             <section class="topic-section" id="topic-atomphysik" aria-labelledby="atomphysik-title">
-                <div class="topic-head"><h2 id="atomphysik-title">Atomphysik</h2></div>
+                <div class="topic-head"><h2 id="atomphysik-title">Atomphysik</h2><a class="back-to-top" href="#themen">Themen ↑</a></div>
                 <div class="card-grid" aria-label="Atomphysik-Anwendungen">
                     <a class="card" href="energiestufenmodell/"><div class="card-title">Quanten-Labor</div><div class="card-meta"><span class="grade-badge">Klasse 9</span><span class="work-badge">In Testphase</span><br>Energiestufen und Übergänge deuten</div></a>
                 </div>
             </section>
             <section class="topic-section" id="topic-methoden" aria-labelledby="methoden-title">
-                <div class="topic-head"><h2 id="methoden-title">Allgemeine Methoden in Physik</h2></div>
+                <div class="topic-head"><h2 id="methoden-title">Allgemeine Methoden in Physik</h2><a class="back-to-top" href="#themen">Themen ↑</a></div>
                 <div class="card-grid" aria-label="Allgemeine Methoden in Physik">
                     <a class="card" href="zabma-protokoll/"><div class="card-title">ZABMA-Versuchsprotokoll</div><div class="card-meta"><span class="grade-badge">Ab Klasse 8</span><span class="work-badge">In Testphase</span><br>ZABMA-Protokoll schreiben, Messwerte darstellen und grafisch auswerten</div></a>
                     <a class="card" href="diagrammwerkstatt/"><div class="card-title">Diagramme und Auswertung</div><div class="card-meta"><span class="grade-badge">Ab Klasse 8</span><span class="work-badge">In Testphase</span><br>Messwerte darstellen, Steigungen bestimmen, linearisieren und Fehlerbalken nutzen</div></a>
                 </div>
             </section>
             <section class="topic-section" id="topic-geographie" aria-labelledby="geographie-title">
-                <div class="topic-head"><h2 id="geographie-title">Geographie</h2></div>
+                <div class="topic-head"><h2 id="geographie-title">Geographie</h2><a class="back-to-top" href="#themen">Themen ↑</a></div>
                 <div class="card-grid" aria-label="Geographie-Anwendungen">
                     <a class="card" href="klimadiagramm-karte/"><div class="card-title">Klimadiagramm-Karte</div><div class="card-meta"><span class="work-badge">In Testphase</span><br>Klimastationen suchen und ihren Jahresverlauf im Walter-Lieth-Diagramm erkunden</div></a>
                 </div>
@@ -194,6 +195,7 @@
         <footer>
             <span>&copy; <span id="year"></span> · Physik-Web-Apps</span>
             <a href="https://github.com/MMiedl811/Physik-Web-Apps" target="_blank" rel="noopener noreferrer">Projekt auf GitHub ↗</a>
+            <a class="back-to-top" href="#top">Nach oben ↑</a>
             <section class="usage" id="nutzung" aria-labelledby="nutzung-title">
                 <h2 id="nutzung-title">Nutzung und Weitergabe</h2>
                 <p>Die hier bereitgestellten Web-Apps darf jeder kostenlos verwenden, auch im Unterricht und ohne vorherige Anfrage.</p>

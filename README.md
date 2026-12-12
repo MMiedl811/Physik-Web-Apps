@@ -1,28 +1,26 @@
 # Physik-Web-Apps
 
-Interaktive Physik-Anwendungen für den Unterricht in den Klassen 8 bis 12. Die Apps laufen direkt im Browser, sind besonders für iPads geeignet und benötigen weder Installation noch Anmeldung.
+**[Alle Lernapps öffnen](https://mmiedl811.github.io/Physik-Web-Apps/)**
 
-## Direkt zur Webseite
+Die Apps laufen ohne Anmeldung im Browser. Auf der Startseite stehen die Klassenstufen bei den einzelnen Apps.
 
-**[Physik-Web-Apps öffnen](https://mmiedl811.github.io/Physik-Web-Apps/)**
+[Mechanik](https://mmiedl811.github.io/Physik-Web-Apps/#topic-mechanik) · [Elektrodynamik](https://mmiedl811.github.io/Physik-Web-Apps/#topic-elektrodynamik) · [Atomphysik](https://mmiedl811.github.io/Physik-Web-Apps/#topic-atomphysik) · [Methoden](https://mmiedl811.github.io/Physik-Web-Apps/#topic-methoden) · [Geographie](https://mmiedl811.github.io/Physik-Web-Apps/#topic-geographie)
 
-Auf der übersichtlichen Startseite lassen sich alle Anwendungen nach Themen und Klassenstufen finden und sofort starten.
+## Experimente und Messwerte
 
-## Allgemeine Methoden in Physik
+- [ZABMA-Versuchsprotokoll](https://mmiedl811.github.io/Physik-Web-Apps/zabma-protokoll/) für Versuchsplanung, Messwerte und Auswertung, mit Tabelle und Druckvorlage.
+- [Diagramme und Auswertung](https://mmiedl811.github.io/Physik-Web-Apps/diagrammwerkstatt/) zum Darstellen und Auswerten von Messwerten, mit Steigungsdreieck, Ausgleichsgerade, Fehlerbalken sowie PNG- und Druckexport.
 
-Zwei Varianten unterstützen das Arbeiten mit Experimenten und Messwerten:
+Beide Werkzeuge können dieselben JSON-Projektdateien öffnen. Der PDF-Export erfolgt über den Druckdialog des Browsers.
 
-- **[ZABMA-Versuchsprotokoll](https://mmiedl811.github.io/Physik-Web-Apps/zabma-protokoll/)**: Ziel, Aufbau, Beschreibung, Messergebnisse und Auswertung formulieren; mit Messwerttabelle, Diagrammwerkzeugen und einer PDF-Druckvorlage für zwei A4-Seiten einschließlich Platz für eine Skizze und handschriftliche Ergänzungen.
-- **[Diagramme und Auswertung](https://mmiedl811.github.io/Physik-Web-Apps/diagrammwerkstatt/)**: Messwerte direkt darstellen, Steigungsdreieck und Ausgleichsgerade nutzen, Achsen linearisieren und Unsicherheitsintervalle als Fehlerbalken anzeigen; PNG-Export und PDF-Druckvorlage für eine A4-Seite.
+## Hinweis für den Unterricht
 
-Beide Varianten bieten eine überspringbare Einführung, sichern den Arbeitsstand getrennt im Browser und können dieselben JSON-Projektdateien laden. Der PDF-Export verwendet den Druckdialog des Browsers („Als PDF sichern“). Umfangreiche Inhalte werden vor dem Druck gemeldet. Die Ausgleichsgerade ist ungewichtet; die Fehlerbalken ändern ihre Berechnung nicht.
+Die Apps sind in der Testphase. Bitte prüfe Inhalte und Modelle vor dem Einsatz im Unterricht.
 
-## Überblick
+[Fehler melden oder Vorschläge machen](https://github.com/MMiedl811/Physik-Web-Apps/issues) · [Nutzung und Weitergabe](https://mmiedl811.github.io/Physik-Web-Apps/#nutzung).
 
-Die Sammlung umfasst Simulationen, Lernspiele und Werkzeuge aus Mechanik, Wärmelehre, Elektrodynamik und Atomphysik. Im Mittelpunkt stehen anschauliche Modelle, interaktive Diagramme und ein visuell-graphischer Zugang zu physikalischen Zusammenhängen.
+<details>
+<summary>Fachlicher Hinweis zum Vektor-Labor</summary>
 
-Die Anwendungen werden fortlaufend fachlich, technisch und für die Nutzung auf dem iPad geprüft.  Inhalte verändern sich fortlaufend. Grundlegend sind alle Inhalte vor der Nutzung im Unterricht zu prüfen. Momentan kann noch keine Garantie auf fachliche Richtigkeit  - auch im Rahmen der genutzten Modelle - garantiert werden. Bei jeder Simulation kann man sich auch mit den SuS auf Fehlersuche begeben. Dies bietet vor allem eine Refelxion des Wissenstandes und Nutzung der Konzepte.
-
-Fehler und Anregungen können über die **Issues** dieses GitHub-Repositories gemeldet werden.
-
-Im **Vektor-Labor** bezeichnet P bei Aufgaben zur elektrischen Feldstärke ausschließlich den betrachteten Feldort. P ist keine zusätzliche positive oder negative Ladung. Die Feldrichtung wird über die gedachte Kraft auf eine positive Probeladung in P definiert; diese Probeladung ist keine Quelle des Feldes.
+Bei Aufgaben zur elektrischen Feldstärke bezeichnet **P** den betrachteten Feldort. P ist keine zusätzliche Ladung. Das Feld zeigt in die Richtung, in die eine positive Probeladung in P beschleunigt würde. Die gedachte Probeladung trägt selbst nichts zum dargestellten Feld bei.
+</details>
