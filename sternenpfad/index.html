@@ -1,0 +1,1977 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sternenpfad · Der Zeitbruch</title>
+<style>
+:root{--ink:#17243a;--blue:#0066cc;--muted:#495972;--paper:#f5f5f7;--line:#c8d1df;--ice:#eaf3ff;--navy:#08152d;--mint:#66f3d9;--gold:#ffbf65}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.45 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
+main{max-width:1060px;margin:auto;padding-bottom:16px}
+h1,h2,h3,p{margin:0}h1,h2{font-size:clamp(1.38rem,3vw,1.9rem);line-height:1.18;letter-spacing:-.03em}h3{font-size:1.1rem}p{color:var(--muted)}
+button,a{font:inherit;font-weight:630;min-height:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--blue);touch-action:manipulation;cursor:pointer}
+button{color:var(--ink);background:white;border:1px solid var(--line);border-radius:14px;padding:10px 16px;line-height:1.3}
+button:active{transform:translateY(1px);background:#dcecff}
+button:focus-visible,a:focus-visible{outline:3px solid #e19114;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--blue);border-color:transparent;color:white;padding-inline:24px}.primary:active{background:#0055aa}
+button[aria-pressed=true]{background:var(--ice);box-shadow:inset 0 0 0 1px var(--blue);border-color:var(--blue);color:#034986}
+header,.row,.foot,.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin:4px 0 8px}header b,small,.mono{font:700 .88rem/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em}
+header b,small{color:var(--muted)}header button{border:0;background:none;color:var(--blue);padding-inline:6px}
+.panel{display:grid;gap:16px;padding:22px;border-radius:20px;background:white;border:1px solid #e1e4eb}
+.banner{position:relative;overflow:hidden;border-radius:20px;background:var(--navy);color:white;margin-bottom:12px}
+canvas{image-rendering:pixelated;display:block}
+.banner canvas{width:100%;height:clamp(176px,26svh,274px)}
+.title{position:absolute;top:50%;transform:translateY(-50%);left:4%;width:58%;display:grid;gap:10px;filter:drop-shadow(0 3px 1px #051535)}
+.title small{color:var(--mint);letter-spacing:.14em}.title svg{width:98%;max-width:540px;display:block}.title p{color:white;font-weight:500;max-width:35ch}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.topic{justify-content:flex-start;gap:12px;text-align:left;overflow-wrap:anywhere}
+.topic:before{content:"";flex:none;width:20px;height:20px;border-radius:6px;border:1px solid #68768b}
+.topic[aria-pressed=true]:before{content:"✓";background:var(--blue);border-color:var(--blue);color:white;text-align:center}
+.foot{border-top:1px solid #e2e7ee;padding-top:14px}.foot p{flex:1;min-width:min(100%,210px)}
+.ships,.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ships button,.choices button,.path{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:14px;gap:8px;justify-content:flex-start;overflow-wrap:anywhere}
+button span{font-weight:450;font-size:.96rem;line-height:1.45}
+.ships canvas{background:var(--navy);border-radius:10px;width:100%;height:130px;object-fit:contain}
+.ships b,.choices b,.path b{font-size:1.13rem}.ships [aria-pressed=true] b:after{content:" ✓"}
+.chart{width:100%;height:clamp(145px,26svh,260px);border-radius:14px;background:var(--navy)}
+.path i{border-radius:4px;height:6px;width:44px;background:#0f988b}.path+.path i{background:#ed8733}
+.path strong,.choices strong{color:var(--blue);margin-top:auto;padding-top:6px}
+.mini{display:flex;gap:8px 18px;font-size:.97rem;font-weight:620;flex-wrap:wrap}
+.hud{background:var(--navy);color:white;padding:8px 14px;gap:6px 12px}.hud button{background:#1b3050;color:white;border:1px solid #7790ac;padding:8px 14px}
+.board{border-radius:18px;overflow:hidden;background:var(--navy);color:white;position:relative}
+#view{width:100%;touch-action:none;user-select:none;position:relative}
+#screen{width:100%;height:100%}
+#rail{height:5px;background:#243451}#rail div{height:100%;background:var(--mint)}
+#msg{position:absolute;left:50%;transform:translateX(-50%);top:3%;width:max-content;max-width:96%;padding:10px 18px;border-radius:12px;text-align:center;background:#061328ed;font-weight:640;font-size:clamp(1rem,2.1vw,1.27rem);pointer-events:none}
+#msg small{display:block;color:var(--mint);margin-bottom:3px}#msg.bad small{color:var(--gold)}
+#portals{position:absolute;display:flex;width:100%;gap:3%;padding:0 2%;align-items:stretch;pointer-events:none}
+#portals button{touch-action:manipulation;user-select:none;flex:1 1 0;min-width:0;pointer-events:auto;background:#102441f5;color:white;border:2px solid #96b5dc;font-size:clamp(1rem,2.3vw,1.38rem);border-radius:8px;padding:10px 6px;overflow-wrap:anywhere}
+#portals button.chosen{background:#124d56;border-color:var(--mint);box-shadow:0 0 0 3px #0e233a}
+#portals .chosen:before{content:'◆';color:var(--mint);margin-right:5px}
+#pad{display:flex;gap:12px;padding-top:10px}#pad button{flex:1;min-height:56px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:1.22rem}
+#pad button:active{background:var(--ice)}#play{padding-top:8px}
+[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}
+details{padding:10px 0}summary{cursor:pointer;min-height:48px;font-weight:650}details p{padding:8px 0}
+@media(max-width:680px){
+.panel{padding:15px;gap:12px}.ships,.choices{grid-template-columns:1fr}
+.ships button{display:grid;grid-template-columns:82px 1fr;gap:4px 10px;padding:10px}
+.ships canvas{grid-row:span 2;width:82px;height:100%}
+header b{font-size:.77rem}.title{gap:7px}.title small{font-size:.72rem}.title p{font-size:.9rem}
+.foot button{flex:1 1 auto}.hud{font-size:.92rem;padding:6px 10px}.mini{font-size:.9rem;gap:4px 10px}.hud .mini{order:3;flex-basis:100%}
+#msg{font-size:1rem;padding:8px 10px}#msg small{font-size:.8rem}#portals button{font-size:.96rem}
+}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.banner canvas{height:166px}header{gap:4px}.title{width:53%}.title p{font-size:.83rem}.title small{letter-spacing:.03em}.path{gap:4px}.topic{padding:10px}.chart{height:132px}}
+@media(max-height:500px){#pad button{min-height:48px}#play{padding-top:0}#msg{padding:4px 8px}#msg small{font-size:.77rem}#portals button{padding-block:3px}#pad{padding-top:6px}.hud{padding:3px 8px}.hud button{padding:4px 9px}}
+.steps{padding:0;margin:-8px 0 0;list-style:none;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;align-items:center;font-size:clamp(.75rem,2vw,1rem);color:var(--muted)}
+.steps li{border-bottom:3px solid #e6ecf5;padding:7px 0}
+.steps li[aria-current]{color:#0056b9;border-color:var(--blue);font-weight:750}
+#plot{width:min(100%,max(510px,94svh));margin:auto;background:#08152d;position:relative;border-radius:16px}
+#plot svg{display:block}
+.mark{position:absolute;transform:translate(-50%,-50%);border-radius:100%;padding:0;background:#16365e;color:white;border:2px solid #85def3}
+.mark:active{transform:translate(-50%,-50%) scale(.97)}
+.mark[aria-pressed=true]::after{content:'✓';position:absolute;top:-8px;right:-6px;background:#fff;color:#064557;font-size:14px;border-radius:20px;padding:1px 5px}.mark[aria-pressed=true]{background:#69f9d5;color:#092949;border-color:white;box-shadow:0 0 0 5px #63eac944;opacity:1}
+#periods{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#periods:empty{display:none}
+#jet{background:#ffcf74;color:#36230c;order:-1}
+#pad button:first-child{order:-2}
+#play{overscroll-behavior:contain}
+#stage{max-width:65%;line-height:1.2}
+#portals .chosen:before{content:"◆";flex:none;margin-inline:3px}
+#portals button.chosen{border-width:3px;padding-inline:5px}
+#portals button{line-height:1.24}
+#msg{line-height:1.28}
+#msg.bad small{text-transform:none}
+@media(max-width:540px){#plot{width:100%}.lab{padding:12px}.steps{font-size:.72rem}.steps li{overflow-wrap:anywhere}.hud{gap:4px}#pad button{padding-inline:6px}#play{margin-inline:-8px}}
+@media(max-height:500px){#view{min-height:225px}#msg{font-size:.91rem}#portals button{font-size:.91rem}#play{margin-inline:-9px}}
+@media(max-width:550px){
+ .mark.leftEnd{margin-left:-10px}
+ .mark.rightEnd{margin-left:10px}
+}
+.steps{grid-template-columns:repeat(7,minmax(0,1fr));font-size:clamp(.72rem,1.8vw,1rem)}
+#signal{padding:16px;background:var(--navy);color:white;border-radius:12px;display:grid;gap:8px;font-size:clamp(1rem,2vw,1.26rem)}
+#signal small{color:var(--mint)}
+#matrix,#sort{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#matrix span{border-radius:8px;background:#1a3055;color:#89aaca;display:grid;place-items:center;min-height:32px;font-weight:800}
+#matrix .lit{background:#75efd7;color:#12384e;animation:light .24s ease}
+@keyframes light{from{transform:scale(.82)}to{transform:scale(1)}}
+#sort button{padding:8px 4px;overflow-wrap:anywhere;hyphens:auto}
+#gear button[data-owned]{opacity:1}
+#gear{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pad.runner #jet{order:2;flex:1.55;background:#0066cc;color:white}
+#pad.runner button:nth-child(2){order:-1}
+#pad button{font-size:1.02rem}
+#pad button[data-down]{background:#b4d7ff}
+#pad button#jet:disabled{opacity:.68}
+#status .activeGear{color:#71ffe0;font-size:.88rem}
+#hintbar{position:absolute;top:3%;left:50%;transform:translateX(-50%);border-radius:10px;padding:7px 12px;background:#08152de8;color:#fff;text-align:center;max-width:94%;width:max-content;font-size:.94rem;pointer-events:none}
+@media(max-width:680px){#gear{grid-template-columns:1fr}.steps{font-size:.68rem}.steps li{overflow-wrap:anywhere}#pad{gap:6px}#pad button{font-size:.95rem}#sort{gap:4px}#sort button{font-size:.89rem}#status .activeGear{font-size:.75rem}}
+@media(max-height:500px){#hintbar{font-size:.78rem;padding:3px 6px}}
+.guide{display:grid;gap:8px;line-height:1.35}.guide div{display:grid;grid-template-columns:104px 1fr;gap:8px}.guide b{color:#155a98}.guide span{color:#273952}
+.labHelp{padding:0}.labHelp summary{color:#065cb1;padding:10px 0}.labHelp[open]{border-bottom:1px solid var(--line);padding-bottom:12px}
+#sort button:disabled{opacity:.72}
+#gear button[data-owned]{background:#e2f8f2;color:#105947;border-color:#028071;box-shadow:none}
+#gear button[data-owned] strong{color:#105947}
+@media(min-width:681px) and (max-height:840px){#route{height:clamp(115px,21vh,172px)}.panel:has(#route){gap:12px}}
+@media(max-width:680px){.guide div{grid-template-columns:1fr;gap:2px}.guide{font-size:.95rem}#route{height:118px}#sort button{font-size:.84rem}}
+.rift{position:relative;background:#08152d;overflow:hidden;border-radius:14px}
+.rift canvas{width:100%;height:auto;min-height:110px;object-fit:cover}
+.rift span{position:absolute;top:50%;transform:translateY(-50%);font:800 clamp(1.35rem,4.2vw,3rem) ui-monospace,monospace;text-shadow:0 2px 6px #051535;background:#0515359e;padding:3px 8px;border-radius:8px}
+.rift span:first-of-type{left:8%;color:#96dcff}.rift span:last-of-type{right:8%;color:#ffc49e}
+.dispatch,.story>div{padding:15px 18px;border-radius:14px;background:#0d2141;color:#fff;display:grid;align-content:start;gap:6px}
+.dispatch p,.story>div:first-child p{color:#f5f8ff}.dispatch small,.story>div:first-child small{color:#7dfade}
+.story{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}
+.story>div:nth-child(2){background:#edf4fd;color:#142d4b}
+.story>div:nth-child(2) small,.chronicle small{color:#075aaf}
+.story>div:nth-child(2) p{color:#223954}
+.story p{line-height:1.36}.story h3{line-height:1.22}.story small{font-size:.79rem}
+.storyPage{max-width:900px;margin:auto}
+.chronoline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.chronoline span{font:650 clamp(.66rem,1.35vw,.96rem)/1.4 ui-monospace,monospace;padding:5px 0;color:#516581;background:#eef2f8;border-radius:6px}
+.chronoline .safe{background:#d4f8ef;color:#07584d}
+.chronoline .current{background:#005fbf;color:white}
+.chronicle{border-top:1px solid var(--line);padding:0}
+.chronicle summary{display:list-item;padding:12px 0;color:#055cac}
+.chronicle article{display:grid;grid-template-columns:6em 1fr;gap:10px;padding:14px 0 0;border-top:1px solid var(--line)}
+.chronicle a{font-size:.95rem;text-align:left;justify-content:flex-start;margin-right:12px}
+#patch{display:flex;flex-wrap:wrap;gap:10px}
+#patch button{flex:1 1 175px}
+#clue:empty{display:none}
+#clue{font-weight:600;color:#164679}
+#epoch{font:650 .83rem/1.3 ui-monospace,monospace;color:#9de5ff}
+#epoch:empty{display:none}
+.panel:has(#route){gap:11px}
+#route{height:clamp(115px,17vh,164px)}
+#transmission{color:#0b514a;background:#def7ef;padding:9px 13px;border-radius:9px}
+@media(min-width:730px) and (max-height:820px){
+.panel:has(#route){padding:15px 20px;gap:9px}.story>div{padding:10px 14px;gap:4px}.story p{font-size:.95rem}#route{height:112px}.guide{gap:5px}.steps li{padding:4px 0}
+}
+@media(max-width:730px){
+.story{grid-template-columns:1fr;gap:7px}.story>div,.dispatch{padding:12px}.chronicle article{grid-template-columns:1fr;gap:4px}.chronoline{gap:2px}.chronoline span{letter-spacing:-.05em}.rift span:first-of-type{left:2%}.rift span:last-of-type{right:2%}
+#epoch{font-size:.75rem}.hud #epoch{order:4;display:none}
+}
+@media(max-width:460px){.chronoline span{font-size:.61rem}.steps{font-size:.65rem}.rift span{font-size:1.1rem}}
+.resumeRow{padding:10px 12px;border:1px solid #b4cce7;background:#e6f3ff;border-radius:14px;margin-bottom:12px}
+#pad button:focus-visible{outline-offset:-4px}
+</style></head>
+<body><main id="root"></main>
+<script>
+'use strict';
+
+
+const Art=(()=>{
+  // Alle Formen und Farben entstehen lokal im logischen Pixelraster.
+  const {sin,cos,min,max,round,floor,abs,sqrt,PI}=Math;
+  const colors=s=>s.split(' ').map(v=>'#'+v);
+  const worlds=[
+    '2e205d 4a2973 793977 b44771 e95867 fc7961 ff9969 ffbf7d ffd694 ffe7b3 fff5d0',
+    '162661 20407e 17619a 1284a4 169fac 26beba 4bd7c3 7cebd1 a5f8df c7fff1 f3fffb',
+    '281857 472573 663a9b 8b47b8 b55ac1 d875cf eb94d9 f6ace2 ffcde2 ffe4ee fff5f1',
+    '342550 57355a 835061 ac6256 d48552 edab58 f5c967 fbdf86 ffe9a7 fff1c0 fffadb',
+    '1a2358 273584 3151a3 376fd3 508bea 69acf9 8acaff a7e2ff c9f2ff e4f8ff f4ffff',
+    '1e2851 283f68 295f72 267974 37987a 68b884 94d587 b3e995 d8f5a1 ebffbf f8ffde',
+    '291b4a 4c1f58 792455 a7345e ce3955 f05a47 fe8445 fda864 ffc782 ffeea9 fff8d8',
+    '261651 372776 483b9d 5647c8 7e62e4 9679ff b99dff cebaff e7d6ff f6eaff fffaff'
+  ].map(colors);
+  function rng(n){
+    let s=n|0;
+    return ()=>((s=(Math.imul(s,1664525)+1013904223)|0)>>>0)/4294967296;
+  }
+  function canvas(w,h,paint){
+    const c=document.createElement('canvas');
+    c.width=w;c.height=h;
+    const g=c.getContext('2d');
+    g.imageSmoothingEnabled=false;
+    paint(g);
+    return c;
+  }
+  const dot=(g,x,y,c,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const sprites=new Map();
+  function sprite(id,w,h,paint){
+    if(!sprites.has(id))sprites.set(id,canvas(w,h,paint));
+    return sprites.get(id);
+  }
+  function stamp(g,img,x,y,size,cy=img.height/2){
+    const w=max(1,round(size)),h=max(1,round(w*img.height/img.width)),smooth=g.imageSmoothingEnabled;
+    if(smooth)g.imageSmoothingEnabled=false;
+    g.drawImage(img,round(x-w/2),round(y-h*cy/img.height),w,h);
+    if(smooth)g.imageSmoothingEnabled=true;
+  }
+  function noiseField(random){
+    const a=Float32Array.from({length:4096},random);
+    return (x,y)=>{
+      let i=floor(x),j=floor(y);
+      x-=i;y-=j;x*=x*(3-2*x);y*=y*(3-2*y);
+      const p=i&63,q=(i+1)&63,l=(j&63)<<6,m=((j+1)&63)<<6;
+      return (a[l+p]*(1-x)+a[l+q]*x)*(1-y)+(a[m+p]*(1-x)+a[m+q]*x)*y;
+    };
+  }
+  function sky(g,w,h,sector,random){
+    const noise=noiseField(random),im=g.createImageData(w,h),a=im.data;
+    const sc=240/h;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const u=x*sc,v=y*sc,warp=noise(u*.016,v*.022);
+      const n=.53*noise(u*.029+warp,v*.039)+.27*noise(u*.061,v*.084)+.14*noise(u*.14,v*.18)+.06*random();
+      const f=(v+u*.36-157+69*(warp-.5))/39;
+      const p=(u-.76*w*sc)/83,q=(v-70)/82;
+      const haze=floor(10*max(0,n-.17)/(1+f*f))*0.15;
+      const k=1/(1+p*p+q*q),cold=sector%3===1;
+      const i=(y*w+x)*4;
+      a[i]=6+14*k+haze*(cold?5:25)+warp*3;
+      a[i+1]=10+8*k+haze*(cold?35:18)+n*5;
+      a[i+2]=30+30*k+haze*52+n*11;
+      a[i+3]=255;
+    }
+    g.putImageData(im,0,0);
+    for(let i=0;i<w*h/240;i++)dot(g,floor(random()*w),floor(random()*h),i%2?'#31446a':'#26325b');
+  }
+  function planet(g,r,sector,random){
+    const pal=worlds[sector],noise=noiseField(random);
+    const angle=[-.35,.25,-.53,.1,-.28,.46,-.15,-.43][sector];
+    const c=cos(angle),s=sin(angle),slope=.28+.035*(sector%3);
+    const rad=round(2.15*r),ox=rad,oy=rad;
+    const glow=g.createRadialGradient(ox,oy,r*.93,ox,oy,r*1.52);
+    glow.addColorStop(0,pal[5]+'44');glow.addColorStop(.28,pal[3]+'19');glow.addColorStop(1,pal[2]+'00');
+    dot(g,0,0,glow,2*rad,2*rad);
+    for(let y=-rad;y<=rad;y++)for(let x=-rad;x<=rad;x++){
+      const u=(x*c+y*s)/r,v=(y*c-x*s)/r,d=x*x+y*y,dist=sqrt(u*u+v*v/(slope*slope));
+      let color='';
+      if(d<=r*r){
+        const z=sqrt(max(0,1-d/(r*r)));
+        const lat=v-z*slope,wx=noise(3*u+8,lat*7),wy=noise(7*u,lat*22);
+        const t=lat+.065*(wx-.5)+.029*(wy-.5);
+        let band=floor(6*noise(1.7*u+3,t*10)+2*noise(4*u,t*29))-4;
+        if(abs(t+.56)<.045||abs(t-.27)<.024)band+=2;
+        if(abs(t+.43)<.027||abs(t-.38)<.045)band-=2;
+        const eye=((u+.35)/.24)**2+((t-.05)/.088)**2;
+        if(eye<1.42)band=eye<.23?-2:eye<.76?1:3;
+        const light=.71*z-.36*u-.59*v;
+        let level=light<-.2?0:light<.06?1:light<.26?2:light<.44?4:light<.79?6:7;
+        level+=round(band*(light<.26?.3:.8));
+        if(lat>.13&&lat<.28&&u>-.79)level-=2;
+        if(d>(r-1.05)**2)level=light>.32?10:light>.06?7:2;
+        else if(d>(r-2.1)**2&&light>.56)level=9;
+        color=pal[min(10,max(0,level))];
+      }
+      if((v>=0||d>r*r)&&dist>1.17&&dist<2.04){
+        let level=dist<1.23?3:dist<1.31?-1:dist<1.41?6:dist<1.45?8:dist<1.69?9:dist<1.74?7:dist<1.82?-1:dist<1.88?8:dist<1.96?6:dist<2.01?-1:4;
+        if(level>=0){
+          if(v<0&&u>.55&&u<1.43)level-=5;
+          else if(v<0)level-=1;
+          if(random()<.18)level-=1;
+          color=pal[max(0,level)];
+        }
+      }
+      if(color)dot(g,ox+x,oy+y,color);
+    }
+  }
+  let scene;
+  function backdrop(w,h,sector){
+    const random=rng(27817+sector*113),r=round(min(.113*w,.17*h)),rad=round(2.15*r);
+    const bg=canvas(w,h,g=>sky(g,w,h,sector,random));
+    const globe=canvas(rad*2+1,rad*2+1,g=>planet(g,r,sector,random));
+    const stars=Array.from({length:round(w*h/475)},(_,i)=>{
+      const layer=i%9===0?2:i%3===0?1:0;
+      return {x:floor(random()*w),y:random()*h,speed:[2.5,6.5,14][layer],mag:layer,phase:random()*2*PI};
+    });
+    return {bg,globe,sector,stars,x:round(.76*w)-rad,y:round(.29*h)-rad};
+  }
+  const spark=colors('384571 586e9a 7997c4 9ac6ef e2f5ff');
+  function space(g,w,h,seconds=0,sector=0){
+    sector=(sector|0)&7;
+    if(!scene||scene.bg.width!==w||scene.bg.height!==h||scene.sector!==sector)scene=backdrop(w,h,sector);
+    const saved=g.fillStyle;
+    g.drawImage(scene.bg,0,0);
+    for(const a of scene.stars){
+      const x=a.x,y=floor((a.y+a.speed*seconds)%h),k=sin(seconds*2.35+a.phase);
+      if(a.mag===2&&k>.33){
+        dot(g,x-1,y,spark[1],3);dot(g,x,y-1,spark[1],1,3);
+      }
+      dot(g,x,y,spark[a.mag+(k>.63?2:k>-.33?1:0)]);
+    }
+    g.save();if(state==='flight'&&flight.phase==='swarm')g.globalAlpha=.38;g.drawImage(scene.globe,scene.x,scene.y);g.restore();
+    g.fillStyle=saved;
+  }
+  // Halbe Silhouetten, vom linken Flügel bis zur Mittelachse.
+  const hulls=[[
+    '          #',
+    '         #W',
+    '         #W',
+    '        #AW',
+    '        #WW',
+    '        #WK',
+    '       #WKC',
+    '       #AKP',
+    '      #WAKB',
+    '   #  #WAKD',
+    '  #C##WWWMK',
+    '  #AWWHHWWW',
+    '  #WWAMMWWC',
+    ' #WWAMKKWWA',
+    ' #WAM#WKWWM',
+    '#CWK# KKAWH',
+    '#AM#  #KHHK',
+    '#MK    #KKK',
+    '##     #MMM',
+    '        ###'
+  ],[
+    '     #     ',
+    '    #W#   #',
+    '    #A#  #W',
+    '    #A# #WW',
+    '   #WH##WKK',
+    '   #WA#WKBW',
+    ' # #WAKKCBB',
+    ' #W#AWAKBDD',
+    ' #AWWWHMKKK',
+    '#WAHWWWWAAW',
+    '#WHMAAHWAHW',
+    '#AWKMAAKWHW',
+    '#HHKWWAKMAM',
+    '#MK#KHHKMMM',
+    '## #MMM#KKK',
+    '   #KKK#   ',
+    '   #HHH#   ',
+    '    ###    '
+  ],[
+    '          #',
+    '        ##W',
+    '       #WAA',
+    '      #WAHW',
+    '     #WAHKC',
+    '    #WAHKPB',
+    '   #WAHKCBD',
+    '  #WAHWMKDD',
+    ' #WAAWHWMKK',
+    '#WAAHHMMWHW',
+    '#WWHMMKHAWH',
+    '#WHMKKMKHAW',
+    '#HMK#AAKMMH',
+    '#MK #HHK#KK',
+    '##  #KK# #H',
+    '     ##  #M',
+    '          #'
+  ]];
+  const paints=[
+    '070f28 162745 356387 21baaf 52ffe0 f7ffff 286bb0 5ed7ff 9affff 163467',
+    '160f29 33203f 994224 eb771e ffc942 fff4b3 147b92 74ffff c4ffff 1a375f',
+    '0b0c2f 2b1d5e 6234a7 9253fa c392ff f4ecff de458f ff95cb ffe0fa 641e77'
+  ].map(p=>Object.fromEntries(colors(p).map((v,i)=>['#KMHAWBCPD'[i],v])));
+  function ship(g,x,y,size,type=0,seconds=0){
+    type=((type|0)%3+3)%3;
+    const frame=floor(seconds*13)&3,rows=hulls[type],p=paints[type];
+    const img=sprite('s'+type+frame,21,rows.length+8,c=>{
+      const engines=[[0],[-5,5],[-5,5]][type],len=[6,8,5,7][frame];
+      for(const dx of engines){
+        const sy=rows.length-(type===2?3:1),ox=10+dx;
+        for(let i=0;i<len;i++){
+          const a=i<len*.35?2:i<len*.75?1:0;
+          dot(c,ox-a,sy+i,p.H,2*a+1);
+          if(a)dot(c,ox-a+1,sy+i,p.C,2*a-1);
+          if(i<len*.48)dot(c,ox,sy+i,'#fffced');
+        }
+      }
+      rows.forEach((row,j)=>{
+        for(let i=0;i<=10;i++){
+          const k=row[i];
+          if(!p[k])continue;
+          dot(c,i,j,p[k]);
+          if(i!==10)dot(c,20-i,j,k==='W'&&type===0?'#99bddd':k==='A'?p.H:k==='C'?p.B:p[k]);
+        }
+      });
+    });
+    stamp(g,img,x,y,size,rows.length/2);
+  }
+  const stone=colors('0a1028 23233e 373250 4c4466 645b7e 817698 a89db1 d6c5c6 f1decb');
+  function rock(g,x,y,size,seed=0){
+    const variant=floor(abs(seed)*997)%24;
+    const img=sprite('r'+variant,25,25,c=>{
+      const random=rng(278049+variant*6011);
+      const verts=Array.from({length:11},()=>8.95+random()*3.65);
+      const ang=random()*2*PI;
+      const pits=[[4,0,2.1+random()*2],[5,PI,1.8+random()],[6,1.55,1.45],[6,-1.62,1.2]]
+        .map(([r,a,rad])=>[r*cos(a+ang),r*sin(a+ang),rad]);
+      for(let j=-12;j<=12;j++)for(let i=-12;i<=12;i++){
+        const d=sqrt(i*i+j*j),a=(Math.atan2(j,i)/2/PI+1)*11;
+        const k=floor(a),t=a-k,r=(1-t)*verts[k%11]+t*verts[(k+1)%11],z=r-d;
+        if(z<-.35)continue;
+        let v=4.8-.16*i-.25*j;
+        if(z<3.1)v+=((i+j)<0?.92:-.95);
+        if(k%3===0&&z<4.2)v-=1;
+        if(z<1.6&&i+j<0)v+=1;
+        for(const [cx,cy,rad] of pits){
+          const u=i-cx,b=(j-cy)*1.1,f=u*u+b*b;
+          if(f<rad*rad)v=u+b<0?1.8:3.7;
+          else if(f<(rad+.9)**2&&u+b>0)v+=1.9;
+        }
+        if(random()<.095)v-=1;
+        dot(c,12+i,12+j,stone[z<.64?0:max(1,min(8,floor(v)))]);
+      }
+    });
+    stamp(g,img,x,y,size);
+  }
+  function star(g,x,y,size,seconds=0){
+    const f=floor(seconds*6)&3;
+    const img=sprite('j'+f,17,19,c=>{
+      for(let j=-9;j<=9;j++)for(let i=-8;i<=8;i++){
+        const a=abs(i),b=abs(j),d=(a+1.65)*(b+1.5);
+        if(d>18.6)continue;
+        let color=d>15.9?'#b45122':i*j<0?'#ff9b22':'#ffd93d';
+        if(i<=0&&j<=0)color='#fff28b';
+        if(a*1.35+b<=3.7||a+b<=(f===1?6:5)&&a*b===0)color='#ffffea';
+        dot(c,8+i,9+j,color);
+      }
+      const m=[1,2,3,2][f];
+      dot(c,12+m,4-m,'#fffbc1');dot(c,4-m,14+m,'#ffc540');
+    });
+    stamp(g,img,x,y,size);
+  }
+  function station(g,x,y,size,seconds=0){
+    const f=floor(seconds*4)&7;
+    const img=sprite('o'+f,51,35,c=>{
+      const [ink,shade,slate,gray,silver,white,orange,cyan]=colors('070e27 1b2850 39517c 7899be b6d9ed f1ffff ff8b40 62ffdf');
+      const box=(x,y,w,h,col)=>dot(c,x,y,col,w,h);
+      box(2,15,47,7,ink);box(2,16,47,5,slate);
+      box(2,16,47,2,silver);
+      for(const left of [0,39]){
+        box(left,6,12,25,ink);box(left+1,7,10,23,gray);
+        for(let i=0;i<2;i++)for(let j=0;j<4;j++){
+          const a=left+1+i*5,b=8+j*5;
+          box(a,b,5,5,shade);box(a,b,4,4,'#3253b0');
+          box(a,b,4,1,'#6d9eff');box(a,b+1,1,3,'#4675dc');
+          if((i+j+f)%8===0)box(a,b+1,4,2,'#6394ed');
+        }
+        box(left+1,29,10,1,white);box(left+2,6,8,1,silver);
+      }
+      box(25,1,1,9,silver);box(24,0,3,2,f<3?'#fff2a7':'#fc6547');
+      box(20,5,11,28,ink);box(21,6,9,26,slate);box(22,6,5,26,white);
+      box(19,7,13,2,orange);box(19,29,13,2,orange);
+      box(21,32,9,2,gray);box(22,34,7,1,cyan);
+      for(let j=-11;j<=11;j++)for(let i=-11;i<=11;i++){
+        const d=max(abs(i),abs(j),.705*(abs(i)+abs(j)));
+        const bright=i+j<0;
+        const col=d>=11?ink:d>=9?(bright?white:gray):d>=7?(bright?silver:slate):d>=6?shade:d>=5?cyan:d>=4?slate:ink;
+        if(d<=11)dot(c,25+i,18+j,col);
+      }
+      for(let k=0;k<8;k++){
+        const a=k*PI/4;
+        box(24+round(8*cos(a)),17+round(8*sin(a)),2,2,k===f?cyan:shade);
+      }
+      box(24,17,3,3,cyan);dot(c,25,18,white);
+    });
+    stamp(g,img,x,y,size);
+  }
+  return {space,ship,rock,star,station};
+})();
+
+const Sprites=(()=>{
+  // 16x16 Zeichenraster: Punkt = transparent, Buchstaben = eigene Farbpalette.
+  const palettes={
+    pilot:{
+      '.':null,'o':'#172b4a','O':'#0b172b','w':'#f4f6f2','s':'#cbd7dc','g':'#f6bd45','G':'#d88727','b':'#66849a','B':'#314d67','c':'#fff1a8'
+    },
+    drone:{
+      '.':null,'o':'#271d36','O':'#130f22','r':'#f04c55','R':'#a92240','p':'#ff8290','m':'#697c9a','M':'#344660','y':'#ffd05a','c':'#a9f6ff'
+    },
+    warden:{
+      '.':null,'o':'#241b3d','O':'#110f25','v':'#9b54cf','V':'#62328f','r':'#d8415a','R':'#84283f','p':'#ed8de0','c':'#9af8ff','C':'#38bad1','g':'#ffcf68','w':'#f8e9ff'
+    }
+  };
+  const art={
+    pilot:[
+      '.....oooooo.....','....owwwwwwo....','...owggggggwo...','...owGgccggwo...','...owGgggggwo...','...osGGGGGGso...','....oswwwsso....','..bbowwwwwwo....','.bBowwobbgowwo..','.bBowwoGGGowwo..','.bBosswwwwssso..','..ooosbbbbsoo...','....owwoowwo....','....ossoosso....','...oBBboobBBo...','...oooo..oooo...'
+    ],
+    drone:[
+      '......oo........','.....ommo.......','..ooommmmoo.....','.ommmrrrrmmmo...','omMrrrppprrMmo..','omMrrrcccrrMmo..','.omMrrrrrrMmo...','..omrrrrrrmo....','...oRrOORrRo.....','..oRrrOORrrRo....','.oRrrrOORrrrRo...','oMrrrrrrrrrrMmo..','omMrrryyrrMmo....','..omMrrrrMmo.....','...ooMmmMoo......','.....oooo........'
+    ],
+    warden:[
+      '.......oooo......','.....ooVVVoo.....','....oVVVVVVVo....','...oVVRrrRVVVo...','..oVVrrppprrVVo..','.oVVrrpcccprrVVo.','oVVrrpccCccprrVVo','oVVrrpcCCCCcprrVVo','oVVrrpccCgccprrVVo','.oVVrrpccCccprrVVo','..oVVrrpcccprrVVo...','...oVVRrrRVVVo...','....oVVVVVVVo....','.....ooVVVoo.....','...oo..g..oo......','..oo...oo...oo....'
+    ]
+  };
+  function draw(kind,ctx,x,y,width,seconds){
+    if(!ctx||!(width>0)) return;
+    const rows=art[kind], palette=palettes[kind], cell=width/16;
+    // Dezente, deterministische Bewegung; Position bleibt am Spritezentrum verankert.
+    const bob=kind==='pilot'?Math.sin(seconds*5)*cell*.18:Math.sin(seconds*4+(kind==='warden'?1.2:0))*(kind==='warden'?cell*.14:cell*.22);
+    ctx.save();
+    ctx.translate(x-width/2,y-rows.length*cell/2+bob);
+    ctx.imageSmoothingEnabled=false;
+    for(let j=0;j<rows.length;j++){
+      const row=rows[j];
+      for(let i=0;i<row.length;i++){
+        const color=palette[row[i]];
+        if(color){ctx.fillStyle=color;ctx.fillRect(Math.floor(i*cell),Math.floor(j*cell),Math.ceil(cell),Math.ceil(cell));}
+      }
+    }
+    ctx.restore();
+  }
+  return {
+    pilot(ctx,x,y,width,seconds){draw('pilot',ctx,x,y,width,seconds||0);},
+    drone(ctx,x,y,width,seconds){draw('drone',ctx,x,y,width,seconds||0);},
+    warden(ctx,x,y,width,seconds){draw('warden',ctx,x,y,width,seconds||0);}
+  };
+})();
+
+const Gates=[
+ [
+  {
+   "q": "Mars läuft vor dem Sternhintergrund scheinbar rückwärts. Was folgt daraus?",
+   "a": "Die Richtung zum Mars ändert sich am Himmel.",
+   "b": "Mars kehrt seine Umlaufrichtung um.",
+   "why": "Wenn die Erde Mars überholt, verschiebt sich seine scheinbare Position vor den Sternen zeitweise in die Gegenrichtung."
+  },
+  {
+   "q": "Wie erklärte Ptolemäus die Marsschleifen bei ruhender Erde?",
+   "a": "Durch überlagerte Kreise",
+   "b": "Durch eine einzige Ellipsenbahn",
+   "why": "Zusätzliche Kreisbewegungen konnten die beobachtete Schleife im geozentrischen Modell nachbilden."
+  },
+  {
+   "q": "Galilei sieht auch eine fast volle Venus. Was folgt daraus?",
+   "a": "Die klassische Anordnung des Ptolemäus scheitert.",
+   "b": "Die Bewegung der Erde ist bewiesen.",
+   "why": "Die Phasen widersprechen der klassischen Anordnung, passen aber auch zu Brahes Modell mit ruhender Erde."
+  },
+  {
+   "q": "Was behielt Kopernikus trotz des Wechsels zum heliozentrischen Modell bei?",
+   "a": "Überlagerte Kreisbewegungen",
+   "b": "Die Erde als ruhendes Zentrum",
+   "why": "Kopernikus ließ die Planeten um die Sonne laufen und verwendete weiterhin Kreisbewegungen."
+  },
+  {
+   "q": "Warum überzeugten die Venusphasen damals nicht alle von der Bewegung der Erde?",
+   "a": "Auch Brahes Modell passte dazu.",
+   "b": "Nur Ptolemäus erklärte alle Phasen.",
+   "why": "Auch bei Brahe umkreist Venus die Sonne. Die damalige Debatte prägten zudem philosophische und religiöse Autoritäten."
+  },
+  {
+   "q": "Venus erscheint fast voll. Auf welcher Seite der Sonne steht sie dann ungefähr?",
+   "a": "Von der Erde aus gesehen hinter der Sonne",
+   "b": "Zwischen Erde und Sonne",
+   "why": "Eine fast volle Venus zeigt ihre sonnenbeleuchtete Seite weitgehend zu uns. Das passt zu einer Position jenseits der Sonne."
+  },
+  {
+   "q": "Zwei Weltbilder erklären die Venusphasen. Welche Beobachtung würde bei der Entscheidung helfen?",
+   "a": "Ein Befund, den nur eines der Modelle vorhersagt",
+   "b": "Eine weitere Bestätigung derselben Phasen",
+   "why": "Überzeugend ist ein Test, bei dem die Modelle unterschiedliche Vorhersagen machen."
+  }
+ ],
+ [
+  {
+   "q": "Ein Planet durchläuft den sonnennächsten Bahnpunkt. Wie bewegt er sich dort?",
+   "a": "Schneller als in Sonnenferne",
+   "b": "Langsamer als in Sonnenferne",
+   "why": "In gleichen Zeiten werden gleiche Flächen überstrichen. Nahe der Sonne muss der Planet schneller sein."
+  },
+  {
+   "q": "Die große Halbachse einer Bahn ist viermal so groß wie die der Erde. Wie lange dauert ein Umlauf um die Sonne?",
+   "a": "Acht Jahre",
+   "b": "Vier Jahre",
+   "why": "Nach Keplers drittem Gesetz wächst das Quadrat der Umlaufzeit um den Faktor 64. Die Umlaufzeit wird also achtmal so lang."
+  },
+  {
+   "q": "Heute sind zwei Planeten gleich weit von der Sonne entfernt. Was kann trotzdem verschieden sein?",
+   "a": "Die große Halbachse der Bahn",
+   "b": "Ihr aktueller Sonnenabstand",
+   "why": "Die große Halbachse beschreibt die Bahn und ist nicht einfach der momentane Abstand zum Stern."
+  },
+  {
+   "q": "Planet B hat eine längere große Halbachse als Planet A. Beide umkreisen denselben Stern. Was gilt für B?",
+   "a": "Ein Umlauf dauert länger.",
+   "b": "Er ist stets weiter vom Stern entfernt.",
+   "why": "Das dritte Gesetz verknüpft die große Halbachse mit der Umlaufzeit. Der momentane Abstand hängt auch von der Bahnposition ab."
+  },
+  {
+   "q": "Die Linie von der Sonne zu einem Planeten überstreicht auf zwei Bahnabschnitten gleich große Flächen. Was ist gleich?",
+   "a": "Die Flugzeiten",
+   "b": "Die zurückgelegten Strecken",
+   "why": "Nach dem zweiten Gesetz überstreicht die Verbindungslinie zwischen Sonne und Planet in gleichen Zeiten gleich große Flächen."
+  },
+  {
+   "q": "Die große Halbachse eines Planeten ist doppelt so lang wie die der Erde. Wie lange dauert ein Sonnenumlauf?",
+   "a": "Etwa 2,8 Jahre",
+   "b": "Genau zwei Jahre",
+   "why": "Nach Keplers drittem Gesetz wird das Quadrat der Umlaufzeit achtmal so groß. Die Umlaufzeit wächst um den Faktor 2,8."
+  },
+  {
+   "q": "Wie viele der beiden Brennpunkte einer elliptischen Planetenbahn sind von der Sonne besetzt?",
+   "a": "Einer",
+   "b": "Beide im Wechsel",
+   "why": "Die Sonne steht im Kepler-Modell in einem festen Brennpunkt. Der andere bleibt frei."
+  }
+ ],
+ [
+  {
+   "q": "Bei fernen Galaxien nimmt die Rotverschiebung im Mittel mit der Entfernung zu. Was stützt das?",
+   "a": "Die Expansion des Alls",
+   "b": "Explosion aus dem Zentrum",
+   "why": "Der Zusammenhang passt zur Expansion. Er belegt keinen ausgezeichneten Mittelpunkt im Raum."
+  },
+  {
+   "q": "Was zeigt die Ballonoberfläche als Modell für die kosmische Expansion?",
+   "a": "Abstände wachsen",
+   "b": "Galaxien fliehen vom Zentrum",
+   "why": "Auf der Oberfläche können Abstände wachsen, ohne dass ein Zentrum innerhalb der Fläche ausgezeichnet ist."
+  },
+  {
+   "q": "Wo liegt im Ballonmodell das Zentrum der Expansion für Wesen auf der Oberfläche?",
+   "a": "Kein Punkt der Fläche ist ausgezeichnet.",
+   "b": "Am Ort des Ventils",
+   "why": "Nur die Oberfläche steht für den Raum. Der Mittelpunkt des Ballons gehört nicht zu dieser Fläche."
+  },
+  {
+   "q": "Aus welcher Zeit stammt das Licht der kosmischen Hintergrundstrahlung?",
+   "a": "Als das All durchsichtig wurde",
+   "b": "Vom Urknall selbst",
+   "why": "Etwa 380 000 Jahre nach dem Urknall wurde das All durchsichtig. Heute entspricht das Licht einer Temperatur von etwa 2,7 K."
+  },
+  {
+   "q": "Eine nahe Galaxie kommt auf uns zu. Wie passt das zur Expansion?",
+   "a": "Eigene Bewegungen können lokal überwiegen.",
+   "b": "Ein einziger solcher Fall widerlegt sie.",
+   "why": "Die Beziehung zwischen Entfernung und Rotverschiebung gilt im Mittel für weit entfernte Galaxien."
+  },
+  {
+   "q": "Zwei gleich weit entfernte Galaxien zeigen verschiedene Rotverschiebungen. Ist das ein Widerspruch?",
+   "a": "Nein, eigene Bewegungen sind möglich.",
+   "b": "Ja, die Werte müssen exakt gleich sein.",
+   "why": "Der Zusammenhang gilt im Mittel. Die eigene Bewegung einer Galaxie beeinflusst die gemessene Rotverschiebung."
+  },
+  {
+   "q": "Wir verfolgen die Expansion des Alls gedanklich rückwärts. Welchen früheren Zustand erwarten wir?",
+   "a": "Heißer und dichter",
+   "b": "Kälter und dünner",
+   "why": "Früher verteilten sich Materie und Strahlung auf ein kleineres Volumen. Die Hintergrundstrahlung war damals heißer."
+  }
+ ],
+ [
+  {
+   "q": "Spektrallinien eines Sterns verschieben sich abwechselnd zu Rot und Blau. Was misst man damit?",
+   "a": "Die Bewegung entlang der Sichtlinie",
+   "b": "Den Anteil des verdeckten Sternlichts",
+   "why": "Die Radialgeschwindigkeitsmethode erfasst, wie sich der Stern auf uns zu und von uns weg bewegt."
+  },
+  {
+   "q": "Bei einem einzelnen Transitplaneten wiederholen sich die Einbrüche alle 12 Tage. Was ist damit bekannt?",
+   "a": "Die Umlaufzeit",
+   "b": "Die Dauer eines einzelnen Transits",
+   "why": "Der zeitliche Abstand der Transits gibt die Umlaufzeit. Er misst nicht direkt die Masse."
+  },
+  {
+   "q": "Bei bekanntem Sternradius wird ein Transit gemessen. Was lässt sich aus der Tiefe abschätzen?",
+   "a": "Den Planetenradius",
+   "b": "Die Planetenmasse",
+   "why": "Ein größerer Planet verdeckt mehr Sternfläche. Wie viel Masse er besitzt, verrät die Tiefe des Einbruchs allein nicht."
+  },
+  {
+   "q": "Ein Planet liegt in der habitablen Zone. Was lässt sich daraus schließen?",
+   "a": "Flüssiges Wasser ist dort denkbar.",
+   "b": "Es gibt sicher flüssiges Wasser.",
+   "why": "Die Lage gibt einen Hinweis auf mögliche Bedingungen für flüssiges Oberflächenwasser, weist Wasser oder Leben aber nicht nach."
+  },
+  {
+   "q": "Wir verdoppeln nur die angenommene Kommunikationsdauer. Was ergibt die Drake-Formel dann?",
+   "a": "Doppelt so viele Zivilisationen",
+   "b": "Halb so viele Zivilisationen",
+   "why": "Die Kommunikationsdauer ist ein Faktor im Produkt. Wie viele Zivilisationen in der Milchstraße nachweisbar kommunizieren, bleibt eine Schätzung."
+  },
+  {
+   "q": "Transits treten unregelmäßig auf. Was fehlt für eine klare Umlaufzeit?",
+   "a": "Ein verlässlich wiederkehrender Abstand der Einbrüche",
+   "b": "Die genaue Tiefe eines einzelnen Einbruchs",
+   "why": "Die Umlaufzeit folgt aus dem Zeitabstand wiederholter Transits, nicht aus der Tiefe eines einzelnen Einbruchs."
+  },
+  {
+   "q": "Zwei angenommene Anteile in der Drake-Formel ändern sich. Einer verdoppelt, der andere halbiert sich. Was folgt?",
+   "a": "Die Schätzung bleibt gleich.",
+   "b": "Die Schätzung verdoppelt sich.",
+   "why": "Die Faktoren werden multipliziert. Bei sonst gleichen Annahmen gleichen sich beide Änderungen aus."
+  }
+ ],
+ [
+  {
+   "q": "Was zeigt die dunkle Mitte im Bild eines Schwarzen Lochs vom Event Horizon Telescope?",
+   "a": "Den Schatten des Schwarzen Lochs",
+   "b": "Den sichtbaren Ereignishorizont",
+   "why": "Heißes Plasma erzeugt den hellen Ring. Die dunkle Mitte zeigt den Schatten. Den Horizont selbst sieht man nicht."
+  },
+  {
+   "q": "Warum sprechen Sternbahnen um Sagittarius A* für ein Schwarzes Loch?",
+   "a": "Die Bahnen verraten viel Masse auf engem Raum.",
+   "b": "Sie zeigen den Horizont direkt.",
+   "why": "Die Bahnen verraten eine große Masse in einem sehr kleinen Bereich. Sie zeigen nicht direkt den Ereignishorizont."
+  },
+  {
+   "q": "Was bedeutet der Ereignishorizont für ein Signal von innen?",
+   "a": "Es entkommt nicht nach außen",
+   "b": "Es entkommt stark verzögert.",
+   "why": "Der Horizont begrenzt den Bereich, aus dem kein Signal zu weit entfernten Beobachtern gelangt."
+  },
+  {
+   "q": "Was verrät das Signal verschmelzender Schwarzer Löcher?",
+   "a": "Die Raumzeit wurde erschüttert",
+   "b": "Hawking-Strahlung wurde gemessen",
+   "why": "Gravitationswellen sind messbare Raumzeitwellen. Hawking-Strahlung bleibt eine theoretische Vorhersage."
+  },
+  {
+   "q": "Welche Aussage über Schwarze Löcher bleibt eine theoretische Vorhersage?",
+   "a": "Sie geben Hawking-Strahlung ab.",
+   "b": "Sie lenken Licht ab.",
+   "why": "Bahnen, Linsenwirkung und Gravitationswellen liefern Hinweise. Hawking-Strahlung wurde damit nicht nachgewiesen."
+  },
+  {
+   "q": "Ein Bild zeigt einen hellen Ring um eine dunkle Mitte. Was erzeugt den Ring?",
+   "a": "Heißes Plasma um das Schwarze Loch",
+   "b": "Der Ereignishorizont selbst",
+   "why": "Die Strahlung des heißen Plasmas wird stark abgelenkt. Die dunkle Mitte zeigt den Schatten, nicht den sichtbaren Horizont."
+  },
+  {
+   "q": "Eine Sonde fällt auf ein Schwarzes Loch zu. Wann kann ihr letzter Funkspruch uns noch erreichen?",
+   "a": "Wenn sie ihn außerhalb des Horizonts sendet",
+   "b": "Wenn sie ihn kurz nach dem Überqueren sendet",
+   "why": "Selbst ein Lichtsignal, das erst innerhalb des Ereignishorizonts ausgesandt wird, kann uns nicht mehr erreichen."
+  }
+ ],
+ [
+  {
+   "q": "Was ist in den Außenbereichen vieler Spiralgalaxien überraschend?",
+   "a": "Die Bahngeschwindigkeit bleibt fast gleich.",
+   "b": "Die Bahngeschwindigkeit sinkt stark.",
+   "why": "Die Umlaufgeschwindigkeiten bleiben ungefähr konstant, obwohl sichtbare Sterne und Gas dort dünn verteilt sind."
+  },
+  {
+   "q": "Wie erklärt ein dunkler Materiehalo die Rotationskurven?",
+   "a": "Er verstärkt die Gravitation",
+   "b": "Er schwächt die Anziehung außen ab.",
+   "why": "Zusätzliche Masse im ausgedehnten Halo kann die hohen äußeren Umlaufgeschwindigkeiten erklären."
+  },
+  {
+   "q": "Licht wird stärker abgelenkt, als die sichtbare Masse erwarten lässt. Was stützt das?",
+   "a": "Es gibt Hinweise auf zusätzliche Masse.",
+   "b": "Die Teilchenart ist damit bestimmt.",
+   "why": "Die Lichtablenkung zeigt gravitative Wirkung zusätzlicher Masse, aber nicht deren Teilchen oder direkte Sichtbarkeit."
+  },
+  {
+   "q": "Was verbindet Rotationskurven und Gravitationslinsen als Befunde?",
+   "a": "Beide deuten auf mehr Masse",
+   "b": "Beide bestimmen die Teilchensorte.",
+   "why": "Zwei verschiedene Beobachtungen lassen sich durch zusätzliche Gravitation erklären. Die Natur der Masse bleibt offen."
+  },
+  {
+   "q": "Was bleibt trotz der Hinweise auf dunkle Materie offen?",
+   "a": "Woraus sie besteht",
+   "b": "Ob sie im Modell gravitativ wirkt",
+   "why": "Die gravitativen Hinweise stützen zusätzliche Masse, bestimmen aber nicht, aus welchen Teilchen oder Objekten sie besteht."
+  },
+  {
+   "q": "Welche Messung kann die aus der Rotation abgeleitete Masse einer Galaxie unabhängig prüfen?",
+   "a": "Ablenkung des Lichts von Hintergrundgalaxien",
+   "b": "Farbe der hellsten Sterne allein",
+   "why": "Die Linsenwirkung hängt auch von unsichtbarer Masse ab. Die Farbe eines Sterns misst die Gesamtmasse der Galaxie nicht."
+  },
+  {
+   "q": "Zwei Sterne in der flachen Zone einer Rotationskurve sind gleich schnell. Welcher braucht länger für einen Umlauf?",
+   "a": "Der äußere Stern",
+   "b": "Beide brauchen gleich lang.",
+   "why": "Der äußere Stern legt auf seiner annähernd kreisförmigen Bahn pro Runde einen längeren Weg zurück."
+  }
+ ],
+ [
+  {
+   "q": "Was erlebt man näherungsweise in einer kleinen frei fallenden Kabine?",
+   "a": "Schwerelosigkeit",
+   "b": "Die Erde übt keine Anziehung mehr aus.",
+   "why": "Im freien Fall wirkt man näherungsweise schwerelos. Gezeitenwirkungen können innerhalb der Kabine dennoch auftreten."
+  },
+  {
+   "q": "Wie beschreibt Einstein Gravitation in der allgemeinen Relativitätstheorie?",
+   "a": "Masse und Energie prägen die Raumzeit.",
+   "b": "Nur Masse beeinflusst die Raumzeit.",
+   "why": "Masse und Energie beeinflussen die Raumzeitgeometrie. Frei fallende Körper bewegen sich auf darin bestimmten Bahnen."
+  },
+  {
+   "q": "Welche Beobachtung passt zu Einsteins Vorhersage über Licht?",
+   "a": "Die Sonne lenkt Sternenlicht ab",
+   "b": "Sternenlicht bleibt geradlinig",
+   "why": "Die scheinbare Position eines fernen Sterns verschiebt sich, wenn sein Licht nahe an der Sonne vorbeiläuft."
+  },
+  {
+   "q": "Welche Eigenschaft der Raumzeit fehlt in der üblichen Gummimatten-Analogie?",
+   "a": "Die Zeitkomponente",
+   "b": "Die räumliche Krümmung",
+   "why": "Die Matte veranschaulicht räumlich gekrümmte Bahnen, braucht aber selbst Schwerkraft und bildet Zeit nicht ab."
+  },
+  {
+   "q": "Warum erklärt eine eingedellte Gummimatte die Gravitation nur begrenzt?",
+   "a": "Das Modell setzt Schwerkraft voraus.",
+   "b": "Die Matte zeigt keine gekrümmten Bahnen.",
+   "why": "Die Kugel rollt wegen der irdischen Schwerkraft in die Delle. Das Modell braucht also bereits die Wirkung, die es erklären soll."
+  },
+  {
+   "q": "Eine kleine Kabine fällt frei. Wann ist die Näherung der Schwerelosigkeit am besten?",
+   "a": "Wenn Gezeitenwirkungen klein sind",
+   "b": "Wenn die Erdanziehung dort null ist",
+   "why": "Freier Fall erzeugt näherungsweise Schwerelosigkeit. Gezeitenwirkungen können innerhalb der Kabine dennoch spürbar sein."
+  },
+  {
+   "q": "Wie lässt sich die Ablenkung von Sternenlicht bei einer Sonnenfinsternis untersuchen?",
+   "a": "Sternpositionen mit Nachtaufnahmen vergleichen",
+   "b": "Nur die Dauer der Finsternis messen",
+   "why": "Bei gleicher Blickrichtung ohne die Sonne lässt sich prüfen, ob Sternpositionen nahe der Sonne verschoben erscheinen."
+  }
+ ],
+ [
+  {
+   "q": "Was meint die Physik mit einem Wurmloch?",
+   "a": "Eine hypothetische Raumzeitbrücke",
+   "b": "Einen beobachteten Tunnel im All",
+   "why": "Wurmlöcher sind theoretische Verbindungen zwischen Raumzeitbereichen. Ein Nachweis ist bislang nicht bestätigt."
+  },
+  {
+   "q": "Was veranschaulicht ein gefaltetes Blatt bei der Wurmlochidee?",
+   "a": "Abkürzung durch die Raumzeit",
+   "b": "Eine messbare Krümmung des Alls",
+   "why": "Die Faltung ist eine Analogie für eine Verbindung. Sie belegt weder ein reales Objekt noch eine solche Abkürzung."
+  },
+  {
+   "q": "Was gilt für die klassische Einstein–Rosen-Brücke?",
+   "a": "Sie ist nicht durchquerbar",
+   "b": "Nur Licht kann sie durchqueren.",
+   "why": "Dieses mathematische Beispiel erlaubt weder einem Reisenden noch einem Lichtsignal den Weg von einer Seite zur anderen."
+  },
+  {
+   "q": "Welche Annahme benötigen klassische Modelle eines durchquerbaren Wurmlochs?",
+   "a": "Materie mit ungewöhnlichen Energieeigenschaften",
+   "b": "Allein eine große Menge gewöhnlicher Materie",
+   "why": "In der klassischen allgemeinen Relativitätstheorie erfordern solche Modelle besondere Annahmen, etwa ungewöhnliche Energieeigenschaften."
+  },
+  {
+   "q": "Eine Rechnung liefert eine Raumzeit mit Wurmloch. Was ist damit gezeigt?",
+   "a": "Das Modell lässt es zu.",
+   "b": "Die Natur verwirklicht es.",
+   "why": "Wurmlöcher kommen als theoretische Modelle vor. Einen bestätigten Beobachtungsnachweis gibt es bisher nicht."
+  },
+  {
+   "q": "Die klassische Einstein–Rosen-Brücke verbindet zwei Bereiche. Kann man damit eine Nachricht übermitteln?",
+   "a": "Nein, auch Licht kommt nicht hindurch.",
+   "b": "Ja, aber nur mit Lichtgeschwindigkeit.",
+   "why": "Eine Verbindung in der mathematischen Beschreibung garantiert noch keinen Weg für ein Signal."
+  },
+  {
+   "q": "Eine Simulation zeigt eine Reise durch ein Wurmloch. Worauf kommt es bei der Bewertung zuerst an?",
+   "a": "Welche Bedingungen das Modell voraussetzt",
+   "b": "Wie realistisch die Bilder aussehen",
+   "why": "Eine Simulation zeigt Folgen ihrer Annahmen. Ob es Materie mit den benötigten Eigenschaften gibt, ist eine andere Frage."
+  }
+ ]
+]
+const $=id=>document.getElementById(id),root=$('root')
+const topics=['Wandel zum heliozentrischen Weltbild','Keplersche Gesetze','Urknall und Expansion des Universums','Exoplaneten und Drake-Formel','Schwarze Löcher','Dunkle Materie','Allgemeine Relativitätstheorie','Wurmlöcher']
+const ships=[['Komet','Wendig · 30 % schneller beim Ausweichen.'],['Titan','Robust · Zwei zusätzliche Hüllenpunkte.'],['Vega','Forschung · Ein Kristall extra pro richtigem Tor.']]
+let selected=new Set(),type=0,state='home',run,flight,dir=0,aim=null
+let memo={}
+// Nur Zahlen und Indizes aus dem Sitzungsstand übernehmen. Texte kommen aus dieser Datei.
+const saveKey='sternenpfad-atlas-1'
+function checkpoint(place){
+ try{
+  const log=run.log.map(e=>[e.t,Gates[e.t].findIndex(x=>x.q===e.q.q),e.ok])
+  const {index,cycle,legs,labs,hull,shield,ore,total,saves,rescues,gear,breach,wide,jet,double,bridge,magnet,wing,slow,clear}=run
+  sessionStorage.setItem(saveKey,JSON.stringify({place,type,index,cycle,legs,log,labs,hull,shield,ore,total,saves,rescues,gear,breach,wide,jet,double,bridge,magnet,wing,slow,clear}))
+ }catch{}
+}
+function forget(){try{sessionStorage.removeItem(saveKey)}catch{}}
+function offerResume(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(saveKey))
+  if(!saved)return
+  const {type:ship,index,cycle,legs,place}=saved
+  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
+  if(!valid(index,6)||!valid(cycle,6)||!valid(ship,2)||!['map','shop','flight','end'].includes(place)||!Array.isArray(legs)||legs.length<5||legs.length>8||new Set(legs).size!==legs.length||!legs.every(n=>valid(n,7)))return
+  const log=saved.log.map(([t,i,ok])=>{
+   if(!legs.includes(t)||!valid(i,6))throw Error()
+   const q=Gates[t][i]
+   return {t,q,ok:!!ok,answer:ok?q.a:q.b}
+  })
+  const stats={}
+  for(const key of ['hull','shield','ore','total','saves','rescues','breach','magnet','slow']){
+   if(!valid(saved[key],99999))return
+   stats[key]=saved[key]
+  }
+  for(const key of ['wide','jet','double','bridge','wing','clear'])stats[key]=!!saved[key]
+  stats.labs=saved.labs.map(Boolean)
+  stats.gear=saved.gear.filter(x=>typeof x==='string'&&/^[a-zA-ZäöüÄÖÜß ]{1,32}$/.test(x))
+  const row=document.createElement('div')
+  row.className='row resumeRow'
+  root.querySelector('.banner').after(row)
+  button('Fortsetzen · '+(place==='end'?'Archivkern':stations[index][0])+' →',()=>{
+   type=ship;selected=new Set(legs);memo.cycle=cycle;init(true)
+   Object.assign(run,stats,{index,log})
+   if(place==='end')unlock()
+   else if(place==='shop')shop()
+   else if(place==='flight')launch(log.length-(index/2)*8)
+   else chart()
+  },'primary',row)
+  button('Verwerfen',()=>{
+   row.replaceChildren()
+   const p=document.createElement('p');p.textContent='Gespeicherte Expedition verwerfen?';row.append(p)
+   button('Zurück',home,'',row)
+   button('Verwerfen',()=>{forget();row.remove()},'',row)
+  },'',row)
+ }catch{}
+}
+
+function button(label,fn,cls='',host=root){
+ const b=document.createElement('button');b.innerHTML=label;b.className=cls;b.onclick=fn;host.append(b);return b
+}
+function page(name,html,back){
+ state=name;dir=0;aim=null
+ root.innerHTML='<header>'+(back?'':('<a href="../index.html">‹ Physik-Web-Apps</a>'))+'<b>ATLAS / '+(name==='home'?'PHYSIK 11':'STERNENPFAD')+'</b></header>'+html
+ if(back)root.querySelector('header').prepend(button('‹ Zurück',back))
+ scrollTo(0,0)
+ let title=root.querySelector('h1,h2')
+ if(title){title.tabIndex=-1;title.focus({preventScroll:true});title.style.outline='none'}
+}
+function wordmark(){
+ const glyph={S:'01111 10000 10000 01110 00001 00001 11110',T:'11111 00100 00100 00100 00100 00100 00100',E:'11111 10000 10000 11110 10000 10000 11111',R:'11110 10001 10001 11110 10100 10010 10001',N:'10001 11001 11001 10101 10011 10011 10001',P:'11110 10001 10001 11110 10000 10000 10000',F:'11111 10000 10000 11110 10000 10000 10000',A:'01110 10001 10001 11111 10001 10001 10001',D:'11110 10001 10001 10001 10001 10001 11110'}
+ let path=''
+ Array.from('STERNENPFAD').forEach((ch,i)=>glyph[ch].split(' ').forEach((row,y)=>[...row].forEach((p,x)=>{if(p==='1')path+='M'+(6*i+x)+' '+y+'h1v1h-1Z'})))
+ return '<svg viewBox="0 0 65 8" aria-hidden="true" shape-rendering="crispEdges"><path fill="#407bb6" transform="translate(0 1)" d="'+path+'"/><path fill="#fff" d="'+path+'"/></svg>'
+}
+const historyLog=[
+ {year:'1543',who:'Nikolaus Kopernikus',title:'Ein neuer Blickpunkt',
+ fact:'1543 erscheint Kopernikus’ Hauptwerk. Darin umkreist auch die Erde die Sonne. Die tägliche Bewegung des Sternenhimmels erklärt er mit der Drehung der Erde.',
+ radio:'Hier ist Mira von der Atlas. Unsere Karte zeigt die Erde zweimal, einmal fest und einmal in Bewegung. Hol das erste Blatt des Bordbuchs aus dem Trümmerfeld.',
+ pulses:['Karte verloren','Erde gefunden','Sonnenkurs','Blatt in Sicht'],
+ src:[['NASA · Planetenbewegung','https://science.nasa.gov/earth/earth-observatory/planetary-motion/']]},
+ {year:'1609',who:'Johannes Kepler und Tycho Brahe',title:'Die Spur des Mars',
+ fact:'Kepler prüft die Marsbahn an Brahes Messungen. 1609 veröffentlicht er seine ersten beiden Gesetze. Die Bahn ist eine Ellipse mit der Sonne in einem Brennpunkt. In Sonnennähe läuft der Planet schneller.',
+ radio:'Die Erde ist wieder auf Kurs. Aber auf der Karte verfehlt Mars seine gemessene Position. Im Labor liegt die nächste Spur.',
+ alt:'Die Erde ist wieder auf Kurs. Eine Sonde sendet von zwei Orten zugleich. Bestimme ihre Position, damit wir das nächste Blatt orten können.',
+ src:[['NASA · Keplers Gesetze','https://science.nasa.gov/solar-system/orbits-and-keplers-laws/']]},
+ {year:'1687',who:'Isaac Newton',title:'Was hält den Mond auf seiner Bahn?',
+ fact:'Kepler beschreibt, wie sich Planeten bewegen. Newton erklärt in den Principia mit seinen Bewegungsgesetzen und der Gravitation, warum der Mond zur Erde hin fällt und dabei um sie herumläuft.',
+ radio:'Der Kurs stimmt. Lose Archivblätter stürzen in den Schacht. Spring zur oberen Antenne und aktiviere die Fangvorrichtung.',
+ pulses:['Schacht offen','Empfang stabil','Antenne nah','Signal erfasst'],
+ src:[['NASA · Von Kepler zu Newton','https://science.nasa.gov/earth/earth-observatory/planetary-motion/']]},
+ {year:'1912',who:'Henrietta Swan Leavitt',title:'Ein Takt im Sternenlicht',
+ fact:'Leavitt erkennt bei pulsierenden Sternen, den Cepheiden, einen Zusammenhang zwischen Periode und Leuchtkraft. Nach einer Kalibrierung kann man damit Entfernungen bestimmen.',
+ radio:'Die Antenne empfängt ein regelmäßiges Signal. Hier kommt der Takt von einem Planeten vor seinem Stern. Miss den Abstand der Einbrüche, um unsere Uhr neu zu starten.',
+ alt:'Die Antenne empfängt ein regelmäßiges Funksignal. Wie bei Leavitts Sternen zählt der Abstand zwischen Wiederholungen. Stelle damit unsere Uhr.',
+ src:[['NASA · Leavitt und die Entfernungsmessung','https://science.nasa.gov/dark-energy/']]},
+ {year:'1919',who:'Albert Einstein und die Finsternisexpeditionen',title:'Sterne am falschen Ort',
+ fact:'Einsteins allgemeine Relativitätstheorie von 1915 sagt voraus, wie stark die Sonne das Licht ferner Sterne ablenkt. Bei der Sonnenfinsternis 1919 messen zwei Teams verschobene Sternpositionen. Die Werte stützen die Vorhersage.',
+ radio:'Die Sekunden laufen, doch nach 08:14:59 springt die Uhr zurück. Auf dem Mond liegt ein Speicher mit zwei Jahreszahlen. Erreiche das blaue Portal, bevor Sentinel die vermeintliche Kopie löscht.',
+ pulses:['Speicher geortet','Datei M87*','Zwei Zeitstempel','Löschung droht'],
+ src:[['Einstein Online · Albert Einstein','https://www.einstein-online.info/uebereo/wer-war-albert-einstein/'],['Einstein Online · Lichtablenkung','https://www.einstein-online.info/lichtstrahlen/']]},
+ {year:'1970er',who:'Vera Rubin und Kent Ford',title:'Die fehlende Masse',
+ fact:'Rubin und Ford messen, wie schnell Sterne und Gas um Galaxienzentren kreisen. Weit außen bleiben die Geschwindigkeiten überraschend hoch. Das spricht für zusätzliche, unsichtbare Masse. Ihre Natur bleibt offen.',
+ radio:'Wir haben den Speicher. Sentinel hat Messdaten und Schlussfolgerungen in dieselbe Spalte geschrieben. Trenne sie im Labor. Vielleicht hat der Wächter auch bei den Jahreszahlen zwei Dinge verwechselt.',
+ src:[['American Physical Society · Galaxienrotation','https://www.aps.org/funding-recognition/historic-sites/carnegie-institution'],['Rubin Observatory · Vera Rubin','https://rubinobservatory.org/about/vera-rubin']]},
+ {year:'2019',who:'Das Team des Event Horizon Telescope',title:'Ein Bild, zwei Daten',
+ fact:'Im April 2017 sammeln Radioteleskope gemeinsam die Messdaten von M87*. Am 10. April 2019 präsentiert das Team das erste Bild des Schattens eines Schwarzen Lochs. Der helle Ring entsteht durch leuchtendes Gas in seiner Umgebung.',
+ radio:'Sentinel hält uns für Eindringlinge. Durchbrich die Sperre und finde heraus, was in den beiden Jahren geschah. Sonst bleiben wir in dieser Minute gefangen.',
+ pulses:['Archiv gesperrt','Messung gesichert','Bild gesichert','Kern erreicht'],
+ src:[['EHT · Beobachtungen von 2017','https://eventhorizontelescope.org/blog/public-data-release-event-horizon-telescope-2017-observations'],['ESO · Veröffentlichung 2019','https://www.eso.org/public/germany/news/eso1907/']]}
+]
+function radio(i){
+ const h=historyLog[i]
+ return h.alt&&((i===1&&!run.legs.includes(1))||(i===3&&!run.legs.includes(3)))?h.alt:h.radio
+}
+function restored(n){
+ return '<div class="chronoline" aria-label="'+n+' von sieben Archivblättern gesichert">'+historyLog.map((h,k)=>'<span class="'+(k<n?'safe':k===n?'current':'')+'">'+(k<n?'✓ ':'')+h.year+'</span>').join('')+'</div>'
+}
+function logSheet(n,opened=false){
+ if(!n)return ''
+ return '<details class="chronicle" '+(opened?'open':'')+'><summary>Historisches Bordbuch und Quellen · '+n+' von 7</summary><p>Die Zeitreise und Miras Funksprüche sind erfunden. Die Einträge beruhen auf historischen Quellen. Die Links öffnen sich mit Internetzugang.</p>'+historyLog.slice(0,n).map(h=>'<article><small>'+h.year+'</small><div><h3>'+h.who+'</h3><p>'+h.fact+'</p>'+h.src.map(([label,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join(' ')+'</div></article>').join('')+'</details>'
+}
+function brief(i){
+ const h=historyLog[i]
+ return '<div class="story"><div><small>FUNK · MIRA</small><h3>'+(i===1&&!run.legs.includes(1)?'Die doppelte Sonde':h.title)+'</h3><p>'+radio(i)+'</p></div><div><small>ZEITARCHIV · '+h.year+'</small><h3>'+h.who+'</h3><p>'+h.fact+'</p></div></div>'
+}
+function riftArt(done){
+ const c=$('rift')
+ c.width=640;c.height=158
+ const g=c.getContext('2d')
+ Art.space(g,640,158,1,done?1:7)
+ g.fillStyle='#06132f80';g.fillRect(0,0,640,158)
+ for(let k=0;k<3;k++){
+  const radius=46+k*11
+  for(let j=0;j<90;j++){
+   let a=j*Math.PI/45,dx=done?0:Math.sign(Math.cos(a))*(k*3+5)
+   const x=Math.round(318+Math.cos(a)*radius+dx),y=Math.round(79+Math.sin(a)*radius)
+   g.fillStyle=done?'#65f7d8':x<318?'#70cdff':'#ff9679'
+   if((j+2*k)%9!==0)g.fillRect(x,y,j%5===0?4:2,2)
+  }
+ }
+ if(!done)for(let y=0;y<158;y+=3){
+  let x=318+Math.round(Math.sin(y*.16)*6+Math.sin(y*.64)*3)
+  g.fillStyle='#936aff66';g.fillRect(x-9,y,20,3);g.fillStyle='#ffeeff';g.fillRect(x,y,3,3)
+ }
+ Art.station(g,318,80,89,1)
+ Art.ship(g,134,96,35,type,1)
+}
+function prologue(){
+ page('intro','<section class="panel storyPage"><small>PROLOG · STATION ATLAS · 17. OKTOBER 2186</small><h1>Die Minute, die nicht endet</h1><div class="rift"><canvas id="rift"></canvas><span>2019</span><span>2017</span></div><div class="dispatch"><small>NOTRUF · MIRA, BORDARCHIVARIN</small><p>„Es ist 08:14 Uhr. Zum vierzehnten Mal. Ich habe eben meinen eigenen Notruf empfangen, bevor ich ihn gesendet habe.“</p><p>„Unser Wächter Sentinel hat beim Bild des Schwarzen Lochs M87* zwei Jahreszahlen gefunden. Er springt immer wieder zurück, um eine davon zu löschen. Dabei hat er die Geschichte der Astronomie in sieben Teile gerissen.“</p><p>„Flieg durch den Zeitriss. Sichere in jeder Epoche ein Blatt aus unserem Archiv. Und finde heraus, ob wirklich eines der beiden Jahre falsch ist.“</p></div><div class="foot"><p>Die Mission ist erfunden. Die historischen Entdeckungen sind belegt. Die Tore prüfen nur eure gewählten Themen. Zum Lösen des Zeiträtsels genügt das Bordbuch.</p><div id="crew"></div></div></section>',home)
+ riftArt(false)
+ button('Mission annehmen →',hangar,'primary',$('crew'))
+}
+function unlock(){
+ checkpoint("end")
+ page('repairTime','<section class="panel storyPage"><small>ATLAS · 08:14 UHR · ARCHIVKERN</small><h1>Welches Jahr soll Sentinel löschen?</h1>'+restored(7)+'<div class="dispatch"><small>MIRA · LETZTER FUNKSPRUCH</small><p>„Die Sperre ist offen. Der Wächter wartet auf deinen Befehl. In einer Datei stehen die Signale der Radioteleskope. In der anderen liegt das fertige Bild. Was machen wir mit den beiden Zeitstempeln?“</p></div><div id="patch"></div><p role="status" id="clue"></p>'+logSheet(7)+'</section>')
+ const choices=[['2017 löschen','Damit ginge das Datum der Messung verloren. Das Bordbuch verrät, was zwei Jahre später geschah.'],['2019 löschen','Damit ginge das Datum der Veröffentlichung verloren. Wann haben die Teleskope die Signale empfangen?'],['Beide behalten und getrennt speichern','']]
+ choices.forEach(([label,why],i)=>button(label,()=>{
+  if(i<2){$('clue').textContent=why;return}
+  $('patch').replaceChildren()
+  root.querySelector('h1').textContent='Ordne die Zeitstempel zu'
+  $('clue').textContent='Welcher Eintrag gehört zu den Messdaten? Der andere wird dem veröffentlichten Bild zugeordnet.'
+  $('patch').before($('clue'))
+  for(const year of [2017,2019])button('Messung im April '+year,()=>{
+   if(year===2019){$('clue').textContent='2019 wurde das Bild vorgestellt. Für seine Rekonstruktion brauchte das Team die Messdaten schon früher.';return}
+   memo.cycle=(run.cycle+1)%7;result(true)
+  },'',$('patch'))
+ },'',$('patch')))
+}
+function epilogue(){
+ return '<div class="dispatch"><small>ATLAS · 08:15 UHR · VERBINDUNG STABIL</small><p>„Acht Uhr fünfzehn“, flüstert Mira. „Weißt du, wie lange ich auf diese Minute gewartet habe?“</p><p>Sentinel hat jetzt zwei Felder. Unter <b>Messung</b> steht April 2017, unter <b>Veröffentlichung</b> der 10. April 2019. Die sieben Archivblätter liegen wieder in der richtigen Reihenfolge. Zum ersten Mal kommt dein Funkspruch erst an, nachdem du ihn gesendet hast.</p></div>'+restored(7)+logSheet(7)
+}
+
+function home(){
+ page('home','<div class="banner"><canvas id="hero"></canvas><div class="title"><small>ATLAS · DER ZEITBRUCH</small><h1 aria-label="Sternenpfad">'+wordmark()+'</h1><p>08:14 Uhr. Schon wieder. Hol Atlas aus der Zeitschleife.</p></div></div><section class="panel"><div class="row"><div><h2>Welche Referate habt ihr gehört?</h2><p>Wähle mindestens fünf Themen. Plane etwa 30–40 Minuten ein.</p></div><div id="all"></div></div><div id="topics" class="grid"></div><div class="foot"><p aria-live="polite" id="count"></p><div id="next"></div></div></section>')
+ const toggles=topics.map((t,i)=>button(t,()=>{selected.has(i)?selected.delete(i):selected.add(i);update()},'topic',$('topics')))
+ const all=button('',()=>{selected=selected.size===8?new Set():new Set(topics.map((_,i)=>i));update()},'',$('all'))
+ const next=button('Notruf öffnen →',prologue,'primary',$('next'))
+ function update(){
+ toggles.forEach((b,i)=>b.setAttribute('aria-pressed',selected.has(i)))
+ all.textContent=selected.size===8?'Auswahl leeren':'Alle wählen'
+ const n=selected.size;next.disabled=n<5
+ $('count').textContent=n+' von 8 gewählt · '+(n<5?'Noch '+(5-n)+' auswählen':'7 Stationen · 32 Tore')
+ }
+ update();paintStill();offerResume()
+}
+function hangar(){
+ page('hangar','<section class="panel"><small>HANGAR · 7 STATIONEN</small><h1>Wähle dein Schiff</h1><div class="ships" id="ships"></div><h3>Deine Mission</h3><p>Steuere seitlich mit dem Finger oder den Pfeiltasten. Sammle Kristalle, rüste dein Schiff aus und sichere sieben Archivblätter. Finde heraus, warum Sentinel die Uhr zurückstellt.</p><p>Bei jedem Signal erscheinen zwei Tore. Tippe dein Tor an oder fliege auf seine Seite. Du kannst bis zum Durchflug wechseln. Bleib zum Nachdenken in der Mitte.</p><div class="foot"><p>32 Signale auf sieben Stationen. Lade diesen Tab neu, um am letzten Speicherpunkt weiterzuspielen. Eine neue Mission ersetzt den Spielstand.</p><div id="go"></div></div></section>',prologue)
+ ships.forEach(([n,d],i)=>{
+ let b=button('<canvas width="142" height="76"></canvas><b>'+n+'</b><span>'+d+'</span>',()=>{type=i;mark()},'',$('ships'))
+ let ctx=b.firstElementChild.getContext('2d');Art.ship(ctx,71,38,47,i,1)
+ })
+ function mark(){[...$('ships').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===type))}
+ mark();button('Zur Sternenkarte →',()=>init(),'primary',$('go'))
+}
+const evidence=[
+ [
+  {
+   "text": "Galilei beobachtete, dass die Venus verschiedene Phasen zeigt.",
+   "type": 0,
+   "why": "Die Phasen sind eine konkrete Beobachtung am Himmel."
+  },
+  {
+   "text": "Die Venusphasen widersprechen dem klassischen ptolemäischen Modell.",
+   "type": 1,
+   "why": "Dieses Modell erklärt die beobachteten Phasen nicht."
+  },
+  {
+   "text": "Die Venusphasen beweisen, dass die Erde die Sonne umkreist.",
+   "type": 2,
+   "why": "Auch Tycho Brahes Modell mit ruhender Erde erklärt die Phasen."
+  }
+ ],
+ [
+  {
+   "text": "Tycho Brahes Messdaten zeigten Kepler die Planetenpositionen.",
+   "type": 0,
+   "why": "Die präzisen Positionsdaten waren die Beobachtungsgrundlage."
+  },
+  {
+   "text": "Keplers erstes Gesetz beschreibt Planetenbahnen als Ellipsen.",
+   "type": 1,
+   "why": "Die Sonne liegt dabei in einem Brennpunkt der Ellipse."
+  },
+  {
+   "text": "Die Erde fliegt auf ihrer Bahn zu jeder Zeit gleich schnell.",
+   "type": 2,
+   "why": "Die Erdbahn ist leicht elliptisch. In Sonnennähe bewegt sich die Erde schneller als in Sonnenferne."
+  }
+ ],
+ [
+  {
+   "text": "Das Spektrum ferner Galaxien ist oft ins Rote verschoben.",
+   "type": 0,
+   "why": "Die Verschiebung der Spektrallinien wird gemessen."
+  },
+  {
+   "text": "Rotverschiebung und Entfernung sprechen für eine Raumausdehnung.",
+   "type": 1,
+   "why": "Im Mittel nimmt die Rotverschiebung mit der Entfernung zu."
+  },
+  {
+   "text": "Die Hintergrundstrahlung zeigt unmittelbar den Moment des Urknalls.",
+   "type": 2,
+   "why": "Sie stammt aus der Zeit, als das Universum durchsichtig wurde."
+  }
+ ],
+ [
+  {
+   "text": "Das gemessene Licht eines Sterns wird alle zwölf Tage schwächer.",
+   "type": 0,
+   "why": "Die Lichtkurve zeigt regelmäßige Einbrüche. Ihre Ursache muss erst geklärt werden."
+  },
+  {
+   "text": "Ist der Sternradius bekannt, lässt sich aus einem Transit der Planetenradius abschätzen.",
+   "type": 1,
+   "why": "Je mehr Sternfläche ein Planet beim Transit verdeckt, desto tiefer ist der Einbruch."
+  },
+  {
+   "text": "Ein Planet in der habitablen Zone hat sicher Leben.",
+   "type": 2,
+   "why": "Die Zone sagt nichts darüber aus, ob dort Leben entstanden ist."
+  }
+ ],
+ [
+  {
+   "text": "Sterne um Sagittarius A* bewegen sich auf engen Bahnen.",
+   "type": 0,
+   "why": "Astronominnen und Astronomen verfolgen ihre Positionen."
+  },
+  {
+   "text": "Die Sternbahnen um Sagittarius A* sprechen für viel Masse auf kleinem Raum.",
+   "type": 1,
+   "why": "Die beobachtete Sternbewegung lässt auf die zentrale Masse schließen."
+  },
+  {
+   "text": "Das EHT-Bild zeigt direkt die Oberfläche des Schwarzen Lochs.",
+   "type": 2,
+   "why": "Der dunkle Bereich ist der Schatten, der Ring stammt von heißem Plasma."
+  }
+ ],
+ [
+  {
+   "text": "Außen in vielen Spiralgalaxien bleibt die Umlaufgeschwindigkeit hoch.",
+   "type": 0,
+   "why": "Messungen zeigen dort annähernd konstante Geschwindigkeiten."
+  },
+  {
+   "text": "Ein Halo dunkler Materie kann die Rotationskurven erklären.",
+   "type": 1,
+   "why": "Die zusätzliche Gravitation kann die hohen Geschwindigkeiten im Außenbereich erklären."
+  },
+  {
+   "text": "Rotationskurven verraten die Teilchenart der dunklen Materie.",
+   "type": 2,
+   "why": "Die gravitativen Hinweise legen die Teilchenart nicht fest."
+  }
+ ],
+ [
+  {
+   "text": "Nahe der Sonne erscheinen Sterne am Himmel leicht versetzt.",
+   "type": 0,
+   "why": "Ein Vergleich mit den Positionen am Nachthimmel zeigt die Verschiebung bei einer totalen Sonnenfinsternis."
+  },
+  {
+   "text": "Die allgemeine Relativitätstheorie sagt die Ablenkung von Sternenlicht an der Sonne voraus.",
+   "type": 1,
+   "why": "Masse verändert in der Theorie die Geometrie der Raumzeit."
+  },
+  {
+   "text": "Eine Gummimatte bildet die Raumzeit vollständig ab.",
+   "type": 2,
+   "why": "Im Modell fehlt die Zeitkomponente. Außerdem setzt die Verformung der Matte bereits Schwerkraft voraus."
+  }
+ ],
+ [
+  {
+   "text": "Bislang gibt es keinen bestätigten Beobachtungsnachweis für Wurmlöcher.",
+   "type": 0,
+   "why": "Die bisherige Nachweislage enthält keine bestätigte Beobachtung."
+  },
+  {
+   "text": "Klassische Modelle durchquerbarer Wurmlöcher erfordern besondere Energieeigenschaften.",
+   "type": 1,
+   "why": "Solche Annahmen treten in Modellen der klassischen Relativitätstheorie auf."
+  },
+  {
+   "text": "Menschen können durch ein Wurmloch zu anderen Galaxien reisen.",
+   "type": 2,
+   "why": "Es gibt weder einen Nachweis noch ein bestätigtes durchquerbares Wurmloch."
+  }
+ ]
+]
+const stations=[
+ ['Asteroidengürtel','Flug starten'],
+ ['Forschungsstation I','Labor öffnen'],
+ ['Gravity Jump','Aufstieg starten'],
+ ['Forschungsstation II','Labor öffnen'],
+ ['Mondlauf','Mondlauf starten'],
+ ['Forschungsstation III','Daten prüfen'],
+ ['Sentinel','Abwehr starten']
+]
+function guide(i){
+ const steps=[
+ ['Fliege durch die Lücken im Gestein und sammle goldene Kristalle.','Ziehe das Schiff seitlich oder halte ◀ oder ▶ gedrückt.','Treffer kosten erst Schild, dann Hülle. Kristalle finanzieren deine Ausrüstung.'],
+ run.legs.includes(1)?['Setze die Sonne in die Planetenbahn.','Tippe auf einen der drei Punkte. Vergleiche danach die beiden Bahnpunkte A und B.','Achte darauf, wie weit der Planet jeweils von der Sonne entfernt ist.']:['Bestimme die Position der Sonde zwischen A und B.','Tippe auf eine der drei Markierungen. Wähle anschließend die nähere Station.','Vergleiche die beiden Entfernungen zum gelben Ziel.'],
+ ['Springe nach oben bis zur goldenen Fahne. Die Figur hüpft von selbst.','Lenke mit ◀ und ▶ oder tippe auf eine Plattform. Am Rand kommst du gegenüber wieder ins Bild.','Federn geben Schwung, türkise Plattformen fahren, orange brechen. Tippe beim Fallen auf Jetpack.'],
+ ['Finde heraus, nach wie vielen Tagen das Signal wiederkehrt.','Tippe auf zwei benachbarte Tiefpunkte. Wähle dann den Zeitabstand.','Lies die Tage unter der Kurve ab. Eine Markierung kannst du durch Antippen löschen.'],
+ ['Erreiche rechts das blaue Portal. Jede Fahne sichert deinen Fortschritt.','Halte ▶ und tippe kurz vor der Kante mit dem anderen Daumen auf Sprung. Am Computer gehen Pfeiltasten und Leertaste.','Lande von oben auf Käfern oder springe über sie. '+(run.double?'Mit dem Doppelsprung kannst du in der Luft erneut springen.':'Ein Anlauf hilft bei breiten Schluchten.')],
+ ['Fülle drei Reihen und gewinne drei Schilde für das Finale.','Lies das Signal. Tippe auf die passende Kategorie unter dem Text.','Unterscheide, was man beobachtet hat, was ein Modell erklärt und was die Daten nicht belegen.'],
+ ['Überstehe die Drohnenwellen und besiege den Wächter.','Lenke unter die Drohnen. Dein Schiff feuert automatisch. Weiche roten Impulsen aus.','Richtige Tore schwächen den Wächter. '+(run.clear?'Die Schildwelle räumt einmal pro Welle alle roten Impulse ab.':'Zum Schluss öffnet die richtige Antwort den Weg nach Atlas.')]
+ ][i]
+ return '<div class="guide">'+steps.map((t,j)=>'<div><b>'+['Ziel','Steuerung','Tipp'][j]+'</b><span>'+t+'</span></div>').join('')+'</div>'
+}
+function labHelp(){
+ const d=document.createElement('details');d.className='labHelp'
+ d.innerHTML='<summary>Kurzanleitung</summary>'+guide(run.index)
+ root.querySelector('h1').after(d)
+ d.insertAdjacentHTML('beforeend',brief(run.index))
+ root.querySelector('h1').insertAdjacentHTML('beforebegin','<small>ARCHIVBLATT '+(run.index+1)+' · '+historyLog[run.index].year+' · '+historyLog[run.index].who+'</small>')
+}
+function init(restoring=false){
+ const legs=[...selected].sort((a,b)=>a-b)
+ const cycle=Number(memo.cycle||0)%7
+ const jobs=Array.from({length:7},()=>[])
+ const n=32
+ for(let j=0;j<n;j++){
+  const t=legs[(j+cycle)%legs.length]
+  const idx=([2,5,0,4,6,3,1][(cycle*3+Math.floor(j/legs.length))%7]+t*2)%7
+  jobs[Math.floor(j*4/n)*2].push({...Gates[t][idx],topic:t})
+ }
+ run={legs,jobs,cycle,log:[],labs:[],hull:type===1?7:5,shield:1,ore:8,total:0,saves:0,magnet:0,engine:0,slow:0,rescues:0,gear:[],index:0,breach:0}
+ if(!restoring)chart()
+}
+function resources(){
+ return '<span>Hülle '+run.hull+'</span><span>Schild '+run.shield+'</span><span>✦ '+run.ore+' Kristalle</span>'
+}
+function routeMap(g,w,h,active){
+ const x=i=>w*(.075+.1417*i),y=i=>h*(i%2?.33:.65)
+ g.lineWidth=2;g.setLineDash([4,3])
+ for(let i=0;i<7;i++){
+  if(i){g.strokeStyle=i<=active?'#64f8db':'#667eaf';g.beginPath();g.moveTo(x(i-1),y(i-1));g.lineTo(x(i),y(i));g.stroke()}
+ }
+ g.setLineDash([])
+ for(let i=0;i<7;i++){
+  let a=x(i),b=y(i),s=Math.min(.093*w,h*.41)
+  g.fillStyle=i===active?'#183d59':'#102141'
+  g.strokeStyle=i===active?'#ffcd68':i<active?'#66f3d9':'#32486a'
+  g.beginPath();g.arc(a,b,s*.66,0,7);g.fill();g.stroke()
+  if(i===0)Art.rock(g,a,b,s*.8,4)
+  else if(i===2)Sprites.pilot(g,a,b,s,0)
+  else if(i===4){g.fillStyle="#ff9262";g.fillRect(a-s*.47,b+s*.3,s*.92,s*.15);Sprites.pilot(g,a,b-s*.09,s*.79,1)}
+  else if(i===6)Sprites.warden(g,a,b,s*.9,1)
+  else Art.station(g,a,b,s,1)
+  if(i===active)Art.ship(g,a-s*.46,b+s*.36,s*.46,type,2)
+ }
+}
+function chart(){
+ checkpoint("map")
+ const i=run.index,[title,label]=stations[i]
+ page('map','<section class="panel"><div class="row"><small>STATION '+(i+1)+' / 7 · '+i+(i===1?' BLATT':' BLÄTTER')+' GESICHERT</small><div class="mini">'+resources()+'</div></div><h1>'+title+'</h1><canvas class="chart" id="route" aria-label="Feste Flugroute"></canvas><ol class="steps">'+['Flug','Lab I','Hoch','Lab II','Lauf','Lab III','Finale'].map((s,k)=>'<li '+(k===i?'aria-current="step"':'')+'>'+(k<i?'✓ ':'')+s+'</li>').join('')+'</ol>'+brief(i)+guide(i)+'<div class="foot"><p>'+(i%2?i===5?'3 Reihen · ohne Zeitdruck':'Zwei Messaufträge · ohne Zeitdruck':run.jobs[i].length+' Signale · In der Mitte bleibt Zeit zum Nachdenken.')+'</p><div id="launch"></div></div>'+logSheet(i)+'</section>',i?null:hangar)
+ button(label+' →',i===5?dataLab:i%2?lab:launch,'primary',$('launch'))
+ paintStill()
+}
+function advance(){
+ run.index++
+ if(run.index%2)chart()
+ else shop()
+}
+function launch(offset=0){
+ if(!Number.isInteger(offset)||offset<0||offset>=8)offset=0
+ const qs=run.jobs[run.index]
+ flight={topic:qs[offset].topic,qs,round:offset,x:.5,phase:'belt',t:0,elapsed:0,immune:0,spawn:.3,objects:[],fx:[],chosen:-1}
+ setupRound()
+ resume()
+}
+function paintStill(){
+ const hero=$('hero'),chart=$('route'),c=hero||chart
+ if(!c)return
+ const ratio=c.clientWidth/c.clientHeight
+ let h=hero?Math.min(190,Math.round(600/ratio)):Math.min(150,Math.round(600/ratio)),w=Math.round(h*ratio)
+ c.width=w;c.height=h
+ const g=c.getContext('2d')
+ if(hero){Art.space(g,w,h,2,0);Art.ship(g,w*.7,h*.76,Math.min(w*.114,h*.3),type,2)}
+ else{
+ g.fillStyle='#08152d';g.fillRect(0,0,w,h)
+ for(let i=1;i<200;i++){g.fillStyle=i%4?'#36466a':'#7088a2';g.fillRect((i*i*31+76*i)%w,(i*71+i*i*3)%h,1,1)}
+ routeMap(g,w,h,run.index)
+ }
+}
+function earn(n){run.ore+=n;run.total+=n}
+
+function lab(){
+ const first=run.index===1,kep=run.legs.includes(1),exo=run.legs.includes(3)
+ const mode=first?(kep?'Keplers Planetenbahn':'Peilung der Sonde'):(exo?'Auf Planetensuche':'Funkpeilung')
+ const flip=run.cycle%2===1, period=run.cycle%2?3:4
+ const mission=first?(kep?'Setze die Sonne in einen Brennpunkt der Ellipse.':'Die Sonde meldet gleiche Abstände zu A und B. Setze sie auf die Mitte der Strecke AB.'):'Markiere zwei direkt aufeinanderfolgende Tiefpunkte.'
+ const next=first?(kep?'An welchem der beiden Bahnpunkte ist der Planet schneller?':'Die Sonde fliegt zum gelben Punkt. Welche Bodenstation ist ihm näher?'):(exo?'Die Einbrüche stammen von einem Planeten. Bestimme seine Umlaufzeit.':'In welchem zeitlichen Abstand wiederholt sich der Einbruch im Funksignal?')
+ const cx=300,rx=234,ry=142
+ let part=0,errors=0,marks=[],done=false
+ page('lab','<section class="panel lab"><div class="row"><small>'+stations[run.index][0].toUpperCase()+' · MODELLDATEN</small><div class="mini" id="status"></div></div><h1>'+mode+'</h1><h3 id="order"></h3><div id="plot"></div><div id="periods"></div><div class="foot"><p role="status" id="hint"></p><div id="confirm"></div></div></section>')
+ labHelp()
+ function marker(label,x,y,id,sel=false){
+  const b=button(label,()=>choose(id),'mark',$('plot'))
+  if(first&&part)b.classList.add(id?'rightEnd':'leftEnd')
+  b.style.left=x/6+'%';b.style.top=y/3+'%';b.setAttribute('aria-pressed',sel)
+  return b
+ }
+ function paint(){
+  const fx=cx+(chosenFocus?1:-1)*Math.sqrt(rx**2-ry**2)
+  status()
+  $('order').textContent=(part+1)+' / 2 · '+(part?next:mission)
+  let svg='<svg viewBox="0 0 600 300" width="100%" role="img" aria-label="'+(first?'Ellipsenbahn mit den Endpunkten A und B':'Messwerte über zehn Tage')+'">'
+  if(first){
+   svg+='<path d="M66 150H534 M300 8V292" stroke="#6884aa" stroke-dasharray="6 5"/><ellipse cx="300" cy="150" rx="234" ry="142" stroke="#8ee6f0" stroke-width="4" fill="none"/>'
+   if(!part)svg+='<g fill="white" font-size="24" text-anchor="middle"><text x="66" y="115">A</text><text x="534" y="115">B</text></g><g fill="#ffca63"><circle cx="66" cy="150" r="6"/><circle cx="534" cy="150" r="6"/></g>'
+   else svg+='<circle fill="#ffb448" cx="'+fx+'" cy="150" r="17"/><circle fill="#fff49e" cx="'+fx+'" cy="150" r="10"/><path d="M'+fx+' 130V98H'+(fx<300?fx+56:fx-56)+'" stroke="#ffcb64" stroke-width="2"/><text fill="#ffdc84" font-size="22" text-anchor="middle" x="'+(fx<300?fx+56:fx-56)+'" y="89">'+(kep?'Sonne':'Ziel')+'</text>'
+  }else{
+   svg+='<g font-size="21" fill="#d2e8ff"><text x="25" y="31">'+(exo?'Helligkeit des Sterns':'Signalstärke')+'</text><text x="506" y="288">Tage</text></g>'
+   let d='M30 80'
+   for(let i=0;i<=10;i++){
+    const x=30+i*54
+    svg+='<path d="M'+x+' 54V230" stroke="#36557b"/><text fill="white" font-size="21" text-anchor="middle" x="'+x+'" y="258">'+i+'</text>'
+    if(i%period===(period===3?2:1))d+='H'+(x-22)+'l12 117h20l12 -117'
+    else d+='H'+x
+   }
+   svg+='<path d="'+d+'" stroke="#63f5d6" fill="none" stroke-width="5"/>'
+  }
+  $('plot').innerHTML=svg+'</svg>'
+  if(first){
+   if(!part){marker('1',cx-Math.sqrt(rx**2-ry**2),150,0);marker('2',300,150,1);marker('3',cx+Math.sqrt(rx**2-ry**2),150,2)}
+   else {marker('A',66,150,0);marker('B',534,150,1)}
+  }else{
+   for(let i=period===3?2:1;i<=10;i+=period){
+    const b=marker(i,30+54*i,196,i,marks.includes(i))
+    b.setAttribute('aria-label','Tag '+i)
+    if(part)b.disabled=true
+   }
+   if(part)for(let n of [2,3,4,6,8])button(n+' Tage',()=>choose(n),'',$('periods'))
+  }
+ }
+ function choose(id){
+  if(done)return
+  let ok,why
+  if(first){
+   if(!part){
+    ok=kep?id!==1:id===1
+    why=kep?'Die Brennpunkte liegen links und rechts der Mitte. Beide sind für dieses Modell möglich.':'Die Mitte ist gleich weit von A und B entfernt.'
+    if(ok&&kep)chosenFocus=id===0?0:1
+   }else{
+    ok=id===chosenFocus
+    why=kep?'Nach Keplers Flächensatz ist der Planet am sonnennächsten Punkt am schnellsten.':'Die kürzere Verbindung führt zur Station auf derselben Seite wie das Ziel.'
+   }
+  }else if(!part){
+   if(marks.includes(id))marks=marks.filter(n=>n!==id)
+   else marks.push(id)
+   paint()
+   if(marks.length<2)return
+   ok=Math.abs(marks[0]-marks[1])===period
+   why=ok?'Zwischen deinen Markierungen liegt kein weiterer Tiefpunkt.':'Du hast einen Tiefpunkt übersprungen. Suche zwei Nachbarn.'
+   if(!ok){marks=[];paint()}
+  }else{
+   ok=id===period
+   why=ok?'Tag '+Math.max(...marks)+' minus Tag '+Math.min(...marks)+' ergibt '+period+' Tage.':'Bilde die Differenz der markierten Tage. Die Dauer eines Einbruchs ist hier unerheblich.'
+  }
+  if(!ok){errors++;$('hint').textContent=why+' Versuche es erneut.';return}
+  done=true
+  run.labs.push(!errors)
+  if(!errors)earn(2)
+  status()
+  $('hint').textContent=(errors?'Korrigiert. ':'Richtig! +2 Kristalle. ')+why
+  for(const b of root.querySelectorAll('.mark,#periods button')){
+   if(first||part)b.setAttribute('aria-pressed',first?b.textContent===(part?'AB'[id]:String(id+1)):b.textContent===id+' Tage')
+   b.disabled=true
+  }
+  button(part?'Zur Werft →':'Nächster Schritt →',()=>{
+   if(part){advance();return}
+   part++;done=false;errors=0;$('confirm').replaceChildren();$('hint').textContent='';paint()
+  },'primary',$('confirm'))
+ }
+ let chosenFocus=flip?1:0
+ paint()
+}
+
+function setupRound(){
+ checkpoint("flight")
+ const f=flight
+ f.phase=['belt','','jump','','run','','swarm'][run.index]
+ f.t=0;f.x=.5;f.topic=f.qs[f.round].topic;f.spawn=.15;f.objects=[];f.wave=0;f.progress=0
+ f.foes=[];f.pulses=[];f.boss=false;f.shot=0;f.alarm=1.2;f.scroll=0
+ aim=null;dir=0
+ f.jet=0;f.clear=run.clear
+ if(f.phase==='jump')tower(f)
+ if(f.phase==='run')canyon(f)
+ if(f.phase==='swarm'){
+  f.boss=f.round===f.qs.length-1
+  const count=f.boss?1:3+f.round%2
+  for(let j=0;j<count;j++)f.foes.push({j,x:(j+.5)/count,y:.2,base:(j+.5)/count,hp:f.boss?14+2*(f.round-run.breach):5+Math.floor(f.round/2),size:f.boss?1.95:1.04})
+  f.maxHP=f.foes.reduce((s,z)=>s+z.hp,0)
+ }
+}
+function damage(){
+ const f=flight
+ if(f.immune>0)return
+ if(run.shield>0)run.shield--
+ else if(run.index===6&&run.ore>=30){
+  run.ore-=30;run.saves++;burst(f.x,.8,'#75ffe5')
+  $('hintbar').textContent='Notfallschild · 30 Kristalle eingesetzt';$('hintbar').hidden=false;f.noteUntil=f.elapsed+1.6
+ }else run.hull--
+ f.immune=1.45;burst(f.x,f.phase==='jump'?.85:.8,'#ff7468');status()
+ if(run.hull<=0)rescue()
+}
+function rocks(dt){
+ const f=flight,v=.36+f.round*.022
+ if((f.spawn-=dt)<=0&&f.t<24-1/v){
+  const n=f.wave++,gap=[3,1,3,5,4,2,4,5,3,1,2,4,3][(n+f.round*3+run.cycle)%13]
+  for(let i=0;i<7;i++){
+   const rock=Math.abs(i-gap)>((n%3===0||f.round>=5&&n%2===0)?0:1)
+   if(rock&&((i+n)%4!==0||n%3===0)||!rock&&i===gap){
+    f.objects.push({rock,seed:i*5+n,base:(i+.5)/7,x:(i+.5)/7,y:-.09,sign:n%2?1:-1})
+   }
+  }
+  f.spawn=1.24-.045*f.round
+ }
+ for(let o of f.objects){
+  o.y+=dt*v;o.x=o.base+o.sign*Math.sin(o.y*5)*(.022+.002*f.round)
+  if(Math.hypot((o.x-f.x)*W,(o.y-.8)*H)<size*(o.rock?.69:.64+.29*run.magnet)){
+   o.y=2
+   if(o.rock){damage();if(state!=='flight')return}
+   else{earn(1);burst(o.x,.8,'#ffcb51');status()}
+  }
+ }
+ f.objects=f.objects.filter(o=>o.y<1.12)
+ f.progress=f.t/24
+ if(f.t>=24)phase('gate')
+}
+// Weltkoordinaten in Bildschirmhöhen. Die Kamera bewegt sich nur bergauf.
+function tower(f){
+ if(!f.platforms){
+  f.platforms=[];f.level=f.base=f.high=18*f.round;f.cam=0
+  let x=.5,h=0
+  for(let n=0;n<=f.qs.length*18+1;n++){
+   if(n){x=(x+1+((n+run.cycle)%5<3?1:-1)*(.185+.097*Math.abs(Math.sin(n*5.7+run.cycle))))%1;h+=.171+.049*Math.abs(Math.sin(n*12.7))}
+   f.platforms.push({x,h,move:n%4===2,fragile:n%6===4,coil:n%9===3,dead:false,taken:false})
+  }
+ }
+ f.goal=18*(f.round+1);f.jet=run.jet?2:1;f.misses=0;f.flame=0
+ resetTower(f)
+}
+function resetTower(f){
+ f.level=f.base;f.x=px(f,f.base);f.alt=f.platforms[f.base].h;f.v=1.16;f.grace=.48
+ f.cam=Math.max(0,f.alt-.28);f.y=.85+f.cam-f.alt;f.vx=0;aim=null;dir=0
+ f.platforms[f.base].dead=false
+}
+function px(f,n){
+ const p=f.platforms[n]
+ return (p.x+(p.move?.061*Math.sin(f.elapsed*2.7+n):0)+1)%1
+}
+function py(f,n){return .85+f.cam-f.platforms[n].h}
+function pw(f){return Math.max(.17,.218-.013*f.round)+(run.wide?.105:0)+Math.min(3,f.misses)*.025}
+function boost(){
+ const f=flight
+ if(state!=='flight')return
+ if(f.phase==='run'){f.buffer=.16;return}
+ if(f.phase!=='jump'||!f.jet)return
+ f.v=1.82;f.jet--;f.flame=.42;f.grace=0;burst(f.x,f.y,'#ffbf68');status()
+}
+function jumping(dt){
+ const f=flight
+ let delta=aim===null?dir:aim-f.x
+ if(aim!==null){if(delta>.5)delta--;if(delta<-.5)delta++}
+ const speed=type===0?.85:.73
+ f.vx+=(Math.max(-speed,Math.min(speed,delta*(aim===null?speed:9)))-f.vx)*Math.min(1,dt*14)
+ f.x=(f.x+f.vx*dt+1)%1
+ if(f.grace>0){f.grace-=dt;return}
+ const old=f.alt
+ f.v-=2.38*dt;f.alt+=f.v*dt
+ f.cam=Math.max(f.cam,f.alt-.435)
+ f.y=.85+f.cam-f.alt
+ if(f.v<0){
+  for(let n=f.goal;n>=0;n--){
+   const p=f.platforms[n],dist=Math.abs(px(f,n)-f.x)
+   if(p.dead||old<p.h||f.alt>p.h||Math.min(dist,1-dist)>pw(f)*.5+.019)continue
+   f.level=n;f.alt=p.h;f.y=py(f,n);f.v=p.coil?1.67:1.16
+   if(p.fragile)p.dead=true
+   if(p.coil){f.flame=.32;burst(f.x,f.y,'#62fada')}
+   if(!p.taken&&n){p.taken=true;if(n%2===0&&!p.coil&&n!==f.goal)earn(1);burst(f.x,f.y,'#ffda67')}
+   f.high=Math.max(f.high,n)
+   f.progress=(f.high-f.round*18)/18
+   if(n%3===0)f.base=Math.max(f.base,n)
+   status()
+   if(n===f.goal){phase('gate');return}
+   break
+  }
+ }
+ if(f.y>1.085){
+  f.misses++;resetTower(f);damage();if(state==='flight')status()
+ }
+}
+function drawJump(g,f){
+ for(let n=0;n<=f.goal;n++){
+  let p=f.platforms[n],y=Math.round(py(f,n)*H),r=Math.round(pw(f)*W/2)
+  if(p.dead||y>H+8||y<-10)continue
+  for(let wrap=-1;wrap<=1;wrap++){
+   const x=Math.round((px(f,n)+wrap)*W)
+   if(x<-r||x>W+r)continue
+   let col=n===f.goal?'#ffe784':p.fragile?'#ff9369':p.move?'#4efade':'#c6daff'
+   g.fillStyle='#0a1a39';g.fillRect(x-r-1,y-1,2*r+2,11)
+   g.fillStyle=col;g.fillRect(x-r,y,2*r,3);g.fillRect(x-r+2,y+5,4,2);g.fillRect(x+r-6,y+5,4,2)
+   g.fillStyle='#456093';g.fillRect(x-r+8,y+4,2*r-16,3)
+   if(p.fragile){g.fillStyle='#2d1947';for(let j=0;j<7;j++)g.fillRect(x+(j%3),y+j,2,1)}
+   if(p.move){g.fillStyle=col;for(let j=0;j<4;j++)for(let d of [-1,1])g.fillRect(x+d*(r+5+j),y+j-1,1,7-j*2)}
+   if(p.coil){g.fillStyle='#70ffd5';for(let j=0;j<3;j++)g.fillRect(x-7,y-3-j*3,14,2)}
+   if(n===f.goal){g.fillStyle=col;g.fillRect(x-9,y-22,3,22);g.fillRect(x-6,y-22,16,8)}
+   else if(!p.taken&&n%2===0&&n&&!p.coil)Art.star(g,x,y-size*.43,size*.59,f.elapsed)
+  }
+ }
+ for(let d=-1;d<=1;d++){
+  const x=(f.x+d)*W
+  if(f.flame>0){g.fillStyle='#ffb142';g.fillRect(x-3,f.y*H,6,9)}
+  Sprites.pilot(g,x,f.y*H-size*.5,size,f.elapsed)
+ }
+}
+function canyon(f){
+ f.land=[];f.gems=[];f.bots=[];f.start=0;f.scroll=0;f.face=1
+ let x=0
+ const profiles=[[178,158,174,136,157,129,160],[175,142,164,183,148,165,141],[179,161,124,156,182,154,168],[170,181,146,117,155,128,160]]
+ const k=(run.cycle+f.round)%4
+ const ys=profiles[k].concat(profiles[(k+1+Math.floor(f.round/4))%4].slice(0,6))
+
+ ys.forEach((y,i)=>{
+  let w=i===0?178:i===ys.length-1?162:103+((i*17+f.round*12)%39)
+  if(i)x+=42+(i*7+f.round*3)%18
+  if(i&&run.bridge){x-=13;w+=13}
+  f.land.push({x,y,w,i})
+  for(let j=0;j<3;j++)f.gems.push({x:x+w/2+21*(j-1),y:y-25-(j===1?10:0)})
+  if(i%3===2||i%6===4&&f.round>0)f.bots.push({home:x+w*.5,x:x+w*.5,y:y-9,range:w*.21})
+  x+=w
+ })
+ f.exit=x-58
+ restartRun(f)
+}
+function restartRun(f){
+ const p=f.land[f.start];f.rx=p.x+26;f.ry=p.y;f.rv=0;f.vx=0;f.ground=true;f.buffer=0;f.coyote=.11;f.double=run.double
+ f.scroll=Math.max(0,f.rx-107);aim=null;dir=0
+}
+function canyonStep(dt){
+ const f=flight,old=f.ry
+ f.coyote=f.ground?.115:Math.max(0,f.coyote-dt)
+ if(f.buffer>0&&(f.coyote>0||f.double)){
+  if(!f.coyote){f.double=false;burst(f.x,f.ry/222,'#9bffed')}
+  f.rv=-289;f.ground=false;f.coyote=0;f.buffer=0
+ }
+ f.buffer-=dt
+ const target=dir||(aim!==null?Math.sign(aim-.5):0)
+ f.vx+=(target*134-f.vx)*Math.min(1,dt*22)
+ if(target)f.face=target
+ f.rx=Math.max(9,Math.min(f.exit+10,f.rx+f.vx*dt))
+ f.rv+=680*dt;f.ry+=f.rv*dt;f.ground=false
+ f.scroll=Math.max(0,Math.min(f.exit-253,f.rx-105))
+ f.x=(f.rx-f.scroll)/360
+ for(const p of f.land){
+  if(f.rv>=0&&old<=p.y&&f.ry>=p.y&&f.rx>=p.x-5&&f.rx<=p.x+p.w+5){
+   f.ground=true;f.ry=p.y;f.rv=0;f.double=run.double
+   if(p.i>f.start&&p.i%3===0&&p.i<12){f.start=p.i;burst(f.x,p.y/222,'#8effd8');status()}
+   break
+  }
+ }
+ for(const a of f.gems)if(!a.got&&Math.hypot(f.rx-a.x,f.ry-12-a.y)<(run.magnet?51:17)){
+  a.got=true;earn(1);status();burst((a.x-f.scroll)/360,a.y/222,'#ffcb51')
+ }
+ for(const b of f.bots){
+  b.x=b.home+Math.sin(f.t*2.7+b.home)*b.range
+  if(b.dead||Math.abs(b.x-f.rx)>15||f.ry<b.y-9||f.ry>b.y+19)continue
+  if(f.rv>0&&old<=b.y-5){
+   b.dead=true;f.rv=-216;f.ry=b.y-10;f.double=run.double;earn(3);burst(f.x,b.y/222,'#ffdf78');status()
+  }else if(!f.immune){
+   b.dead=true;damage();if(state!=='flight')return
+  }
+ }
+ if(f.ry>235){restartRun(f);damage();if(state!=='flight')return}
+ f.progress=Math.max(f.progress,Math.min(1,f.rx/f.exit))
+ if(f.rx>=f.exit&&f.ground)phase('gate')
+}
+function drawCanyon(g,f){
+ const s=Math.min(W/360,H/222),ww=W/s,hh=H/s,y0=(hh-222)*.56,off=f.scroll-(ww-360)/2
+ const c=g.createLinearGradient(0,0,0,H)
+ c.addColorStop(0,'#1f184d');c.addColorStop(.42,'#9e4e93');c.addColorStop(.76,'#ff935e');c.addColorStop(1,'#532c62')
+ g.fillStyle=c;g.fillRect(0,0,W,H)
+ g.save();g.scale(s,s);g.translate(0,y0)
+ const box=(x,y,w,h,fill)=>{g.fillStyle=fill;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
+ for(let i=0;i<64;i++)box(((i*97-off*.07)%ww+ww)%ww,((i*37)%(y0+83))-y0,1.4,1.4,'#ffe3bd')
+ const sun=ww*.76-off*.025
+ for(let j=-28;j<=28;j+=2){
+  let r=Math.sqrt(784-j*j);if(j>7&&j%6===0)continue
+  box(sun-r,66+j,r*2,2,j<0?'#ffe9a1':'#ffaf62')
+ }
+ for(let layer=0;layer<3;layer++){
+  let t=off*(.08+layer*.13)
+  for(let i=-1;i<ww/4+1;i++){
+   let k=i+Math.floor(t/4)
+   let h=110+layer*26+Math.round((Math.sin(k*.21+layer)*13+Math.cos(k*.079)*17+Math.sin(k*.47)*4)/4)*4
+   box(i*4-t%4,h,5,hh,['#834074','#51305f','#302151'][layer])
+  }
+ }
+ g.translate(-off,0)
+ for(const p of f.land){
+  if(p.x+p.w<off||p.x>off+ww)continue
+  box(p.x,p.y,p.w,hh,'#130f32')
+  for(let j=0;j<p.w-10;j+=12){
+   box(p.x+j+1,p.y+6,10,7+(j*13%25),'#503063')
+   box(p.x+j+1,p.y+7,7,3,'#905477')
+   if(j%36===0)box(p.x+j+3,p.y+25,4,9,'#29224e')
+  }
+  box(p.x,p.y,p.w,6,'#eb704d');box(p.x,p.y,p.w,3,'#ffdc8a')
+  if(p.i&&p.i%3===0&&p.i<12){
+   box(p.x+25,p.y-37,2,37,'#e2cbff');box(p.x+27,p.y-37,18,10,f.start>=p.i?'#76ffce':'#ffbb58')
+  }
+ }
+ for(const a of f.gems)if(!a.got&&a.x>off-15&&a.x<off+ww+15)Art.star(g,a.x,a.y+2*Math.sin(f.elapsed*4+a.x),13,f.elapsed)
+ for(const z of f.bots)if(!z.dead){
+  box(z.x-9,z.y-6,18,12,'#230f32');box(z.x-7,z.y-8,14,12,'#ce3862');box(z.x-6,z.y-5,12,5,'#4c1236')
+  box(z.x-4,z.y-4,8,2,'#ffce70')
+  for(let d of [-1,1])box(z.x+d*6-2,z.y+5,5,Math.round(3+Math.sin(f.t*15)*d),'#ff876d')
+ }
+ const y=f.land.at(-1).y
+ box(f.exit-13,y-48,26,48,'#267292');box(f.exit-10,y-45,20,45,'#0e305a')
+ for(let j=0;j<5;j++)box(f.exit-10,y-44+(j*9+f.t*13)%44,20,2,'#4deedc')
+ box(f.exit-14,y-50,28,5,'#bbfff9')
+ if(f.immune>0){g.strokeStyle='#7fffe8';g.beginPath();g.arc(f.rx,f.ry-12,16,0,7);g.stroke()}
+ g.translate(f.rx,f.ry);g.scale(f.face,1)
+ Sprites.pilot(g,0,-12-(f.ground?Math.abs(Math.sin(f.t*17)*f.vx/76):0),24,f.elapsed)
+ if(!f.ground){box(-8,-3,4,5,'#ff963c');box(3,-3,4,5,'#ffce65')}
+ g.restore()
+}
+function sentinel(dt){
+ const f=flight
+ for(const z of f.foes){
+  z.x=z.base+(f.boss?(f.t>35?.12:.34):.068)*Math.sin(f.t*(f.boss?1.3:2.2)+z.j)
+  z.y=(f.boss?.265:.21)+.055*Math.cos(f.t*2+z.j)
+ }
+ if((f.shot-=dt)<=0){for(const d of (run.wing?[-1,0,1]:[0]))f.pulses.push({x:f.x+.086*d,y:.75,dx:0,v:-1.3});f.shot=.25}
+ if((f.alarm-=dt)<=0&&f.foes.length){
+  const z=f.foes[f.wave++%f.foes.length]
+  for(let i=f.boss?-1:0;i<=(f.boss?1:0);i++){
+   const v=(.41+.021*f.round)*(1-.12*run.slow)
+   f.pulses.push({x:z.x,y:z.y,dx:(f.x-z.x+i*.18)*v/(.8-z.y),v})
+  }
+  f.alarm=f.boss?.87:1.12-.06*f.round
+ }
+ for(const p of f.pulses){
+  p.x+=dt*p.dx;p.y+=dt*p.v
+  if(p.v>0){
+   if(Math.hypot((p.x-f.x)*W,(p.y-.8)*H)<size*.57){
+    p.y=2;damage();if(state!=='flight')return
+   }
+  }else for(const z of f.foes){
+   if(z.hp>0&&Math.abs(z.x-p.x)<(.45*z.size+.12*run.magnet)*size/W+.012&&Math.abs(z.y-p.y)<.52*size*z.size/H+.015){
+    p.y=-1;z.hp--;burst(z.x,z.y,'#f8cb78')
+    if(!z.hp){earn(2);status()}
+    break
+   }
+  }
+ }
+ f.pulses=f.pulses.filter(p=>p.y>-.1&&p.y<1.1)
+ f.foes=f.foes.filter(z=>z.hp>0)
+ f.progress=1-f.foes.reduce((s,z)=>s+z.hp,0)/f.maxHP
+ if(f.boss&&f.t>35&&f.foes.length){
+  // Der Wächter wird bei langen Versuchen leichter einzuholen.
+  f.foes[0].base=.5
+  if(f.t>45)f.foes[0].hp=Math.min(f.foes[0].hp,2)
+ }
+ if(!f.foes.length||(!f.boss&&f.t>=22))phase('gate')
+}
+function drawSwarm(g,f){
+ if(run.wing)for(const d of [-1,1])Art.ship(g,(f.x+d*.086)*W,.805*H,size*.61,type,f.elapsed)
+
+ for(const z of f.foes){
+  const x=z.x*W,y=z.y*H,r=size*z.size*.5
+  if(f.boss){
+   g.strokeStyle='#dc8aff';g.lineWidth=2;g.beginPath();g.arc(x,y,r*1.35,0,7);g.stroke()
+   Sprites.warden(g,x,y,2*r,f.elapsed)
+  }else Sprites.drone(g,x,y,2*r,f.elapsed)
+  g.fillStyle='#572a5d';g.fillRect(x-r,y-r-6,r*2,3)
+  g.fillStyle='#ff9488';g.fillRect(x-r,y-r-6,r*2*z.hp/(f.boss?f.maxHP:5+Math.floor(f.round/2)),3)
+ }
+ for(const p of f.pulses){
+  const x=p.x*W,y=p.y*H
+  if(p.v>0){g.fillStyle='#fd394e';g.beginPath();g.arc(x,y,Math.max(3,size*.17),0,7);g.fill();g.fillStyle='#ffeb99';g.fillRect(x-1,y-1,3,3)}
+  else{g.fillStyle='#62ffde';g.fillRect(x-1,y,3,7)}
+ }
+}
+
+let ctx,W,H,size,last=0
+function fit(){
+ if(state!=='flight'){paintStill();return}
+ const view=$('view'),c=$('screen')
+ let width=view.clientWidth
+ let height=Math.max(222,Math.min(800,innerHeight-view.getBoundingClientRect().top-scrollY-$('pad').offsetHeight-24))
+ view.style.height=height+'px'
+ const scale=Math.max(width/640,height/340,1.5)
+ c.width=W=Math.round(width/scale);c.height=H=Math.round(height/scale)
+ size=Math.round(Math.min(W*.11,H*.13,32))
+ ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false
+ draw()
+}
+function resume(){
+ const f=flight
+ page('flight','<div id="play"><div class="board"><div class="hud"><b id="stage"></b><span id="epoch"></span><div class="mini" id="status"></div><button id="pause">Ⅱ Pause</button></div><div id="rail"><div></div></div><div id="view"><canvas id="screen" aria-label="Spielfeld"></canvas><div id="hintbar" hidden></div><div id="msg" role="status"></div><div id="portals" hidden></div></div></div><div id="pad"><button aria-label="Links">◀</button><button aria-label="Rechts">▶</button><button id="jet" hidden>Jetpack</button></div></div>')
+ root.querySelector('header').remove()
+ $('pause').onclick=pause
+ let c=$('screen')
+ function steer(e){let box=c.getBoundingClientRect();aim=(e.clientX-box.left)/box.width;dir=0}
+ c.onpointerdown=e=>{if(f.phase==='run'){boost();return}c.dataset.phase=f.phase;c.setPointerCapture(e.pointerId);steer(e)}
+ c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)&&f.phase===c.dataset.phase)steer(e)}
+ c.onpointercancel=()=>{aim=null}
+ function skill(){
+  if(f.phase==='swarm'&&f.clear){
+   f.pulses=f.pulses.filter(p=>p.v<0);f.immune=2;f.clear=false;burst(f.x,.8,'#75ffdd');status()
+  }else boost()
+ }
+ $('jet').onpointerdown=e=>{e.preventDefault();skill()}
+ $('jet').onclick=e=>{if(!e.detail)skill()}
+ Array.from($('pad').children).slice(0,2).forEach((b,i)=>{
+ b.onpointerdown=e=>{if(f.phase==='gate'){aim=i?.75:.25;dir=0;return}b.setPointerCapture(e.pointerId);dir=i?1:-1;aim=null;b.dataset.down='1'}
+ b.onpointerup=b.onlostpointercapture=b.onpointercancel=()=>{if(dir===(i?1:-1))dir=0;delete b.dataset.down}
+ b.onclick=e=>{if(!e.detail&&f.phase!=='run')aim=i?.75:.25}
+ b.oncontextmenu=e=>e.preventDefault()
+ })
+ status();message();fit();last=performance.now()
+}
+function status(){
+ $('status').innerHTML=resources()
+ if(state!=='flight')return
+ const f=flight
+ const epoch=historyLog[run.index]
+ $('epoch').textContent=f.phase==='dock'?'7 / 7 · Archivkern':epoch.year+' · '+(f.phase==='gate'||f.phase==='feedback'?'Archivblatt '+(run.index+1):epoch.pulses[Math.floor(f.round/2)])
+ const jet=$('jet'),runner=f.phase==='run',jump=f.phase==='jump',swarm=f.phase==='swarm'
+ $('pad').classList.toggle('runner',runner)
+ jet.hidden=!(jump||runner||swarm&&run.clear)
+ jet.disabled=jump?!f.jet:swarm?!f.clear:false
+ jet.textContent=runner?(run.double?'Doppelsprung':'Sprung'):jump?'Jetpack ×'+f.jet:'Schildwelle'
+ const effect=jump&&run.wide?'Breite Plattformen':runner?[run.magnet?'Magnet':'',run.bridge?'Brücken':'',f.start?'✓ Fahne':''].filter(Boolean).join(' · '):swarm?[run.wing?'Flügel':'',run.slow?'Zeitfeld':''].filter(Boolean).join(' · '):''
+ if(effect)$('status').innerHTML+='<span class="activeGear">'+effect+'</span>'
+ $('stage').textContent=(run.index+1)+'/7 · '+(f.phase==='gate'||f.phase==='feedback'?topics[f.topic]:f.phase==='jump'?'Gravity Jump ↑ '+f.high+'/'+f.goal:runner?'Mondlauf · '+(f.round+1)+'/'+f.qs.length:f.boss?'Sentinel · Wächter':stations[run.index][0])
+}
+function message(){
+ let f=flight,box=$('msg'),p=$('portals')
+ const hint=$('hintbar')
+ hint.hidden=!['jump','run'].includes(f.phase)||f.t>2.5
+ hint.textContent=f.phase==='jump'?'↑ Automatische Sprünge · Lenke seitlich':'Halte ▶ und tippe auf Sprung'
+ p.hidden=f.phase!=='gate';p.replaceChildren();p.dataset.ready="";box.hidden=false;box.className=''
+ if(f.phase==='gate'){
+ let q=f.qs[f.round];box.innerHTML='<small>TOR '+(f.round+1)+' / '+f.qs.length+(f.boss?' · SCHILD ÖFFNEN':' · TIPPE ODER LENKE')+'</small>'+q.q
+ f.chosen=-1
+ for(let i=0;i<2;i++){
+ const choose=()=>{aim=i?.75:.25;dir=0}
+ const gate=button(i===f.right?q.a:q.b,choose,'',p)
+ gate.onpointerdown=choose
+ }
+ }else if(f.phase==='feedback'){
+ let e=f.feedback;box.className=e.ok?'':'bad'
+ box.innerHTML='<small>'+(e.ok?f.retry?'SCHILD GEÖFFNET':'RICHTIG · +'+(type===2?3:2)+' KRISTALLE'+(run.index===6?' · SCHILD GESCHWÄCHT':''):(f.boss?'NOCH EIN VERSUCH · ':'')+'RICHTIG WÄRE „'+e.q.a+'“')+'</small>'+e.q.why
+ }else if(f.phase==='dock')box.innerHTML='<small>MIRA · 08:14 UHR</small>Alle sieben Blätter sind da. Die Uhr steht noch immer!'
+ else if(f.phase==='belt'&&f.t<1.6)box.textContent='Welle '+(f.round+1)+' / 8 · Sichere das Bordbuch'
+ else box.hidden=true
+}
+function pause(){
+ if(state!=='flight')return
+ page('pause','<section class="panel"><small>'+stations[run.index][0]+'</small><h1>Expedition pausiert</h1><div class="mini">'+resources()+'</div><p>'+ships[type][0]+' · '+(run.gear.join(' · ')||'Grundausstattung')+'</p>'+guide(run.index)+brief(run.index)+'<p>Tippe auf dein Antworttor. In der Mitte kannst du dir Zeit lassen.</p><div id="actions" class="row"></div>'+logSheet(run.index)+'</section>')
+ button('Weiter',resume,'primary',$('actions'))
+ button('Expedition beenden',()=>{page('abort','<section class="panel"><h2>Expedition vorzeitig beenden?</h2><p>Du erhältst die bisherige Auswertung. Der Spielstand in diesem Tab wird gelöscht.</p><div class="row" id="actions"></div></section>');button('Weiter',resume,'primary',$('actions'));button('Beenden',()=>result(false),'',$('actions'))},'',$('actions'))
+}
+function phase(name){
+ const f=flight;f.phase=name;f.t=0;aim=null;dir=0
+ if(name==='gate'){f.x=.5;f.right=Math.random()<.5?1:0;f.objects=[];f.intent=null;f.chosen=-1}
+ status()
+ message()
+}
+function portalChoice(){
+ const f=flight
+ return f.x<.46?0:f.x>.54?1:-1
+}
+function pass(i){
+ let f=flight,q=f.qs[f.round],ok=i===f.right
+ f.feedback={q,ok,t:f.topic,answer:ok?q.a:q.b}
+ if(!f.retry)run.log.push(f.feedback)
+ if(ok){
+  if(run.index===6)run.breach++
+  if(!f.retry)earn(type===2?3:2)
+  burst(f.x,.8,'#6fffea')
+ }
+ phase('feedback')
+ if(ok&&!f.retry&&!f.boss){
+  for(let j=0;j<4;j++)f.objects.push({x:i===1?.7-j*.12:.3+j*.12,y:-.04-.23*j,rock:false})
+ }
+}
+function burst(x,y,color){
+ for(let i=0;i<14;i++){let a=Math.random()*6.28;flight.fx.push({x,y,vx:Math.cos(a)*.12,vy:Math.sin(a)*.2,life:.45,color})}
+}
+function step(dt){
+ const f=flight;f.elapsed+=dt;f.t+=dt;f.immune=Math.max(0,f.immune-dt)
+ f.fx=f.fx.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;return p.life>0})
+ const dx=dt*(.83+(type===0?.25:0)+run.engine*.15)
+ if(f.phase!=='jump'&&f.phase!=='run')f.x=Math.max(.06,Math.min(.94,f.x+(aim==null?dir*dx:Math.max(-dx,Math.min(dx,aim-f.x)))))
+ if(f.t>2.5&&!(f.elapsed<f.noteUntil)&&!$('hintbar').hidden)$('hintbar').hidden=true
+ if(f.phase==='belt'&&f.t>1.6)$('msg').hidden=true
+ f.flame=Math.max(0,(f.flame||0)-dt)
+ if(f.phase==='belt')rocks(dt)
+ else if(f.phase==='jump')jumping(dt)
+ else if(f.phase==='run')canyonStep(dt)
+ else if(f.phase==='swarm')sentinel(dt)
+ else if(f.phase==='gate'){
+  const i=portalChoice()
+  if(f.t>=12&&i!==-1&&(aim==null||(aim<.46&&i===0)||(aim>.54&&i===1)))pass(i)
+ }else if(f.phase==='feedback'&&f.t<7){
+  for(const o of f.objects){
+   o.y+=dt*.32
+   if(Math.hypot((o.x-f.x)*W,(o.y-.8)*H)<size*(.7+.3*run.magnet)){
+    earn(1);burst(o.x,o.y,'#ffcb51');o.y=2;status()
+   }
+  }
+  f.objects=f.objects.filter(o=>o.y<1.1)
+ }else if(f.phase==='feedback'&&f.t>=7){
+  if(f.boss&&!f.feedback.ok){f.retry=true;phase('gate')}
+  else if(f.round+1<f.qs.length){f.round++;setupRound();status();message();fit()}
+  else if(run.index===6)phase('dock')
+  else advance()
+ }else if(f.phase==='dock'&&f.t>3)unlock()
+}
+function draw(){
+ const f=flight,g=ctx,t=f.elapsed
+ if(f.phase==='run')drawCanyon(g,f);else Art.space(g,W,H,t,f.topic)
+ const x=f.x*W,y=H*.8
+ if(f.phase==='swarm')drawSwarm(g,f)
+ if(f.phase==='jump'){
+  g.fillStyle='#06132f55';g.fillRect(0,0,W,H)
+  drawJump(g,f)
+ }
+ if(f.phase==='gate'){
+ let p=$('portals'),choice=portalChoice()
+ if(f.chosen!==choice){f.chosen=choice;Array.from(p.children).forEach((b,i)=>{b.classList.toggle('chosen',choice===i);b.setAttribute('aria-pressed',choice===i)})}
+ const k=Math.min(1,f.t/12)
+ const top=$('msg').offsetTop+$('msg').offsetHeight+10
+ const view=$('view')
+ if(top+p.offsetHeight+12>view.clientHeight){view.style.height=top+p.offsetHeight+12+'px'}
+ const stop=view.clientHeight*.74-p.offsetHeight
+ p.style.top=(top+(Math.max(stop,top)-top)*k)+'px'
+ for(let i=0;i<2;i++){
+ let cx=W*(.25+.5*i),cy=(p.offsetTop+p.offsetHeight*.5)*H/$('view').clientHeight
+ g.fillStyle=choice===i?'#62fada':'#96b5dc'
+ for(let j=0;j<20;j++){let a=j*Math.PI/10+t*.5;g.fillRect(Math.round(cx+Math.cos(a)*W*.234),Math.round(cy+Math.sin(a)*H*.13),2,2)}
+ }
+ if(f.t>=12&&choice===-1&&p.dataset.ready!=='yes'){p.dataset.ready='yes';$('msg').querySelector('small').textContent='WÄHLE LINKS ODER RECHTS'}
+ }
+ for(let o of f.objects){
+ if(o.rock)Art.rock(g,W*o.x,H*o.y,size*1.03,o.seed)
+ else Art.star(g,W*o.x,H*o.y,size*.68,t)
+ }
+ for(let p of f.fx){g.fillStyle=p.color;g.fillRect(Math.round(p.x*W),Math.round(p.y*H),2,2)}
+ if(f.phase==='dock'){
+ let z=Math.min(1,f.t/3);Art.station(g,W*.5,H*(.1+.3*z),Math.min(W*.6,H*.64),t)
+ Art.ship(g,x+(W*.5-x)*z,y-H*.31*z,size*(1-.5*z),type,t)
+ }else if(f.phase!=='jump'&&f.phase!=='run'){
+ if(run.shield||f.immune>0){g.strokeStyle=f.immune>0?'#ff8b67':'#67edff';g.beginPath();g.arc(x,y,size*.71,0,Math.PI*2);g.stroke()}
+ if(run.index===2||run.index===4)Sprites.pilot(g,x,y,size,t);else Art.ship(g,x,y,size,type,t)
+ }
+ let duration=f.phase==='gate'?.58+.26*Math.min(f.t/12,1):f.phase==='dock'?1:f.phase==='feedback'?.84+.16*Math.min(f.t/7,1):.58*f.progress
+ $('rail').firstChild.style.width=(100*(f.round+duration)/f.qs.length)+'%'
+}
+function loop(t){
+ if(state==='flight'){let dt=Math.max(0,Math.min(.075,(t-last)/1000));while(dt>0&&state==='flight'){step(Math.min(dt,1/90));dt-=1/90}if(state==='flight')draw()}
+ last=t;requestAnimationFrame(loop)
+}
+function rescue(){
+ let lost=Math.min(3,run.ore);run.ore-=lost;run.rescues++
+ page('rescue','<section class="panel"><small>RETTUNGSDIENST</small><h1>Schiff geborgen</h1><p>Die Crew repariert die Hülle. Die Rettung kostet '+lost+(lost===1?' Kristall':' Kristalle')+'. Mira hat die bisher gesicherten Archivblätter gerettet.</p><div id="repair"></div></section>')
+ button('Weiter',()=>{run.hull=type===1?7:5;flight.objects=[];flight.pulses=[];flight.immune=2;resume()},'primary',$('repair'))
+}
+onresize=fit
+onblur=pause
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+onkeydown=e=>{
+ if(state!=='flight')return
+ if(['Space','ArrowUp','KeyW'].includes(e.code)&&['jump','run'].includes(flight.phase)&&e.target!==$('pause')){e.preventDefault();if(!e.repeat)boost()}
+ if(e.key==='Escape'||e.key==='p')pause()
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+ e.preventDefault();dir=e.key==='ArrowLeft'?-1:1;aim=null
+ if(flight.phase==='gate'){aim=dir<0?.25:.75;dir=0}
+ }}
+onkeyup=e=>{if(e.key.startsWith('Arrow'))dir=0}
+
+
+function dataLab(){
+ const names=['Beobachtung','Modell','Zu weit']
+ const list=Array.from({length:3},(_,k)=>run.legs[(run.cycle*3+k*Math.floor(run.legs.length/3))%run.legs.length])
+ let row=0,token=0,wrong=false,lock=false
+ const cards=list.map((t,i)=>[1,0,2].map(n=>evidence[t][(n+i+run.cycle)%3]))
+ page('evidence','<section class="panel"><div class="row"><small>FORSCHUNGSSTATION III</small><div id="status" class="mini"></div></div><h1>Datencheck</h1><p>Sortiere jedes Signal in die passende Spalte. Jede vollständige Reihe lädt einen Schild für das Finale auf.</p><div id="matrix"></div><div id="signal"></div><div id="sort"></div><p id="reason" role="status"></p><div id="checkNext"></div></section>')
+ labHelp()
+ for(let i=0;i<9;i++){
+  const el=document.createElement('span');el.textContent='·';$('matrix').append(el)
+ }
+ names.forEach((name,k)=>button(name,()=>sort(k),'',$('sort')))
+ function show(){
+  status()
+  $('signal').innerHTML='<small>'+topics[list[row]]+' · '+(row+1)+' / 3</small><b>'+cards[row][token].text+'</b>'
+  Array.from($('sort').children).forEach((b,k)=>{b.disabled=$('matrix').children[row*3+k].classList.contains('lit')})
+  $('reason').textContent='';$('checkNext').replaceChildren();lock=false;wrong=false
+ }
+ function sort(k){
+  if(lock)return
+  const data=cards[row][token]
+  if(k!==data.type){
+   wrong=true;$('sort').children[k].disabled=true;$('reason').textContent='Prüfe noch einmal. '+data.why;return
+  }
+  lock=true;run.labs.push(!wrong)
+  const cell=$('matrix').children[row*3+k]
+  cell.className='lit';cell.textContent='✓'
+  if(!wrong)earn(1)
+  if(token===2)run.shield++
+  status()
+  $('reason').textContent=(token===2?'Reihe komplett! +1 Schild. ':'Richtig! ')+data.why
+  for(const b of $('sort').children)b.disabled=true
+  button(row===2&&token===2?'Zur Werft →':'Weiter →',()=>{
+   if(++token===3){token=0;row++}
+   if(row===3)advance();else show()
+  },'primary',$('checkNext'))
+ }
+ show()
+}
+function shop(){
+ checkpoint("shop")
+ const r=run
+ const pool={
+  2:[['Breite Plattformen','Alle Plattformen werden rund 50 % breiter.',10,()=>r.wide=true],['Doppelpack','Zwei Jetpack-Schübe pro Abschnitt statt einem.',8,()=>r.jet=true]],
+  4:[['Doppelsprung','Springe in der Luft ein zweites Mal. Damit erreichst du auch das nächste Plateau.',16,()=>r.double=true],['Brückenbau','Verkürzt jede Lücke um etwa ein Viertel. So kannst du früher abspringen.',12,()=>r.bridge=true],['Magnet','Sammelt auch Kristalle über deinem Kopf und verdreifacht die Reichweite.',5,()=>r.magnet=1]],
+  6:[['Flügelflug','Zwei Begleitschiffe feuern links und rechts von dir mit.',28,()=>r.wing=true],['Zeitfeld','Verlangsamt die roten Impulse um 36 %.',16,()=>r.slow=3],['Schildwelle','Löse einmal pro Welle einen Impuls aus, der alle roten Kugeln entfernt.',12,()=>r.clear=true]]
+ }[r.index]
+ pool.push(['Schutzschild','Fängt drei Treffer oder Abstürze ab. Bleibt bis zum Verbrauch aktiv.',5,()=>r.shield+=3])
+ page('shop','<section class="panel"><div class="row"><small>WERFT · VOR STATION '+(r.index+1)+' / 7</small><div class="mini" id="status"></div></div><h1>Bereit für '+stations[r.index][0]+'?</h1><p>Wähle bis zu zwei Module für das nächste Spiel. '+(r.index===6?'Im Finale fangen je 30 übrige Kristalle automatisch einen Treffer ab, sobald dein Schild leer ist.':'Übrige Kristalle kannst du später einsetzen.')+'</p><div id="gear" class="choices"></div><div class="foot"><p id="installed" role="status">Noch kein Modul gewählt.</p><div id="skip"></div></div></section>')
+ let picked=[]
+ for(let [label,desc,cost,apply] of pool){
+  const b=button('<b>'+label+'</b><span>'+desc+'</span><strong>✦ '+cost+' Kristalle</strong>',()=>{
+   r.ore-=cost;apply();r.gear.push(label);picked.push(label);b.dataset.owned='yes';b.lastChild.textContent='✓ Aktiv';b.setAttribute('aria-pressed','true');status()
+   $('installed').textContent='Ausgerüstet · '+picked.join(' + ')
+   Array.from($('gear').children).forEach((el,k)=>el.disabled=picked.length>=2||el.dataset.owned||pool[k][2]>r.ore)
+  },'',$('gear'));b.disabled=r.ore<cost
+ }
+ root.querySelector('h1').insertAdjacentHTML('beforebegin','<p id="transmission">✓ Blatt '+r.index+' gesichert · '+historyLog[r.index-1].year+' · '+['','', 'Die Karte stimmt wieder. Mira meldet einen Riss im Archivschacht.','','Die Sekunden ticken wieder. Doch die Anzeige bleibt auf 08:14.','','Im Protokoll stehen zwei Arbeitsschritte. Sentinel hat aber nur ein Datumsfeld.'][r.index]+'</p>')
+ status();button('Zur Station →',chart,'primary',$('skip'))
+}
+function result(done){
+ forget()
+ const r=run,success=r.log.filter(a=>a.ok).length
+ const rows=r.legs.map(t=>{
+ let a=r.log.filter(l=>l.t===t)
+ return '<tr><td>'+topics[t]+'</td><td>'+(a.length?a.filter(l=>l.ok).length+' / '+a.length:'–')+'</td></tr>'
+ }).join('')
+ page('result','<section class="panel"><small>LOGBUCH · '+ships[type][0].toUpperCase()+'</small><h1>'+(done?'Die Zeit läuft wieder!':'Expedition vorzeitig beendet')+'</h1>'+(done?'<div class="rift"><canvas id="rift"></canvas></div>'+epilogue():'<p>Die Uhr steht noch auf 08:14 Uhr. Du hast '+r.index+' von 7 Blättern gesichert.</p>'+logSheet(r.index))+'<div class="mini"><span>✦ '+r.total+' Kristalle gesammelt</span><span>'+r.gear.length+' Module</span><span>Notfallschilde '+r.saves+'</span><span>Rettungen '+r.rescues+'</span></div><h2>'+success+' von '+r.log.length+' Signalen richtig gedeutet</h2><table><thead><tr><th>Thema</th><th>Richtig</th></tr></thead><tbody>'+rows+'</tbody></table><p>Labor · '+r.labs.filter(a=>a).length+' von '+r.labs.length+' Schritten auf Anhieb gelöst. Nach einer vollständigen Expedition wechseln die Aufgaben beim erneuten Start.</p><div class="row" id="again"></div><div id="review"></div></section>')
+ if(done)riftArt(true)
+ button('Neue Expedition',home,'primary',$('again'));button('Gleiche Themen',hangar,'',$('again'))
+ for(let entry of r.log.slice().sort((a,b)=>a.ok-b.ok)){
+ const d=document.createElement('details');d.innerHTML='<summary>'+(entry.ok?'✓ ':'Noch üben · ')+entry.q.q+'</summary><p>Dein Tor war „'+entry.answer+'“.</p><b>'+entry.q.a+'</b><p>'+entry.q.why+'</p>';$('review').append(d)
+ }
+}
+home()
+requestAnimationFrame(loop)
+</script></body></html>
