@@ -156,6 +156,27 @@ header b{font-size:.77rem}.title{gap:7px}.title small{font-size:.72rem}.title p{
 @media(max-width:460px){.chronoline span{font-size:.61rem}.steps{font-size:.65rem}.rift span{font-size:1.1rem}}
 .resumeRow{padding:10px 12px;border:1px solid #b4cce7;background:#e6f3ff;border-radius:14px;margin-bottom:12px}
 #pad button:focus-visible{outline-offset:-4px}
+.access{max-width:480px;margin:6vh auto 0}
+#accessForm{display:grid;gap:12px}
+#accessForm label{font-weight:650}
+#code{min-width:0;width:100%;font:inherit;font-size:1.13rem;min-height:50px;border:1px solid #71819b;border-radius:12px;padding:8px 14px}
+#code:focus{outline:3px solid #71b3ff;outline-offset:1px}
+#accessError{color:#982526}#accessError:empty{display:none}
+#teacherEntry{display:flex;align-items:center;gap:7px}
+.quickChoice{padding:9px;justify-content:flex-start;gap:13px;text-align:left}
+.quickChoice canvas{width:64px;height:56px;background:#0a1a39;border-radius:10px;flex-shrink:0}
+.quickChoice span{color:#485973;line-height:1.32;overflow-wrap:anywhere}
+.quickChoice b{display:block;color:#172840;font-size:1.06rem;margin-bottom:3px}
+.quickChoice strong{color:var(--blue);font-size:1.5rem;margin-left:auto;padding-right:6px}
+.testBar{display:flex;gap:6px;flex-wrap:wrap}
+.testBar button{padding:6px 12px;border:1px solid #b8c8dd;background:white;font-size:.94rem;color:#09599e;border-radius:12px}
+.hud .testBar button{color:white;background:#19355a;border-color:#789abe}
+.hud .testBar .backTests{color:var(--mint)}
+.hud:has(.testBar) #epoch{display:none}
+.hud:has(.testBar) #stage{font-size:.95rem;max-width:34%}
+@media(max-width:850px){.hud:has(.testBar) #stage{max-width:58%}.hud:has(.testBar) .mini{order:2}.hud .testBar{order:3}.hud:has(.testBar) #pause{order:4;margin-left:auto}.quickChoice{gap:9px}}
+@media(max-width:540px){.testBar{gap:4px}.testBar button,.hud:has(.testBar) #pause{font-size:.82rem;padding-inline:7px}.hud:has(.testBar) #stage{max-width:100%}.hud:has(.testBar) .mini{font-size:.82rem}.quickChoice canvas{width:54px;height:48px}}
+@media(max-height:500px){.hud:has(.testBar) .mini{display:none}.hud:has(.testBar) #stage{max-width:100%}.hud:has(.testBar){gap:2px 6px}}
 </style></head>
 <body><main id="root"></main>
 <script>
@@ -877,13 +898,14 @@ let memo={}
 // Nur Zahlen und Indizes aus dem Sitzungsstand übernehmen. Texte kommen aus dieser Datei.
 const saveKey='sternenpfad-atlas-1'
 function checkpoint(place){
+ if(teacher)return
  try{
   const log=run.log.map(e=>[e.t,Gates[e.t].findIndex(x=>x.q===e.q.q),e.ok])
   const {index,cycle,legs,labs,hull,shield,ore,total,saves,rescues,gear,breach,wide,jet,double,bridge,magnet,wing,slow,clear}=run
   sessionStorage.setItem(saveKey,JSON.stringify({place,type,index,cycle,legs,log,labs,hull,shield,ore,total,saves,rescues,gear,breach,wide,jet,double,bridge,magnet,wing,slow,clear}))
  }catch{}
 }
-function forget(){try{sessionStorage.removeItem(saveKey)}catch{}}
+function forget(){if(teacher)return;try{sessionStorage.removeItem(saveKey)}catch{}}
 function offerResume(){
  try{
   const saved=JSON.parse(sessionStorage.getItem(saveKey))
@@ -931,6 +953,11 @@ function page(name,html,back){
  state=name;dir=0;aim=null
  root.innerHTML='<header>'+(back?'':('<a href="../index.html">‹ Physik-Web-Apps</a>'))+'<b>ATLAS / '+(name==='home'?'PHYSIK 11':'STERNENPFAD')+'</b></header>'+html
  if(back)root.querySelector('header').prepend(button('‹ Zurück',back))
+ if(teacher&&name!=='teacher'&&name!=='flight'){
+  const header=root.querySelector('header')
+  header.innerHTML='<b>LEHRERMODUS</b>'
+  testBar(header)
+ }
  scrollTo(0,0)
  let title=root.querySelector('h1,h2')
  if(title){title.tabIndex=-1;title.focus({preventScroll:true});title.style.outline='none'}
@@ -1031,7 +1058,8 @@ function unlock(){
   $('patch').before($('clue'))
   for(const year of [2017,2019])button('Messung im April '+year,()=>{
    if(year===2019){$('clue').textContent='2019 wurde das Bild vorgestellt. Für seine Rekonstruktion brauchte das Team die Messdaten schon früher.';return}
-   memo.cycle=(run.cycle+1)%7;result(true)
+   if(!teacher)memo.cycle=(run.cycle+1)%7
+   result(true)
   },'',$('patch'))
  },'',$('patch')))
 }
@@ -1039,8 +1067,89 @@ function epilogue(){
  return '<div class="dispatch"><small>ATLAS · 08:15 UHR · VERBINDUNG STABIL</small><p>„Acht Uhr fünfzehn“, flüstert Mira. „Weißt du, wie lange ich auf diese Minute gewartet habe?“</p><p>Sentinel hat jetzt zwei Felder. Unter <b>Messung</b> steht April 2017, unter <b>Veröffentlichung</b> der 10. April 2019. Die sieben Archivblätter liegen wieder in der richtigen Reihenfolge. Zum ersten Mal kommt dein Funkspruch erst an, nachdem du ihn gesendet hast.</p></div>'+restored(7)+logSheet(7)
 }
 
+// Der Testmodus ist nur für diese Seite aktiv. Die Offline-App hat kein Benutzerkonto.
+let teacher=null
+async function acceptsCode(value){
+ const utf=new TextEncoder()
+ const key=await crypto.subtle.importKey('raw',utf.encode(value.trim().toLowerCase()),'PBKDF2',false,['deriveBits'])
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:utf.encode('sternenpfad.teacher.v1'),iterations:160000},key,256)
+ return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('')==='16e7700bccf0dc92a43683884389269ffeead370783a1cc8f8b51f3137c5bd6a'
+}
+function teacherLogin(){
+ page('login','<section class="panel access"><small>ATLAS · SCHNELLSTART</small><h1>Lehrermodus</h1><p>Starte jedes Spiel einzeln. Der Spielstand der Expedition bleibt erhalten.</p><form id="accessForm" autocomplete="off"><label for="code">Codewort</label><input id="code" type="password" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" required><p id="accessError" role="alert"></p><button class="primary" type="submit">Freischalten →</button></form></section>',home)
+ const form=$('accessForm'),input=$('code'),error=$('accessError'),submit=form.querySelector('button')
+ input.focus()
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(submit.disabled)return
+  submit.disabled=true
+  error.textContent=''
+  try{
+   const valid=await acceptsCode(input.value)
+   if(!form.isConnected)return
+   if(!valid){error.textContent='Das Codewort stimmt nicht. Bitte versuche es erneut.';input.select();return}
+   teacher={selected,type,cycle:memo.cycle||0,index:0,round:0,mode:'play'}
+   type=0
+   selected=selected.size>=5?new Set(selected):new Set(topics.keys())
+   teacherMenu()
+  }catch{error.textContent='Bitte öffne das Spiel über die HTTPS-Adresse der Physik-Web-Apps.'}
+  finally{submit.disabled=false}
+ }
+}
+function lockTeacher(){
+ selected=teacher.selected;type=teacher.type;memo.cycle=teacher.cycle
+ teacher=null;flight=null;run=null
+ home()
+}
+function teacherMenu(){
+ flight=null
+ page('teacher','<section class="panel quick"><div class="row"><h1>Spiele testen</h1><small>LEHRERMODUS</small></div><p>Tippe auf eine Station, um sofort zu starten. Mit „Spiele“ kommst du jederzeit hierher zurück.</p><div id="testChoices" class="grid"></div><div class="foot"><p>'+selected.size+' Themen aktiv · Testläufe werden nicht gespeichert.</p><div id="lock"></div></div></section>',lockTeacher)
+ const descriptions=['Asteroiden ausweichen',selected.has(1)?'Keplers Planetenbahn':'Position der Sonde','Automatisch nach oben springen',selected.has(3)?'Transits untersuchen':'Funksignal auswerten','Laufen und springen','Datencheck im Raster','Drohnenwellen abwehren']
+ function choice(name,detail,i,mode='play',round=0){
+  const b=button('<canvas width="64" height="56" aria-hidden="true"></canvas><span><b>'+name+'</b>'+detail+'</span><strong aria-hidden="true">›</strong>',()=>startTest(i,mode,round),'quickChoice',$('testChoices'))
+  const g=b.firstChild.getContext('2d')
+  if(mode==='puzzle')Art.station(g,32,28,44,1)
+  else if(mode==='gate')Art.star(g,32,28,33,1)
+  else if(mode==='boss')Sprites.warden(g,32,28,40,1)
+  else if(i===6)Sprites.drone(g,32,28,38,1)
+  else if(i===0)Art.ship(g,32,27,28,0,1)
+  else if(i%2)Art.station(g,32,28,43,1)
+  else{Sprites.pilot(g,32,25,32,1);g.fillStyle=i===2?'#66f3d9':'#ffb469';g.fillRect(12,44,40,4)}
+ }
+ stations.forEach(([title],i)=>choice(title,descriptions[i],i))
+ choice('Wächter','Direkt zum Endgegner',6,'boss',7)
+ choice('Wissenstor','Antworten und Rückmeldung',0,'gate')
+ choice('Zeiträtsel','Finale im Archivkern',6,'puzzle')
+ button('Modus beenden',lockTeacher,'',$('lock'))
+}
+function startTest(index,mode='play',round=0){
+ Object.assign(teacher,{index,mode,round})
+ init(true)
+ run.index=index
+ if(mode==='puzzle')unlock()
+ else if(index===5)dataLab()
+ else if(index%2)lab()
+ else{
+  launch(round)
+  if(mode==='gate'){phase('gate');draw()}
+ }
+}
+function testBar(host){
+ const bar=document.createElement('div')
+ bar.className='testBar'
+ host.append(bar)
+ button('‹ Spiele',teacherMenu,'backTests',bar)
+ button('Neustart',()=>startTest(teacher.index,teacher.mode,teacher.round),'restartTest',bar)
+ if(state==='flight'&&teacher.mode!=='boss'){
+  button(teacher.mode==='gate'?'Nächstes Tor':'Runde +',()=>startTest(run.index,teacher.mode,(flight.round+1)%8),'nextTest',bar)
+ }
+}
+
+
 function home(){
  page('home','<div class="banner"><canvas id="hero"></canvas><div class="title"><small>ATLAS · DER ZEITBRUCH</small><h1 aria-label="Sternenpfad">'+wordmark()+'</h1><p>08:14 Uhr. Schon wieder. Hol Atlas aus der Zeitschleife.</p></div></div><section class="panel"><div class="row"><div><h2>Welche Referate habt ihr gehört?</h2><p>Wähle mindestens fünf Themen. Plane etwa 30–40 Minuten ein.</p></div><div id="all"></div></div><div id="topics" class="grid"></div><div class="foot"><p aria-live="polite" id="count"></p><div id="next"></div></div></section>')
+ const entry=button('<svg aria-hidden="true" width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="8" width="14" height="10" rx="2"/><path d="M5 8V6a4 4 0 0 1 8 0v2M9 12v3"/></svg>Lehrermodus',teacherLogin)
+ entry.id='teacherEntry';root.querySelector('header b').replaceWith(entry)
  const toggles=topics.map((t,i)=>button(t,()=>{selected.has(i)?selected.delete(i):selected.add(i);update()},'topic',$('topics')))
  const all=button('',()=>{selected=selected.size===8?new Set():new Set(topics.map((_,i)=>i));update()},'',$('all'))
  const next=button('Notruf öffnen →',prologue,'primary',$('next'))
@@ -1271,6 +1380,7 @@ function chart(){
  paintStill()
 }
 function advance(){
+ if(teacher){teacherMenu();return}
  run.index++
  if(run.index%2)chart()
  else shop()
@@ -1381,7 +1491,7 @@ function lab(){
    if(first||part)b.setAttribute('aria-pressed',first?b.textContent===(part?'AB'[id]:String(id+1)):b.textContent===id+' Tage')
    b.disabled=true
   }
-  button(part?'Zur Werft →':'Nächster Schritt →',()=>{
+  button(part?(teacher?'Zur Spielauswahl →':'Zur Werft →'):'Nächster Schritt →',()=>{
    if(part){advance();return}
    part++;done=false;errors=0;$('confirm').replaceChildren();$('hint').textContent='';paint()
   },'primary',$('confirm'))
@@ -1716,6 +1826,7 @@ function resume(){
  const f=flight
  page('flight','<div id="play"><div class="board"><div class="hud"><b id="stage"></b><span id="epoch"></span><div class="mini" id="status"></div><button id="pause">Ⅱ Pause</button></div><div id="rail"><div></div></div><div id="view"><canvas id="screen" aria-label="Spielfeld"></canvas><div id="hintbar" hidden></div><div id="msg" role="status"></div><div id="portals" hidden></div></div></div><div id="pad"><button aria-label="Links">◀</button><button aria-label="Rechts">▶</button><button id="jet" hidden>Jetpack</button></div></div>')
  root.querySelector('header').remove()
+ if(teacher)testBar(root.querySelector('.hud'))
  $('pause').onclick=pause
  let c=$('screen')
  function steer(e){let box=c.getBoundingClientRect();aim=(e.clientX-box.left)/box.width;dir=0}
@@ -1777,6 +1888,7 @@ function pause(){
  if(state!=='flight')return
  page('pause','<section class="panel"><small>'+stations[run.index][0]+'</small><h1>Expedition pausiert</h1><div class="mini">'+resources()+'</div><p>'+ships[type][0]+' · '+(run.gear.join(' · ')||'Grundausstattung')+'</p>'+guide(run.index)+brief(run.index)+'<p>Tippe auf dein Antworttor. In der Mitte kannst du dir Zeit lassen.</p><div id="actions" class="row"></div>'+logSheet(run.index)+'</section>')
  button('Weiter',resume,'primary',$('actions'))
+ if(teacher)return
  button('Expedition beenden',()=>{page('abort','<section class="panel"><h2>Expedition vorzeitig beenden?</h2><p>Du erhältst die bisherige Auswertung. Der Spielstand in diesem Tab wird gelöscht.</p><div class="row" id="actions"></div></section>');button('Weiter',resume,'primary',$('actions'));button('Beenden',()=>result(false),'',$('actions'))},'',$('actions'))
 }
 function phase(name){
@@ -1831,6 +1943,7 @@ function step(dt){
   f.objects=f.objects.filter(o=>o.y<1.1)
  }else if(f.phase==='feedback'&&f.t>=7){
   if(f.boss&&!f.feedback.ok){f.retry=true;phase('gate')}
+  else if(teacher&&teacher.mode==='gate')teacherMenu()
   else if(f.round+1<f.qs.length){f.round++;setupRound();status();message();fit()}
   else if(run.index===6)phase('dock')
   else advance()
@@ -1885,10 +1998,13 @@ function rescue(){
  page('rescue','<section class="panel"><small>RETTUNGSDIENST</small><h1>Schiff geborgen</h1><p>Die Crew repariert die Hülle. Die Rettung kostet '+lost+(lost===1?' Kristall':' Kristalle')+'. Mira hat die bisher gesicherten Archivblätter gerettet.</p><div id="repair"></div></section>')
  button('Weiter',()=>{run.hull=type===1?7:5;flight.objects=[];flight.pulses=[];flight.immune=2;resume()},'primary',$('repair'))
 }
+// Nach der Rückkehr aus dem Seiten-Cache soll das Gerät wieder im Schülermodus sein.
+window.addEventListener('pageshow',e=>{if(e.persisted&&teacher)lockTeacher()})
 onresize=fit
 onblur=pause
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 onkeydown=e=>{
+ if(state==='login'&&e.key==='Escape'){home();return}
  if(state!=='flight')return
  if(['Space','ArrowUp','KeyW'].includes(e.code)&&['jump','run'].includes(flight.phase)&&e.target!==$('pause')){e.preventDefault();if(!e.repeat)boost()}
  if(e.key==='Escape'||e.key==='p')pause()
@@ -1930,7 +2046,7 @@ function dataLab(){
   status()
   $('reason').textContent=(token===2?'Reihe komplett! +1 Schild. ':'Richtig! ')+data.why
   for(const b of $('sort').children)b.disabled=true
-  button(row===2&&token===2?'Zur Werft →':'Weiter →',()=>{
+  button(row===2&&token===2?(teacher?'Zur Spielauswahl →':'Zur Werft →'):'Weiter →',()=>{
    if(++token===3){token=0;row++}
    if(row===3)advance();else show()
   },'primary',$('checkNext'))
@@ -1967,7 +2083,18 @@ function result(done){
  }).join('')
  page('result','<section class="panel"><small>LOGBUCH · '+ships[type][0].toUpperCase()+'</small><h1>'+(done?'Die Zeit läuft wieder!':'Expedition vorzeitig beendet')+'</h1>'+(done?'<div class="rift"><canvas id="rift"></canvas></div>'+epilogue():'<p>Die Uhr steht noch auf 08:14 Uhr. Du hast '+r.index+' von 7 Blättern gesichert.</p>'+logSheet(r.index))+'<div class="mini"><span>✦ '+r.total+' Kristalle gesammelt</span><span>'+r.gear.length+' Module</span><span>Notfallschilde '+r.saves+'</span><span>Rettungen '+r.rescues+'</span></div><h2>'+success+' von '+r.log.length+' Signalen richtig gedeutet</h2><table><thead><tr><th>Thema</th><th>Richtig</th></tr></thead><tbody>'+rows+'</tbody></table><p>Labor · '+r.labs.filter(a=>a).length+' von '+r.labs.length+' Schritten auf Anhieb gelöst. Nach einer vollständigen Expedition wechseln die Aufgaben beim erneuten Start.</p><div class="row" id="again"></div><div id="review"></div></section>')
  if(done)riftArt(true)
- button('Neue Expedition',home,'primary',$('again'));button('Gleiche Themen',hangar,'',$('again'))
+ if(teacher){
+  button('Zur Spielauswahl →',teacherMenu,'primary',$('again'))
+  button('Modus beenden',lockTeacher,'',$('again'))
+  if(!r.log.length){
+   const table=root.querySelector('table')
+   table.previousElementSibling.remove()
+   table.nextElementSibling.remove()
+   table.remove()
+  }
+ }else{
+  button('Neue Expedition',home,'primary',$('again'));button('Gleiche Themen',hangar,'',$('again'))
+ }
  for(let entry of r.log.slice().sort((a,b)=>a.ok-b.ok)){
  const d=document.createElement('details');d.innerHTML='<summary>'+(entry.ok?'✓ ':'Noch üben · ')+entry.q.q+'</summary><p>Dein Tor war „'+entry.answer+'“.</p><b>'+entry.q.a+'</b><p>'+entry.q.why+'</p>';$('review').append(d)
  }
