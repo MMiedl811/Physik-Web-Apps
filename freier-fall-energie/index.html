@@ -8,10 +8,11 @@
   <link rel="stylesheet" href="../shared/student-entry.css">
   <style>
 :root{--paper:#f5f5f7;--surface:#fff;--surface-soft:#eaf3ff;--ink:#1d1d1f;--muted:#626269;--line:#dedee3;--control:#85858b;--action:#0066cc;--pressed:#0055aa;--petrol:#0f766e;--petrol-dark:#0b5d57;--sand:#c99b61;--clay:#b9644f;--violet:#72558f;--blue:#2b6f9c;--student-paper:var(--paper);--student-surface:var(--surface);--student-ink:var(--ink);--student-muted:var(--muted);--student-accent:var(--action);--student-line:var(--line)}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select{font:inherit;touch-action:manipulation}.page{max-width:1180px;margin:auto;padding:20px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left))}.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.title-block{min-width:0}.title-block h1{font-size:clamp(24px,3vw,32px);font-weight:600;line-height:1.2;letter-spacing:-.03em;margin:0}.title-block p{margin:8px 0 0;color:var(--muted);font-size:14px}.top-actions{display:flex;flex-wrap:wrap;gap:8px}.button,.mode-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:10px 16px;border:1px solid var(--control);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}.button--primary{background:var(--action);border-color:var(--action);color:#fff}:is(button,select,summary,a):focus{outline:3px solid var(--action);outline-offset:3px}:is(.button,.mode-button):active{background:var(--surface-soft)}.button--primary:active{background:var(--pressed)}@media(hover:hover){:is(.button:not(.button--primary),.mode-button):hover{background:var(--surface-soft)}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select,input{font:inherit;touch-action:manipulation}.page{max-width:1180px;margin:auto;padding:20px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left))}.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.title-block{min-width:0}.title-block h1{font-size:clamp(24px,3vw,32px);font-weight:600;line-height:1.2;letter-spacing:-.03em;margin:0}.title-block p{margin:8px 0 0;color:var(--muted);font-size:14px}.top-actions{display:flex;flex-wrap:wrap;gap:8px}.button,.mode-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:10px 16px;border:1px solid var(--control);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}.button[aria-pressed="true"]{border:2px solid var(--action);padding:9px 15px;color:var(--action);background:var(--surface-soft)}.button--primary{background:var(--action);border-color:var(--action);color:#fff}:is(button,select,summary,a,input):focus{outline:3px solid var(--action);outline-offset:3px}:is(.button,.mode-button):active{background:var(--surface-soft)}.button--primary:active{background:var(--pressed)}@media(hover:hover){:is(.button:not(.button--primary),.mode-button):hover{background:var(--surface-soft)}}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}.scene-card,.energy-card,.motion-card,.model-card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:20px}.scene-card{overflow:hidden}.status-row{display:flex;flex-wrap:wrap;gap:8px;padding:16px;border-bottom:1px solid var(--line)}.status-chip{padding:8px 12px;border-radius:12px;background:var(--paper);color:var(--muted);font-size:14px;overflow-wrap:anywhere}.status-chip strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.status-message{flex-basis:100%}.canvas-wrap{height:440px;background:#b8d8cf}#fall-canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.controls-strip{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:16px}.mode-switch,.position-switch{display:flex;flex-wrap:wrap;min-width:0;gap:8px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}.mode-switch{flex:1 1 100%}.mode-button{flex:1 1 8em;padding:10px 12px;background:var(--surface)}.mode-button[aria-pressed="true"]{border:2px solid var(--action);padding:9px 11px;color:var(--action);background:var(--surface-soft)}.time-control{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted)}.time-control select{min-width:100px;min-height:48px;appearance:none;-webkit-appearance:none;padding:10px 40px 10px 12px;border:1px solid var(--control);border-radius:12px;color:var(--ink);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='m2 2 6 6 6-6' fill='none' stroke='%231d1d1f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center}
 .analysis-stack{min-width:0}.energy-card summary,.motion-card summary,.model-card summary{display:flex;align-items:center;min-height:48px;padding:12px 16px;font-size:18px;font-weight:600;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}summary:before{content:'▸';margin-right:8px}details[open]>summary:before{content:'▾'}details[open]>summary{border-bottom:1px solid var(--line)}.energy-content{padding:16px;container-type:inline-size}.energy-intro,.motion-explanation{margin:0 0 16px;color:var(--muted);font-size:14px}.energy-scale{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:2em;border-bottom:1px solid var(--line)}.scale-label{position:absolute;top:0;right:0;font-size:14px;color:var(--muted)}.energy-item{min-width:0}.energy-column{position:relative;display:flex;align-items:flex-end;height:240px;overflow:hidden;border:1px solid var(--line);border-radius:12px 12px 0 0;background:var(--paper)}.energy-fill{width:100%;height:0;background:var(--bar-color);transition:height 100ms linear}.energy-value{position:absolute;inset:8px 2px auto;padding:4px 0;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.energy-label{padding:8px 0;color:var(--muted);font-size:14px;line-height:1.4;text-align:center;overflow-wrap:anywhere;hyphens:auto}.energy-label span{display:block;width:16px;height:4px;margin:8px auto 0;background:var(--bar-color)}.energy-item--total{--bar-color:var(--petrol)}.energy-item--potential{--bar-color:var(--violet)}.energy-item--kinetic{--bar-color:var(--blue)}.energy-item--thermal{--bar-color:var(--clay)}.energy-item--total .energy-fill{background:repeating-linear-gradient(135deg,var(--petrol) 0 8px,#4f9b94 8px 14px)}.balance-box,.observation{margin-top:16px;padding:12px;border-radius:12px;background:var(--paper);font-size:14px;overflow-wrap:anywhere}.balance-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}.balance-row+.balance-row{margin-top:8px}.balance-row strong{font-weight:600;font-variant-numeric:tabular-nums}.balance-ok{color:var(--petrol-dark)}.observation{background:#f8f4fb;color:#4f4658}.observation strong{font-weight:600}
-.motion-card,.model-card{margin-top:16px}.motion-content{padding:16px}.motion-toolbar{display:grid;gap:0;margin-bottom:16px}.motion-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr));gap:8px;margin-bottom:16px}.motion-value{min-width:0;padding:12px;border-radius:12px;background:var(--paper);overflow-wrap:anywhere;hyphens:auto}.motion-value span{display:block;color:var(--muted);font-size:14px}.motion-value strong{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.diagram-grid{display:grid;gap:12px}.diagram-panel{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}.diagram-panel h3{font-size:16px;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere;hyphens:auto}.diagram-panel p{font-size:14px;color:var(--muted);margin:0 0 8px}.motion-canvas{display:block;width:100%;height:170px}.model-card{padding-bottom:16px}.model-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:12px;padding:16px}.formula-box{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px;overflow-wrap:anywhere}.formula-box strong{display:block;font-weight:600;margin-bottom:12px}.formula-box math{font-size:16px;overflow:auto}.model-note{margin:0 16px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}.student-intro-card{font-family:inherit;box-shadow:none}.student-intro-eyebrow{color:var(--muted);font-size:14px;letter-spacing:0;font-weight:600}.student-intro-card h2{font-weight:600}.student-intro-task{background:var(--paper)}.student-intro-ok{font:600 16px/1.5 system-ui,sans-serif;border-radius:999px}.student-intro-ok:focus{outline:3px solid var(--action)}.student-intro-ok:active{background:var(--pressed)}
+.scrubber-control{flex:1 1 100%;display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}.scrubber-header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.scrubber-header strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.scrubber-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.scrubber-row input[type=range]{flex:1 1 140px;min-width:120px;min-height:48px;accent-color:var(--action)}.motion-toolbar .button{justify-self:start}.comparison-key{display:none;margin:0;color:var(--muted);font-size:14px}.comparison-key.visible{display:block}
+.motion-card,.model-card{margin-top:16px}.motion-content{padding:16px}.motion-toolbar{display:grid;gap:10px;margin-bottom:16px}.motion-toolbar .motion-explanation{margin:0}.motion-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr));gap:8px;margin-bottom:16px}.motion-value{min-width:0;padding:12px;border-radius:12px;background:var(--paper);overflow-wrap:anywhere;hyphens:auto}.motion-value span{display:block;color:var(--muted);font-size:14px}.motion-value strong{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.diagram-grid{display:grid;gap:12px}.diagram-panel{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}.diagram-panel h3{font-size:16px;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere;hyphens:auto}.diagram-panel p{font-size:14px;color:var(--muted);margin:0 0 8px}.motion-canvas{display:block;width:100%;height:170px}.model-card{padding-bottom:16px}.model-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:12px;padding:16px}.formula-box{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px;overflow-wrap:anywhere}.formula-box strong{display:block;font-weight:600;margin-bottom:12px}.formula-box math{font-size:16px;overflow:auto}.model-note{margin:0 16px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}.student-intro-card{font-family:inherit;box-shadow:none}.student-intro-eyebrow{color:var(--muted);font-size:14px;letter-spacing:0;font-weight:600}.student-intro-card h2{font-weight:600}.student-intro-task{background:var(--paper)}.student-intro-ok{font:600 16px/1.5 system-ui,sans-serif;border-radius:999px}.student-intro-ok:focus{outline:3px solid var(--action)}.student-intro-ok:active{background:var(--pressed)}
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 340px}.canvas-wrap{height:460px}}
 @media(max-width:819px){.layout{grid-template-columns:1fr}.canvas-wrap{height:430px}}
 @media(max-width:560px){.page{padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}.top-actions{width:100%}.top-actions .button{flex:1 1 6em}.canvas-wrap{height:390px}}
@@ -58,6 +59,17 @@
               <option value="1">1,00×</option>
             </select>
           </label>
+          <div class="scrubber-control" role="group" aria-label="Zeitpunkt der Fallanimation wählen">
+            <div class="scrubber-header">
+              <label for="time-scrubber">Zeitpunkt direkt wählen</label>
+              <strong id="scrubber-time">0,00 s</strong>
+            </div>
+            <div class="scrubber-row">
+              <button class="button" id="step-back" type="button" aria-label="0,1 Sekunden zurück">−0,1 s</button>
+              <input id="time-scrubber" type="range" min="0" max="9.03" step="0.01" value="0" aria-label="Zeitpunkt der Fallanimation">
+              <button class="button" id="step-forward" type="button" aria-label="0,1 Sekunden vor">+0,1 s</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -103,6 +115,8 @@
             <button class="mode-button" id="height-position" type="button" aria-pressed="true">Höhe y</button>
             <button class="mode-button" id="distance-position" type="button" aria-pressed="false">Fallstrecke Δy</button>
           </div>
+          <button class="button" id="compare-mode" type="button" aria-pressed="false">Vergleichsmodell einblenden</button>
+          <p class="comparison-key" id="comparison-key" aria-live="polite"></p>
         </div>
         <div class="motion-values" aria-label="Aktuelle Werte der Bewegungsdiagramme">
           <div class="motion-value"><span>Zeit t</span><strong id="motion-time">0,00 s</strong></div>
@@ -158,6 +172,9 @@
         ideal: document.getElementById('ideal-mode'),
         drag: document.getElementById('drag-mode'),
         timeScale: document.getElementById('time-scale'),
+        timeScrubber: document.getElementById('time-scrubber'),
+        scrubberTime: document.getElementById('scrubber-time'),
+        compareMode: document.getElementById('compare-mode'),
         time: document.getElementById('time-readout'),
         height: document.getElementById('height-readout'),
         speed: document.getElementById('speed-readout'),
@@ -184,6 +201,7 @@
         motionAcceleration: document.getElementById('motion-acceleration'),
         positionChartTitle: document.getElementById('position-chart-title'),
         positionChartNote: document.getElementById('position-chart-note'),
+        comparisonKey: document.getElementById('comparison-key'),
         positionChart: document.getElementById('position-chart'),
         speedChart: document.getElementById('speed-chart'),
         accelerationChart: document.getElementById('acceleration-chart'),
@@ -197,6 +215,7 @@
         playing: false,
         landed: false,
         positionMode: 'height',
+        compareMode: false,
         timeScale: CONFIG.defaultTimeScale,
         lastFrame: performance.now()
       };
@@ -250,7 +269,11 @@
       function formatJ(joule) { return `${Math.abs(joule) < 0.5 ? '0' : number.format(joule)} J`; }
 
       function updateUI(model = sample()) {
-        dom.time.textContent = `${model.time.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`;
+        dom.timeScrubber.max = model.impactTime.toFixed(2);
+        dom.timeScrubber.value = String(model.time);
+        const formattedTime = `${model.time.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`;
+        dom.time.textContent = formattedTime;
+        dom.scrubberTime.textContent = formattedTime;
         dom.height.textContent = `${number.format(model.height)} m`;
         dom.speed.textContent = `${number.format(model.speed)} m/s`;
         dom.acceleration.textContent = `${model.acceleration.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m/s²`;
@@ -296,6 +319,12 @@
         dom.play.textContent = state.playing ? '⏸ Pause' : (model.landed ? '▶ Noch einmal' : '▶ Start');
         dom.ideal.setAttribute('aria-pressed', String(state.mode === 'ideal'));
         dom.drag.setAttribute('aria-pressed', String(state.mode === 'drag'));
+        dom.compareMode.setAttribute('aria-pressed', String(state.compareMode));
+        dom.compareMode.textContent = state.compareMode ? 'Vergleichsmodell ausblenden' : 'Vergleichsmodell einblenden';
+        dom.comparisonKey.classList.toggle('visible', state.compareMode);
+        dom.comparisonKey.textContent = state.mode === 'ideal'
+          ? 'Durchgezogen (Blau): ohne Luftwiderstand · Gestrichelt (Orange): mit Luftwiderstand'
+          : 'Durchgezogen (Orange): mit Luftwiderstand · Gestrichelt (Blau): ohne Luftwiderstand';
       }
 
       function resizeCanvas() {
@@ -338,9 +367,11 @@
         const margin = { left: 52, right: 16, top: 24, bottom: 48 };
         const plotWidth = width - margin.left - margin.right;
         const plotHeight = height - margin.top - margin.bottom;
-        const endTime = currentModel.impactTime;
+        const comparisonMode = currentModel.mode === 'ideal' ? 'drag' : 'ideal';
+        const endTime = state.compareMode ? Math.max(currentModel.impactTime, impactTime(comparisonMode)) : currentModel.impactTime;
         const endModel = sample(currentModel.mode, endTime);
-        const yMaximum = kind === 'position' ? CONFIG.startHeight : (kind === 'speed' ? niceMaximum(endModel.speed * 1.08, 10) : 10);
+        const comparisonEnd = state.compareMode ? sample(comparisonMode, impactTime(comparisonMode)) : endModel;
+        const yMaximum = kind === 'position' ? CONFIG.startHeight : (kind === 'speed' ? niceMaximum(Math.max(endModel.speed, comparisonEnd.speed) * 1.08, 10) : 10);
         const xAt = time => margin.left + time / endTime * plotWidth;
         const yAt = value => margin.top + (1 - clamp(value / yMaximum, 0, 1)) * plotHeight;
         const formatTick = value => Number.isInteger(value) ? String(value) : value.toFixed(1).replace('.', ',');
@@ -404,8 +435,44 @@
           }
           chartContext.stroke();
         }
-        strokeCurve(endTime, 'rgba(15,118,110,.22)', 3);
-        if (currentModel.time > 0) strokeCurve(currentModel.time, '#0f766e', 3.2);
+        if (state.compareMode) {
+          const compareEnd = impactTime(comparisonMode);
+          const compareColor = comparisonMode === 'ideal' ? '#28799a' : '#b9644f';
+          const compareFade = comparisonMode === 'ideal' ? 'rgba(40,121,154,.38)' : 'rgba(185,100,79,.38)';
+          const activeColor = currentModel.mode === 'ideal' ? '#28799a' : '#b9644f';
+          const activeFade = currentModel.mode === 'ideal' ? 'rgba(40,121,154,.24)' : 'rgba(185,100,79,.24)';
+          function strokeCompareCurve(until, color, widthPx) {
+            const segments = 120;
+            chartContext.strokeStyle = color;
+            chartContext.lineWidth = widthPx;
+            chartContext.setLineDash([7, 5]);
+            chartContext.beginPath();
+            for (let index = 0; index <= segments; index += 1) {
+              const time = until * index / segments;
+              const x = xAt(time), y = yAt(chartValue(kind, sample(comparisonMode, time)));
+              if (index === 0) chartContext.moveTo(x, y); else chartContext.lineTo(x, y);
+            }
+            chartContext.stroke();
+            chartContext.setLineDash([]);
+          }
+          strokeCompareCurve(compareEnd, compareFade, 2.4);
+          strokeCurve(currentModel.impactTime, activeFade, 2.8);
+          if (currentModel.time > 0) {
+            strokeCompareCurve(Math.min(currentModel.time, compareEnd), compareColor, 2.8);
+            strokeCurve(currentModel.time, activeColor, 3.2);
+          }
+          const compareAtNow = sample(comparisonMode, Math.min(currentModel.time, compareEnd));
+          chartContext.fillStyle = '#ffffff';
+          chartContext.strokeStyle = compareColor;
+          chartContext.lineWidth = 2.4;
+          chartContext.beginPath();
+          chartContext.arc(xAt(compareAtNow.time), yAt(chartValue(kind, compareAtNow)), 4.5, 0, Math.PI * 2);
+          chartContext.fill();
+          chartContext.stroke();
+        } else {
+          strokeCurve(endTime, 'rgba(15,118,110,.22)', 3);
+          if (currentModel.time > 0) strokeCurve(currentModel.time, '#0f766e', 3.2);
+        }
 
         const currentX = xAt(currentModel.time);
         const currentY = yAt(chartValue(kind, currentModel));
@@ -546,7 +613,8 @@
         ctx.font = '600 14px system-ui, sans-serif';
         ctx.fillText(state.mode === 'drag' ? 'MIT LUFTWIDERSTAND' : 'OHNE LUFTWIDERSTAND', 25, 36);
 
-        if (model.mode === 'drag' && model.speed > .97 * TERMINAL_SPEED) {
+        const showTerminalBadge = model.mode === 'drag' && model.speed > .97 * TERMINAL_SPEED;
+        if (showTerminalBadge) {
           ctx.fillStyle = '#fff8dd';
           ctx.fillRect(14, 57, 202, 31);
           ctx.strokeStyle = '#c99b61';
@@ -555,6 +623,84 @@
           ctx.font = '600 14px system-ui, sans-serif';
           ctx.fillText('TEMPO FAST KONSTANT', 24, 77);
         }
+        const weight = CONFIG.mass * CONFIG.g;
+        const dragForce = model.mode === 'drag' ? Math.max(0, weight - CONFIG.mass * model.acceleration) : 0;
+        const maxArrowLen = 52;
+        const minOriginY = (showTerminalBadge ? 96 : 58) + maxArrowLen + 4;
+        const originX = Math.max(126, runnerX - 38);
+        const originY = clamp(runnerY, minOriginY, h - maxArrowLen - 18);
+        function drawForcePill(rightX, centerY, sub, valueText, borderColor, textColor) {
+          ctx.save();
+          ctx.font = '600 14px system-ui, sans-serif';
+          const fWidth = ctx.measureText('F').width;
+          const valWidth = ctx.measureText(' ' + valueText).width;
+          ctx.font = '600 10px system-ui, sans-serif';
+          const subWidth = ctx.measureText(sub).width;
+          const padX = 7;
+          const boxW = Math.ceil(fWidth + subWidth + valWidth + padX * 2);
+          const boxH = 24;
+          const boxX = Math.max(12, Math.round(rightX - boxW));
+          const boxY = Math.round(centerY - boxH / 2);
+          ctx.fillStyle = 'rgba(255,253,248,.94)';
+          ctx.fillRect(boxX, boxY, boxW, boxH);
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(boxX + 0.5, boxY + 0.5, boxW - 1, boxH - 1);
+          ctx.fillStyle = textColor;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = '600 14px system-ui, sans-serif';
+          ctx.fillText('F', boxX + padX, centerY);
+          ctx.font = '600 10px system-ui, sans-serif';
+          ctx.fillText(sub, boxX + padX + fWidth, centerY + 3.5);
+          ctx.font = '600 14px system-ui, sans-serif';
+          ctx.fillText(' ' + valueText, boxX + padX + fWidth + subWidth, centerY);
+          ctx.restore();
+        }
+        function drawVerticalArrow(x, yStart, yEnd, color) {
+          const dy = yEnd - yStart;
+          const absDy = Math.abs(dy);
+          if (absDy < 2) return;
+          const dir = Math.sign(dy);
+          const head = Math.min(9, Math.max(5, absDy * 0.45));
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x, yStart);
+          ctx.lineTo(x, yEnd - dir * (head - 2));
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x - 6, yEnd - dir * head);
+          ctx.lineTo(x, yEnd);
+          ctx.lineTo(x + 6, yEnd - dir * head);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.strokeStyle = 'rgba(37,51,47,.32)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(runnerX - 14, runnerY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        drawVerticalArrow(originX, originY, originY + maxArrowLen, '#b9644f');
+        drawForcePill(originX - 10, originY + 26, 'G', `${number.format(weight)} N`, '#b9644f', '#8f493b');
+        if (dragForce > 1) {
+          const dragLength = maxArrowLen * (dragForce / weight);
+          drawVerticalArrow(originX, originY, originY - dragLength, '#28799a');
+          drawForcePill(originX - 10, originY - 24, 'W', `${number.format(dragForce)} N`, '#28799a', '#1d5670');
+        }
+        ctx.fillStyle = '#25332f';
+        ctx.beginPath();
+        ctx.arc(originX, originY, 3.5, 0, Math.PI * 2);
+        ctx.fill();
         drawMotionCharts(model);
       }
 
@@ -576,8 +722,9 @@
       }
 
       function advance(seconds) {
-        const amount = Math.max(0, Number(seconds) || 0);
-        state.simTime = Math.min(impactTime(), state.simTime + amount);
+        const amount = Number(seconds) || 0;
+        state.playing = false;
+        state.simTime = clamp(state.simTime + amount, 0, impactTime());
         state.landed = state.simTime >= impactTime() - 1e-10;
         const model = sample();
         updateUI(model);
@@ -598,6 +745,17 @@
       dom.ideal.addEventListener('click', () => setMode('ideal', { play: true }));
       dom.drag.addEventListener('click', () => setMode('drag', { play: true }));
       dom.timeScale.addEventListener('change', () => { state.timeScale = Number(dom.timeScale.value) || CONFIG.defaultTimeScale; });
+      dom.timeScrubber.addEventListener('input', () => {
+        state.playing = false;
+        const raw = Number(dom.timeScrubber.value);
+        state.simTime = raw >= impactTime() - 0.015 ? impactTime() : clamp(raw, 0, impactTime());
+        state.landed = state.simTime >= impactTime() - 1e-10;
+        state.lastFrame = performance.now();
+        const model = sample(); updateUI(model); draw(model);
+      });
+      document.getElementById('step-back').addEventListener('click', () => advance(-0.1));
+      document.getElementById('step-forward').addEventListener('click', () => advance(0.1));
+      dom.compareMode.addEventListener('click', () => { state.compareMode = !state.compareMode; updateUI(); drawMotionCharts(); });
       dom.heightPosition.addEventListener('click', () => {
         state.positionMode = 'height';
         updateUI();

@@ -29,7 +29,7 @@
     .foot{margin:16px 3px;color:#62716c;font-size:.8rem}
     @media(max-width:760px){.below{grid-template-columns:1fr}.scene-head{padding:10px 12px}.scene-caption{padding:9px 12px}.controls,.explain{padding:15px}svg{height:auto}}
     @media(prefers-reduced-motion:reduce){.fill{transition:none}}
-  
+
 :root{--paper:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--muted:#626269;--action:#0066cc;--action-pressed:#0055aa;--surface-soft:#eaf3ff;--line:#dedee3;--control-line:#85858b;color:var(--ink);background:var(--paper);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 body{background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:20px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left))}.app{max-width:1180px;margin:auto}header,.top{flex-wrap:wrap;gap:16px}header>div{min-width:0;flex:1}h1{font:600 clamp(24px,3vw,32px)/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;overflow-wrap:anywhere}header p{color:var(--muted);font-size:16px}.home{width:auto;height:auto;min-width:48px;min-height:48px;padding:8px 12px;white-space:nowrap;font-size:16px;background:var(--surface);color:var(--action);border:1px solid var(--control-line);border-radius:12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:none}.head,.scene-head{font-weight:600;border-color:var(--line);font-size:17px;flex-wrap:wrap}.buttons{gap:8px}button,input{font:inherit}button,.buttons button{min-width:48px;min-height:48px;line-height:1.4;font-weight:600;border:1px solid var(--control-line);background:var(--surface);color:var(--ink);padding:10px 12px;box-shadow:none;overflow-wrap:anywhere}button,a,input,summary{touch-action:manipulation}button.primary,button[aria-pressed=true],.buttons button[aria-pressed=true]{background:var(--action);color:white;border-color:var(--action)}button:active,.buttons button:active{background:var(--surface-soft);color:var(--action)}button.primary:active,button[aria-pressed=true]:active{background:var(--action-pressed);color:white}button:disabled{background:var(--paper);color:var(--muted);cursor:default}:focus-visible,button:focus-visible,input:focus-visible,.home:focus-visible,.buttons button:focus-visible{outline:3px solid var(--action);outline-offset:3px}
@@ -41,9 +41,16 @@ details a{display:inline-flex;align-items:center;min-height:48px}
 .carrier-switch{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .carrier-switch button{flex:1 1 220px;border-radius:12px}
 .carrier-note{margin:0;padding:8px 16px;font-size:14px;color:var(--muted)}
+.field-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.control-group{display:grid;gap:6px;min-width:0}
+.control-group-label{font-size:14px;font-weight:600;color:var(--muted)}
+.segmented{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.segmented button{border-radius:12px}
+@media(max-width:720px){.field-controls{grid-template-columns:1fr}}
 dialog{width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:20px;padding:24px;color:var(--ink);background:var(--surface)}
 dialog::backdrop{background:rgb(29 29 31 / .45)}
 dialog h2{margin:0;font-size:24px;line-height:1.25}dialog p{line-height:1.5}dialog .choices{display:grid;gap:12px}dialog button{border-radius:12px;width:100%}
+.parameter{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:12px 0;color:var(--ink)}.parameter strong{font-variant-numeric:tabular-nums}.parameter input{grid-column:1/-1;width:100%;min-height:48px;accent-color:var(--action)}.parameter input:disabled{opacity:.55}#voltageChart{display:block;width:100%;height:175px;background:var(--paper);border:1px solid var(--line);border-radius:12px}.chart-title{margin:18px 0 8px;font-size:16px;font-weight:600}
 </style>
 </head>
 <body>
@@ -64,6 +71,22 @@ dialog h2{margin:0;font-size:24px;line-height:1.25}dialog p{line-height:1.5}dial
       <button type="button" id="electronMode" aria-pressed="false">Elektronen</button>
     </div>
     <p class="carrier-note" id="carrierNote">Wähle zuerst eine Betrachtungsweise.</p>
+    <div class="field-controls">
+      <div class="control-group" role="group" aria-label="Bewegungsrichtung wählen">
+        <span class="control-group-label">Bewegungsrichtung</span>
+        <div class="segmented">
+          <button type="button" id="dirLeft" aria-pressed="false">← Links</button>
+          <button type="button" id="dirRight" aria-pressed="true">Rechts →</button>
+        </div>
+      </div>
+      <div class="control-group" role="group" aria-label="Magnetfeldrichtung wählen">
+        <span class="control-group-label">Magnetfeld</span>
+        <div class="segmented">
+          <button type="button" id="fieldIn" aria-pressed="true">× in Ebene</button>
+          <button type="button" id="fieldOut" aria-pressed="false">• aus Ebene</button>
+        </div>
+      </div>
+    </div>
       <div class="buttons" role="group" aria-label="Geschwindigkeit wählen">
         <button type="button" id="slow" aria-pressed="false">Langsam</button>
         <button type="button" id="fast" aria-pressed="false">Schnell</button>
@@ -73,45 +96,49 @@ dialog h2{margin:0;font-size:24px;line-height:1.25}dialog p{line-height:1.5}dial
 <p class="scene-pan-note">↔ Die Zeichnung lässt sich auf schmalen Fenstern seitlich verschieben.</p><div class="scene-scroll" tabindex="0" aria-label="Zeichnung seitlich verschieben">
     <svg id="scene" viewBox="0 0 960 535" role="img" aria-labelledby="sceneTitle sceneDesc">
       <title id="sceneTitle">Leiterstab zwischen festen Messschienen</title>
-      <desc id="sceneDesc">Ein senkrechter Leiterstab bewegt sich nach rechts durch ein homogenes Magnetfeld in die Bildebene. Ein festes Voltmeter misst zwischen oberem und unterem Kontakt.</desc>
+      <desc id="sceneDesc">Ein senkrechter Leiterstab bewegt sich durch ein homogenes Magnetfeld. Richtung von Bewegung und Magnetfeld sind einstellbar. Ein festes Voltmeter misst die Spannung oben gegen unten.</desc>
       <defs>
-        <pattern id="fieldPattern" width="45" height="45" patternUnits="userSpaceOnUse"><path d="M18 18l9 9m0-9l-9 9" stroke="#7395a0" stroke-width="2" stroke-linecap="round"/></pattern>
+        <pattern id="fieldPattern" width="45" height="45" patternUnits="userSpaceOnUse"><path id="fieldMark" d="M18 18l9 9m0-9l-9 9" stroke="#7395a0" stroke-width="2" stroke-linecap="round"/></pattern>
         <marker id="arrowBlue" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M0 0l14 7-14 7z" fill="#28799a"/></marker>
         <marker id="arrowOrange" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M0 0l14 7-14 7z" fill="#d18a31"/></marker>
         <marker id="arrowMove" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0l18 9-18 9z" fill="#0f766e"/></marker>
       </defs>
       <rect x="250" y="88" width="590" height="370" rx="18" fill="#eaf2f2" stroke="#b9d0d0"/>
       <rect x="255" y="93" width="580" height="360" fill="url(#fieldPattern)"/>
-      <rect x="267" y="92" width="276" height="34" rx="8" fill="#eaf2f2"/>
-      <text x="275" y="116" fill="#446570" font-size="17" font-weight="750">Magnetfeld in die Bildebene ×</text>
-      <path d="M165 214V157H820M165 322V385H820" fill="none" stroke="#7a8987" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="275" y="480" fill="#596a68" font-size="16">Feste Messschienen · der Stab gleitet auf den Kontakten</text>
+      <rect x="267" y="90" width="292" height="30" rx="8" fill="#eaf2f2"/>
+      <text id="fieldLabel" x="275" y="111" fill="#446570" font-size="16" font-weight="750">Magnetfeld in die Bildebene ×</text>
+      <path id="rails" d="M165 214V157H820M165 322V385H820" fill="none" stroke="#7a8987" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="275" y="492" fill="#596a68" font-size="16">Feste Messschienen · der Stab gleitet auf den Kontakten</text>
       <circle cx="165" cy="268" r="57" fill="#fffdf8" stroke="#1b5b57" stroke-width="4"/>
       <text x="165" y="249" text-anchor="middle" fill="#4b6460" font-size="15" font-weight="700">VOLTMETER</text>
       <text id="meterSvg" x="165" y="281" text-anchor="middle" fill="#173d39" font-size="27" font-weight="850">0,00 V</text>
-      <text x="112" y="185" fill="#a25545" font-size="23" font-weight="800">+</text>
-      <text x="111" y="370" fill="#28799a" font-size="25" font-weight="800">−</text>
+      <text id="topTerminal" x="112" y="185" fill="#a25545" font-size="23" font-weight="800">+</text>
+      <text id="bottomTerminal" x="111" y="370" fill="#28799a" font-size="25" font-weight="800">−</text>
       <g id="rodGroup" transform="translate(360 0)">
-        <rect x="-18" y="152" width="36" height="238" rx="12" fill="#4f5d60" stroke="#273c40" stroke-width="3"/>
-        <rect x="-12" y="166" width="24" height="210" rx="8" fill="#b9c7c6"/>
-        <circle cy="157" r="8" fill="#d3aa59" stroke="#715934" stroke-width="2"/>
-        <circle cy="385" r="8" fill="#d3aa59" stroke="#715934" stroke-width="2"/>
+        <rect id="rodBody" x="-18" y="152" width="36" height="238" rx="12" fill="#4f5d60" stroke="#273c40" stroke-width="3"/>
+        <rect id="rodFace" x="-12" y="166" width="24" height="210" rx="8" fill="#b9c7c6"/>
+        <circle id="rodTop" cy="157" r="8" fill="#d3aa59" stroke="#715934" stroke-width="2"/>
+        <circle id="rodBottom" cy="385" r="8" fill="#d3aa59" stroke="#715934" stroke-width="2"/>
         <g id="carriers" fill="#266f96" stroke="#fff" stroke-width="2"></g>
         <g id="positive" fill="#b65f48" font-size="25" font-weight="850" opacity="0"><text x="-39" y="187">+</text><text x="21" y="187">+</text></g>
         <g id="negative" fill="#266f96" font-size="29" font-weight="850" opacity="0"><text x="-39" y="380">−</text><text x="21" y="380">−</text></g>
-        <rect x="-53" y="409" width="106" height="30" rx="7" fill="#eaf2f2"/>
-        <text x="0" y="430" text-anchor="middle" fill="#324a49" font-size="17" font-weight="800">Leiterstab</text>
+        <rect id="rodLabelBox" x="-53" y="409" width="106" height="30" rx="7" fill="#eaf2f2"/>
+        <text id="rodLabel" x="0" y="430" text-anchor="middle" fill="#324a49" font-size="17" font-weight="800">Leiterstab</text>
       </g>
-      <g id="motion" opacity="0"><line id="motionLine" x1="392" y1="69" x2="458" y2="69" stroke="#0f766e" stroke-width="5" marker-end="url(#arrowMove)"/><text id="motionText" x="400" y="53" fill="#0c675e" font-size="17" font-weight="800">Bewegung</text></g>
+      <g id="motion" opacity="0"><line id="motionLine" x1="392" y1="69" x2="458" y2="69" stroke="#0f766e" stroke-width="5" marker-end="url(#arrowMove)"/><text id="motionText" x="425" y="53" text-anchor="middle" fill="#0c675e" font-size="17" font-weight="800">Bewegung</text></g>
       <g id="forceMag" opacity="0"><line id="magLine" x1="420" y1="210" x2="420" y2="270" stroke="#28799a" stroke-width="5" marker-end="url(#arrowBlue)"/><text id="magText" x="435" y="239" fill="#175d7d" stroke="#eaf2f2" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="800">Lorentzkraft</text></g>
       <g id="forceElec" opacity="0"><line id="elecLine" x1="420" y1="365" x2="420" y2="305" stroke="#d18a31" stroke-width="5" marker-end="url(#arrowOrange)"/><text id="elecText" x="435" y="354" fill="#956017" stroke="#eaf2f2" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="800">elektrische Kraft</text></g>
     </svg></div>
-    <div class="scene-caption">Das Voltmeter misst oben gegen unten. Kreuze zeigen die Feldrichtung in die Bildebene.</div>
+    <div class="scene-caption">Das Voltmeter misst oben gegen unten. × bedeutet in die, • aus der Bildebene.</div>
   </section>
   <div class="below">
     <section class="card controls"><h2>Bewege den Leiterstab</h2>
-      <p>Wähle während der Fahrt eine andere Geschwindigkeit oder halte an. Ein erneuter Start setzt den Stab an den Anfang, sobald er rechts angekommen ist.</p>
+      <p>Wähle während der Fahrt eine andere Geschwindigkeit, kehre Richtung oder Feld um oder passe B, ℓ und v an. Am Rand startet die Bewegung beim nächsten Start wieder am passenden Feldanfang.</p>
       <div class="readout"><span>Spannung oben gegen unten</span><strong id="meterRead" aria-live="off">0,00 V</strong></div>
+      <label class="parameter">Magnetfeld B <strong id="fieldValue">0,50 T</strong><input id="fieldRange" type="range" min="0.1" max="1" step="0.05" value="0.5"></label>
+      <label class="parameter">Stablänge ℓ <strong id="lengthValue">0,40 m</strong><input id="lengthRange" type="range" min="0.2" max="0.5" step="0.05" value="0.4"></label>
+      <label class="parameter">Geschwindigkeit v <strong id="velocityValue">0,0 m/s</strong><input id="velocityRange" type="range" min="0" max="3" step="0.1" value="0"></label>
+      <h3 class="chart-title">Spannungsverlauf U(t)</h3><canvas id="voltageChart" aria-label="Zeitdiagramm der Spannung"></canvas>
     </section>
     <section class="card explain"><h2 id="forceTitle">Kräfte auf einen Ladungsträger</h2>
       <div class="force"><span id="magLabel">Lorentzkraft</span><span id="magWord">keine</span><div class="track" style="grid-column:1/-1"><div class="fill mag" id="magBar"></div></div></div>
@@ -119,15 +146,16 @@ dialog h2{margin:0;font-size:24px;line-height:1.25}dialog p{line-height:1.5}dial
       <p class="status" id="status" role="status" aria-live="polite">Wähle zuerst eine Betrachtungsweise.</p>
     </section>
   </div>
-  <details class="card"><summary>Was ist an diesem Modell vereinfacht?</summary><p>Magnetfeld und Stablänge bleiben fest. Für die Beispielanzeige gelten 0,5 Tesla und 0,4 Meter; „langsam“ steht für 1 Meter pro Sekunde, „schnell“ für 2 Meter pro Sekunde. Das Voltmeter ist hochohmig, sodass durch den Messkreis praktisch kein Strom fließt. Die feste Schienenanordnung ist für die Messung vereinfacht dargestellt. Stabbewegung und Ladungsausgleich laufen in Zeitlupe; Ladungsträger, Ladungszeichen und die Verschiebung der Ladungsträger sind stark vergrößert. Die Balken zeigen die Stärke der Kräfte qualitativ.</p></details>
+  <details class="card"><summary>Was ist an diesem Modell vereinfacht?</summary><p>Das homogene Magnetfeld, die Stablänge und die Geschwindigkeit sind verstellbar. Die ideale Induktionsspannung folgt U = B · ℓ · v; ihr Vorzeichen hängt von Bewegungs- und Feldrichtung ab. Das Voltmeter ist hochohmig, sodass durch den Messkreis praktisch kein Strom fließt. Die feste Schienenanordnung ist für die Messung vereinfacht dargestellt. Stabbewegung und Ladungsausgleich laufen in Zeitlupe; Ladungsträger, Ladungszeichen und ihre Verschiebung sind stark vergrößert. Die Kraftbalken zeigen die Stärke qualitativ.</p></details>
   <p class="foot">Beobachte: Bewegung → Lorentzkraft → Ladungstrennung → elektrische Gegenkraft → neue Spannung.</p>
 </main>
 <script>
 (()=>{
   'use strict';
   const $=id=>document.getElementById(id);
-  const B=0.5, length=0.4, speed={stop:0,slow:1,fast:2};
-  const state={carrier:null,mode:'stop',x:360,voltage:0,last:performance.now()};
+  const speed={stop:0,slow:1,fast:2};
+  const MIN_X=300,MAX_X=760,START_RIGHT=360,START_LEFT=720,MAX_E=3;
+  const state={carrier:null,mode:'stop',x:START_RIGHT,voltage:0,last:performance.now(),direction:1,fieldSign:1,B:0.5,length:0.4,velocity:0,elapsed:0,lastSample:0,history:[{t:0,u:0}]};
   const particles=[];
   for(let i=0;i<7;i++){
     const particle=document.createElementNS('http://www.w3.org/2000/svg','g');
@@ -140,13 +168,33 @@ dialog h2{margin:0;font-size:24px;line-height:1.25}dialog p{line-height:1.5}dial
     minus.textContent='−';
     particle.append(c,minus);$('carriers').append(particle);particles.push(particle);
   }
-  const fmt=n=>n.toFixed(2).replace('.',',')+' V';
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const fmt=n=>{const clean=Math.abs(n)<0.005?0:n;return (clean<0?'−':'')+Math.abs(clean).toFixed(2).replace('.',',')+' V'};
   const near=(a,b)=>Math.abs(a-b)<0.008;
+  function currentSpeed(){return state.mode==='custom'?state.velocity:speed[state.mode]}
+  function ensureTrackSpace(){
+    if(state.direction===1&&state.x>=MAX_X)state.x=START_RIGHT;
+    if(state.direction===-1&&state.x<=MIN_X)state.x=START_LEFT;
+  }
   function setMode(mode){
     if(!state.carrier)return;
-    if(mode!=='stop'&&state.x>=760)state.x=360;
+    if(mode!=='stop')ensureTrackSpace();
     state.mode=mode;
     for(const key of ['slow','fast','stop'])$(key).setAttribute('aria-pressed',String(key===mode));
+    render();
+  }
+  function setDirection(dir){
+    if(!state.carrier)return;
+    state.direction=dir;
+    if(currentSpeed()===0){
+      if(dir===-1&&state.x<=START_RIGHT)state.x=START_LEFT;
+      else if(dir===1&&state.x>=START_LEFT)state.x=START_RIGHT;
+    }
+    render();
+  }
+  function setFieldSign(sign){
+    if(!state.carrier)return;
+    state.fieldSign=sign;
     render();
   }
   function chooseCarrier(carrier){
@@ -157,70 +205,182 @@ dialog h2{margin:0;font-size:24px;line-height:1.25}dialog p{line-height:1.5}dial
       $(carrier==='positive'?'positiveMode':'electronMode').focus();
     }
   }
+  function drawVoltageChart(){
+    const canvas=$('voltageChart');
+    const rect=canvas.getBoundingClientRect();
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    if(rect.width<20)return;
+    const pixelWidth=Math.round(rect.width*dpr),pixelHeight=Math.round(rect.height*dpr);
+    if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){canvas.width=pixelWidth;canvas.height=pixelHeight}
+    const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+    const w=rect.width,h=rect.height,p={l:66,r:14,t:16,b:30};
+    const plotW=w-p.l-p.r,plotH=h-p.t-p.b,midY=p.t+plotH/2;
+    c.clearRect(0,0,w,h);
+    c.font='500 14px system-ui, sans-serif';
+    c.textBaseline='middle';
+    const maxAbs=Math.max(0.4,...state.history.map(point=>Math.abs(point.u)),Math.abs(state.voltage));
+    const peak=Math.ceil(maxAbs*1.15*4)/4;
+    c.strokeStyle='#c9c9ce';c.lineWidth=1.2;
+    c.beginPath();c.moveTo(p.l,p.t);c.lineTo(p.l,h-p.b);c.lineTo(w-p.r,h-p.b);c.stroke();
+    c.setLineDash([4,4]);c.strokeStyle='#9ea3a8';
+    c.beginPath();c.moveTo(p.l,midY);c.lineTo(w-p.r,midY);c.stroke();
+    c.setLineDash([]);
+    c.fillStyle='#626269';c.textAlign='right';
+    const fmtAxis=val=>val.toFixed(2).replace('.',',')+' V';
+    c.fillText('+'+fmtAxis(peak),p.l-7,p.t+2);
+    c.fillText('0,00 V',p.l-7,midY);
+    c.fillText('−'+fmtAxis(peak),p.l-7,h-p.b-2);
+    c.textAlign='right';c.fillText('t (12 s Fenster)',w-p.r,h-12);
+    if(state.history.length<2)return;
+    const end=Math.max(12,state.elapsed),start=end-12;
+    const toX=t=>p.l+clamp((t-start)/12,0,1)*plotW;
+    const toY=u=>p.t+(peak-clamp(u,-peak,peak))/(2*peak)*plotH;
+    c.strokeStyle='#0066cc';c.lineWidth=2.6;c.lineJoin='round';c.lineCap='round';c.beginPath();
+    state.history.forEach((point,index)=>{const x=toX(point.t),y=toY(point.u);if(index===0)c.moveTo(x,y);else c.lineTo(x,y)});
+    c.stroke();
+    const last=state.history[state.history.length-1];
+    c.fillStyle='#0066cc';c.beginPath();c.arc(toX(last.t),toY(last.u),4,0,Math.PI*2);c.fill();
+  }
   function render(){
     const positive=state.carrier==='positive';
+    const v=currentSpeed();
+    const target=state.B*state.length*v*state.direction*state.fieldSign;
+    const voltagePositive=state.voltage>=0;
+    const hasVoltage=Math.abs(state.voltage)>=0.008;
+    const magSign=state.direction*state.fieldSign*(positive?-1:1);
+    const elecSign=(voltagePositive?1:-1)*(positive?1:-1);
+    const eMag=state.B*v;
+    const eElec=Math.abs(state.voltage)/state.length;
+    const chargeNorm=clamp((state.voltage/state.length)/1.5,-1,1);
     $('positiveMode').setAttribute('aria-pressed',String(positive));
     $('electronMode').setAttribute('aria-pressed',String(state.carrier==='electrons'));
-    for(const id of ['slow','fast','stop','reset'])$(id).disabled=!state.carrier;
+    for(const id of ['slow','fast','stop','reset','dirLeft','dirRight','fieldIn','fieldOut','fieldRange','lengthRange','velocityRange'])$(id).disabled=!state.carrier;
     $('carriers').setAttribute('opacity',state.carrier?'1':'0');
     $('carriers').setAttribute('fill',positive?'#b65f48':'#266f96');
     particles.forEach(p=>p.querySelector('text').textContent=positive?'+':'−');
     $('forceTitle').textContent=positive?'Kräfte auf einen positiven Ladungsträger':state.carrier?'Kräfte auf ein Elektron':'Kräfte auf einen Ladungsträger';
-    $('magLabel').textContent=(state.carrier?(positive?'↑ ':'↓ '):'')+'Lorentzkraft';
-    $('elecLabel').textContent=(state.carrier?(positive?'↓ ':'↑ '):'')+'elektrische Kraft';
+    $('magLabel').textContent=(state.carrier&&v>0?(magSign<0?'↑ ':'↓ '):'')+'Lorentzkraft';
+    $('elecLabel').textContent=(state.carrier&&hasVoltage?(elecSign<0?'↑ ':'↓ '):'')+'elektrische Kraft';
     $('carrierNote').textContent=positive?'Modell: Bewegliche positive Ladungsträger. In einem Metall bewegen sich tatsächlich Elektronen.':state.carrier?'Elektronenmodell: Die beweglichen Ladungsträger im Metall sind negativ geladen.':'Wähle zuerst eine Betrachtungsweise.';
-    const v=speed[state.mode],target=B*length*v,charge=state.voltage/0.4;
+    $('dirLeft').setAttribute('aria-pressed',String(state.direction===-1));
+    $('dirRight').setAttribute('aria-pressed',String(state.direction===1));
+    $('fieldIn').setAttribute('aria-pressed',String(state.fieldSign===1));
+    $('fieldOut').setAttribute('aria-pressed',String(state.fieldSign===-1));
+    $('fieldLabel').textContent=state.fieldSign===1?'Magnetfeld in die Bildebene ×':'Magnetfeld aus der Bildebene •';
+    $('fieldMark').setAttribute('d',state.fieldSign===1?'M18 18l9 9m0-9l-9 9':'M22.5 22.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0');
+    for(const id of ['slow','fast','stop'])$(id).setAttribute('aria-pressed',String(state.mode===id));
+    $('fieldValue').textContent=state.B.toFixed(2).replace('.',',')+' T';
+    $('lengthValue').textContent=state.length.toFixed(2).replace('.',',')+' m';
+    $('velocityValue').textContent=v.toFixed(1).replace('.',',')+' m/s';
+    if(state.mode!=='custom')$('velocityRange').value=String(v);
     $('rodGroup').setAttribute('transform',`translate(${state.x.toFixed(1)} 0)`);
+    const rodScale=state.length/0.4,rodTop=271-114*rodScale,rodBottom=271+114*rodScale;
+    const polarityShift=rodBottom-rodTop-42;
+    $('positive').setAttribute('transform',voltagePositive?'':`translate(0 ${polarityShift.toFixed(1)})`);
+    $('negative').setAttribute('transform',voltagePositive?'':`translate(0 ${(-polarityShift).toFixed(1)})`);
+    $('rails').setAttribute('d',`M165 214V${rodTop.toFixed(1)}H820M165 322V${rodBottom.toFixed(1)}H820`);
+    $('rodBody').setAttribute('y',(rodTop-5).toFixed(1));$('rodBody').setAttribute('height',(rodBottom-rodTop+10).toFixed(1));
+    $('rodFace').setAttribute('y',(rodTop+9).toFixed(1));$('rodFace').setAttribute('height',(rodBottom-rodTop-18).toFixed(1));
+    $('rodTop').setAttribute('cy',rodTop.toFixed(1));$('rodBottom').setAttribute('cy',rodBottom.toFixed(1));
+    $('rodLabelBox').setAttribute('y',(rodBottom+14).toFixed(1));$('rodLabel').setAttribute('y',(rodBottom+35).toFixed(1));
+    $('positive').querySelectorAll('text').forEach(text=>text.setAttribute('y',(rodTop+34).toFixed(1)));
+    $('negative').querySelectorAll('text').forEach(text=>text.setAttribute('y',(rodBottom-8).toFixed(1)));
+    const chargeSize=Math.abs(chargeNorm);
+    const yMin=rodTop+18,yMax=rodBottom-18,yMid=(yMin+yMax)/2,half=(yMax-yMin)/2;
+    const shiftDir=(voltagePositive?1:-1)*(positive?-1:1);
+    const spread=half*(0.82-0.34*chargeSize);
+    const center=yMid+shiftDir*half*0.44*chargeSize;
+    const radius=Math.min(9,6+3*rodScale);
     particles.forEach((particle,i)=>{
-      const y=202+54*charge+i*(25-7*charge);
-      particle.setAttribute('transform',`translate(${i%2?-6:6} ${(positive?554-y:y).toFixed(1)})`);
+      const u=(i-3)/3;
+      const y=center+u*spread;
+      particle.querySelector('circle').setAttribute('r',radius.toFixed(1));
+      particle.setAttribute('transform',`translate(${i%2?-6:6} ${y.toFixed(1)})`);
     });
-    $('positive').setAttribute('opacity',Math.min(1,charge*1.4).toFixed(2));
-    $('negative').setAttribute('opacity',Math.min(1,charge*1.4).toFixed(2));
+    $('positive').setAttribute('opacity',Math.min(1,chargeSize*1.8).toFixed(2));
+    $('negative').setAttribute('opacity',Math.min(1,chargeSize*1.8).toFixed(2));
     const value=fmt(state.voltage);
     $('meterSvg').textContent=value;$('meterRead').textContent=value;
-    $('magBar').style.width=(v/2*100)+'%';$('elecBar').style.width=(charge*100).toFixed(1)+'%';
-    $('magWord').textContent=v===0?'keine':v===1?'mittel':'stark';
-    $('elecWord').textContent=state.voltage<0.008?'keine':near(state.voltage,target)&&v>0?'gleich groß':state.voltage>target?'überwiegt':'wächst';
+    const reversing=v>0&&hasVoltage&&state.voltage*target<-1e-4;
+    const balanced=v>0&&near(state.voltage,target);
+    $('magBar').style.width=Math.min(100,(eMag/MAX_E)*100).toFixed(1)+'%';
+    $('elecBar').style.width=Math.min(100,(eElec/MAX_E)*100).toFixed(1)+'%';
+    $('magWord').textContent=v===0?'keine':eMag<0.35?'schwach':eMag<0.9?'mittel':'stark';
+    $('elecWord').textContent=!hasVoltage?'keine':reversing?'wirkt mit':balanced?'gleich groß':Math.abs(state.voltage)>Math.abs(target)?'überwiegt':'wächst';
     $('motion').setAttribute('opacity',v>0?'1':'0');
-    $('motionLine').setAttribute('x1',state.x+32);$('motionLine').setAttribute('x2',state.x+92);
-    $('motionText').setAttribute('x',state.x+31);
-    $('forceMag').setAttribute('opacity',v>0?'1':'0');
-    $('forceElec').setAttribute('opacity',charge>0.025?'1':'0');
-    for(const id of ['magLine','elecLine']){$(id).setAttribute('x1',state.x+44);$(id).setAttribute('x2',state.x+44)}
-    $('magLine').setAttribute('y1',positive?365:210);
-    $('magLine').setAttribute('y2',positive?365-30*v:210+30*v);
-    $('elecLine').setAttribute('y1',positive?210:365);
-    $('elecLine').setAttribute('y2',positive?210+60*charge:365-60*charge);
-    $('magText').setAttribute('y',positive?354:239);
-    $('elecText').setAttribute('y',positive?239:354);
-    for(const id of ['magText','elecText']){
-      $(id).setAttribute('x',state.x+(state.x>620?-35:58));
-      $(id).setAttribute('text-anchor',state.x>620?'end':'start');
-    }
+    const moveStart=state.direction===1?state.x+32:state.x-32;
+    const moveEnd=state.direction===1?state.x+92:state.x-92;
+    $('motionLine').setAttribute('x1',moveStart);$('motionLine').setAttribute('x2',moveEnd);
+    $('motionText').setAttribute('x',(moveStart+moveEnd)/2);
+    const arrowLen=e=>e>0.015?Math.min(82,18+21*e):0;
+    const magLen=arrowLen(eMag),elecLen=arrowLen(eElec);
+    const sameForceDir=magLen>0&&elecLen>0&&magSign===elecSign;
+    $('forceMag').setAttribute('opacity',magLen>0?'1':'0');
+    $('forceElec').setAttribute('opacity',elecLen>0?'1':'0');
+    const magX=state.x+44,elecX=sameForceDir?state.x+60:state.x+44;
+    $('magLine').setAttribute('x1',magX);$('magLine').setAttribute('x2',magX);
+    $('elecLine').setAttribute('x1',elecX);$('elecLine').setAttribute('x2',elecX);
+    $('magLine').setAttribute('y1',271);$('magLine').setAttribute('y2',(271+magSign*magLen).toFixed(1));
+    $('elecLine').setAttribute('y1',271);$('elecLine').setAttribute('y2',(271+elecSign*elecLen).toFixed(1));
+    $('magText').setAttribute('y',magSign<0?236:306);
+    $('elecText').setAttribute('y',sameForceDir?(elecSign<0?214:328):(elecSign<0?236:306));
+    const labelsLeft=state.x>620;
+    $('magText').setAttribute('x',labelsLeft?state.x-44:magX+14);
+    $('elecText').setAttribute('x',labelsLeft?state.x-44:elecX+14);
+    $('magText').setAttribute('text-anchor',labelsLeft?'end':'start');
+    $('elecText').setAttribute('text-anchor',labelsLeft?'end':'start');
     let message;
     const carriers=positive?'Die positiven Ladungsträger':'Die Elektronen';
     if(!state.carrier)message='Wähle zuerst eine Betrachtungsweise.';
-    else if(v===0&&state.voltage<0.008)message=`Der Stab steht still. ${carriers} sind gleichmäßig verteilt; das Voltmeter zeigt null.`;
-    else if(state.voltage<target-0.015)message=positive?'Die Lorentzkraft drückt positive Ladungsträger nach oben. Oben entsteht ein positiver, unten ein negativer Ladungsüberschuss; die Spannung wächst.':'Die Lorentzkraft drückt Elektronen nach unten. Oben entsteht Elektronenmangel, unten Elektronenüberschuss; die Spannung wächst.';
-    else if(state.voltage>target+0.015)message=`Die elektrische Kraft überwiegt. ${carriers} wandern zurück; die Spannung sinkt.`;
+    else if(v===0&&!hasVoltage)message=`Der Stab steht still. ${carriers} sind gleichmäßig verteilt, das Voltmeter zeigt null.`;
+    else if(reversing)message='Richtung oder Magnetfeld wurden umgekehrt. Lorentzkraft und elektrische Kraft wirken kurzzeitig zusammen und drehen die Polung um.';
     else if(v===0)message='Der Stab steht. Die elektrische Kraft gleicht die bisherige Ladungstrennung aus.';
-    else message=`Gleichgewicht: Lorentzkraft und elektrische Kraft auf ${positive?'einen positiven Ladungsträger':'ein Elektron'} sind gleich groß. Die Spannung bleibt stabil.`;
+    else if(balanced)message=`Gleichgewicht: Lorentzkraft und elektrische Kraft auf ${positive?'einen positiven Ladungsträger':'ein Elektron'} sind gleich groß. Die Spannung bleibt stabil.`;
+    else if(Math.abs(state.voltage)<Math.abs(target)){
+      const pushDir=magSign<0?'nach oben':'nach unten';
+      const posEnd=target>=0?'Oben':'Unten',negEnd=target>=0?'unten':'oben';
+      message=`Die Lorentzkraft drückt ${positive?'positive Ladungsträger':'Elektronen'} ${pushDir}. ${posEnd} entsteht ein positiver, ${negEnd} ein negativer Pol, der Spannungsbetrag wächst.`;
+    }
+    else message=`Die elektrische Kraft überwiegt. ${carriers} wandern zurück, der Spannungsbetrag sinkt.`;
     if($('status').textContent!==message)$('status').textContent=message;
+    drawVoltageChart();
   }
   function frame(now){
     const dt=Math.min((now-state.last)/1000,0.05);state.last=now;
-    const v=speed[state.mode];
-    if(v>0){state.x=Math.min(760,state.x+v*22*dt);if(state.x>=760)setMode('stop')}
-    const target=B*length*speed[state.mode];
+    const v=currentSpeed();
+    if(state.carrier)state.elapsed+=dt;
+    if(v>0){
+      state.x=clamp(state.x+state.direction*v*22*dt,MIN_X,MAX_X);
+      if((state.direction===1&&state.x>=MAX_X)||(state.direction===-1&&state.x<=MIN_X))setMode('stop');
+    }
+    const target=state.B*state.length*currentSpeed()*state.direction*state.fieldSign;
     state.voltage+= (target-state.voltage)*(1-Math.exp(-dt/0.75));
-    if(state.voltage<0.001&&target===0)state.voltage=0;
+    if(Math.abs(state.voltage)<0.001&&target===0)state.voltage=0;
+    if(state.carrier&&state.elapsed-state.lastSample>=0.08){
+      state.history.push({t:state.elapsed,u:state.voltage});
+      state.history=state.history.filter(point=>state.elapsed-point.t<=12.5);
+      state.lastSample=state.elapsed;
+    }
     render();requestAnimationFrame(frame);
   }
   $('slow').addEventListener('click',()=>setMode('slow'));
   $('fast').addEventListener('click',()=>setMode('fast'));
   $('stop').addEventListener('click',()=>setMode('stop'));
-  $('reset').addEventListener('click',()=>{state.x=360;state.voltage=0;setMode('stop')});
+  $('reset').addEventListener('click',()=>{state.x=state.direction===1?START_RIGHT:START_LEFT;state.voltage=0;state.elapsed=0;state.lastSample=0;state.history=[{t:0,u:0}];state.velocity=0;$('velocityRange').value='0';setMode('stop')});
+  $('dirLeft').addEventListener('click',()=>setDirection(-1));
+  $('dirRight').addEventListener('click',()=>setDirection(1));
+  $('fieldIn').addEventListener('click',()=>setFieldSign(1));
+  $('fieldOut').addEventListener('click',()=>setFieldSign(-1));
+  $('fieldRange').addEventListener('input',event=>{state.B=Number(event.target.value);render()});
+  $('lengthRange').addEventListener('input',event=>{state.length=Number(event.target.value);render()});
+  $('velocityRange').addEventListener('input',event=>{
+    if(!state.carrier)return;
+    state.velocity=Number(event.target.value);
+    if(state.velocity>0)ensureTrackSpace();
+    state.mode=state.velocity===0?'stop':'custom';
+    render();
+  });
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>drawVoltageChart()).observe($('voltageChart'));
   $('choosePositive').addEventListener('click',()=>chooseCarrier('positive'));
   $('chooseElectrons').addEventListener('click',()=>chooseCarrier('electrons'));
   $('positiveMode').addEventListener('click',()=>chooseCarrier('positive'));
