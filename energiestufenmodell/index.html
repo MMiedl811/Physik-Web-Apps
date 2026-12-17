@@ -29,6 +29,7 @@ body{height:auto;width:auto;overflow:visible;margin:0;padding:20px max(20px,env(
 .card,.spectrum-card{border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
 .card-header{padding:14px 16px;border-bottom:1px solid var(--line);font-size:17px;font-weight:600;line-height:1.4}
 .card-body{overflow:visible;padding:16px;display:flex;flex-direction:column;gap:12px}
+.nudge-row{display:grid;grid-template-columns:repeat(4,minmax(48px,1fr));gap:6px;margin-top:6px}.nudge-btn{min-height:48px;min-width:48px;padding:6px 4px;border:1px solid #85858b;border-radius:10px;background:white;color:var(--ink);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}@media(max-width:520px){.nudge-row{grid-template-columns:repeat(2,minmax(48px,1fr))}}.scale-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;border-bottom:1px solid #353950;background:#161a30}.scale-btn{flex:1 1 110px;min-height:48px;min-width:48px;padding:8px 10px;border:1px solid #596285;border-radius:10px;background:#191d35;color:#dbe2ff;font-size:14px;font-weight:600}.scale-btn[aria-pressed="true"]{border:2px solid #7dd3fc;padding:7px 9px;background:#1f2e4d;color:#ffffff}.protocol-box{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}.protocol-title{margin:0;font-size:14px;font-weight:600;color:var(--muted)}.protocol-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}.protocol-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--paper);color:var(--ink)}.protocol-item.abs{border-left:3px solid var(--primary)}.protocol-item.em{border-left:3px solid var(--success)}.protocol-sum{padding:8px 10px;border-radius:10px;background:#eaf7ee;color:#1f5c34;font-size:14px;font-weight:600;overflow-wrap:anywhere}.abs-hit{cursor:pointer}.abs-hit:hover+.abs-line{stroke-width:5}
 .input-group label{display:block;font-weight:600;margin-bottom:4px}select{appearance:none;-webkit-appearance:none;min-height:48px;width:100%;min-width:0;background:white;color:var(--ink);border:1px solid #85858b;border-radius:10px;padding:10px 32px 10px 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23626269' stroke-width='2'/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat}
 .slider-container{padding:8px 12px;background:var(--paper);border-radius:12px}input[type=range]{width:100%;height:48px;margin:0;accent-color:var(--action)}
 .number-row{display:flex;align-items:center;gap:8px}input[type=number]{width:0;min-width:0;flex:1;border:1px solid #85858b;border-radius:10px;padding:8px;background:white;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -80,6 +81,7 @@ body{height:auto;width:auto;overflow:visible;margin:0;padding:20px max(20px,env(
 @media(max-width:819px){body{padding:16px}
 .app-container{display:flex;flex-direction:column}
 .app-container>*{width:100%}
+.relaxation,.stage,.spectra{width:100%}
 .stage{order:2}
 .controls{order:1}
 .relaxation{order:3}
@@ -165,6 +167,7 @@ body{height:auto;width:auto;overflow:visible;margin:0;padding:20px max(20px,env(
 .spectrum-header{align-content:center;min-height:84px}
 .spectrum-header>span:first-child{display:none}
 @media(prefers-reduced-motion:reduce){.stage .electron{transition:none}.photon-readout.is-event svg{animation:none}}
+.level-hit{cursor:pointer}.abs-line{pointer-events:none}
 </style>
 </head>
 <body data-physik-app="energiestufenmodell" data-student-home="../" data-student-title="Energie im Atom" data-student-summary="Du untersuchst, welche Energie ein Elektron aufnehmen kann und welcher Übergang dadurch möglich wird." data-student-controls="Wähle Element und Energie. Tippe anschließend auf „Anregen“.">
@@ -206,6 +209,12 @@ body{height:auto;width:auto;overflow:visible;margin:0;padding:20px max(20px,env(
                         <input type="number" id="energy-input" min="0" max="30" step="0.01" value="0.00">
                         <span class="unit-tag" id="unit-label">eV</span>
                     </div>
+                    <div class="nudge-row" role="group" aria-label="Feineinstellung der Photonenergie">
+                        <button type="button" class="nudge-btn" id="nudge-m10" data-step="-0.10" aria-label="Energie um 0,10 verringern">−0,1</button>
+                        <button type="button" class="nudge-btn" id="nudge-m01" data-step="-0.01" aria-label="Energie um 0,01 verringern">−0,01</button>
+                        <button type="button" class="nudge-btn" id="nudge-p01" data-step="0.01" aria-label="Energie um 0,01 erhöhen">+0,01</button>
+                        <button type="button" class="nudge-btn" id="nudge-p10" data-step="0.10" aria-label="Energie um 0,10 erhöhen">+0,1</button>
+                    </div>
                 </div>
             </div>
 
@@ -235,14 +244,18 @@ body{height:auto;width:auto;overflow:visible;margin:0;padding:20px max(20px,env(
                 Alles zurücksetzen
             </button>
 
-            <details><summary>Modell und Hinweise</summary>            <div class="model-note">Vereinfachtes Atommodell: Gezeigt werden nur ausgewählte Energieniveaus. Ihre vertikalen Abstände sind zur Lesbarkeit <strong>schematisch</strong>; entscheidend sind die angegebenen Energiewerte. Auswahlregeln und Intensitäten werden nicht berücksichtigt.</div></details>
+            <details><summary>Modell und Hinweise</summary>            <div class="model-note">Vereinfachtes Atommodell: Gezeigt werden nur ausgewählte Energieniveaus. Im Standardmodus sind die vertikalen Abstände <strong>proportional zur Energie</strong> (umschaltbar auf schematische Abstände). Auswahlregeln und Intensitäten werden nicht berücksichtigt.</div></details>
         </div>
     </aside>
 
     <div class="visual-stack">
     <!-- STAGE -->
     <main class="card stage">
-        <div class="card-header"><div>Energieniveau-Diagramm<span class="stage-subtitle">Schematische Abstände · ausgewählte Niveaus</span></div><span class="level-status" id="level-status">Aktuell: E₀</span></div>
+        <div class="card-header"><div>Energieniveau-Diagramm<span class="stage-subtitle" id="stage-subtitle">Proportionale Abstände · ausgewählte Niveaus</span></div><span class="level-status" id="level-status">Aktuell: E₀</span></div>
+        <div class="scale-bar" role="group" aria-label="Darstellung der Niveauabstände">
+            <button type="button" class="scale-btn" id="scale-prop" aria-pressed="true">Proportional zu E</button>
+            <button type="button" class="scale-btn" id="scale-schem" aria-pressed="false">Schematisch</button>
+        </div>
         
         <!-- Minimalist Energy Counter -->
         <div class="energy-counter" id="energy-counter">
@@ -283,6 +296,11 @@ body{height:auto;width:auto;overflow:visible;margin:0;padding:20px max(20px,env(
                 Grundzustand (E₀).<br>Führe Energie zu.
             </p>
             <ul class="relax-list" id="relaxation-list"></ul>
+            <div class="protocol-box" id="protocol-box" style="display:none">
+                <p class="protocol-title">Kaskaden-Protokoll</p>
+                <ul class="protocol-list" id="protocol-list"></ul>
+                <div class="protocol-sum" id="protocol-sum" style="display:none"></div>
+            </div>
         </div>
     </aside>
 
@@ -428,6 +446,8 @@ const state = {
     energyIn: 0,
     energyOut: 0,
     emissionLines: [],
+    transitions: [],
+    scaleMode: 'proportional',
     showFullSpectra: false
 };
 
@@ -454,7 +474,13 @@ const dom = {
     toggleFullSpectra: document.getElementById('toggle-full-spectra'),
     toggleRow: document.getElementById('full-spectra-toggle-row'),
     absBadge: document.getElementById('abs-mode-badge'),
-    emBadge: document.getElementById('em-mode-badge')
+    emBadge: document.getElementById('em-mode-badge'),
+    stageSubtitle: document.getElementById('stage-subtitle'),
+    scaleProp: document.getElementById('scale-prop'),
+    scaleSchem: document.getElementById('scale-schem'),
+    protocolBox: document.getElementById('protocol-box'),
+    protocolList: document.getElementById('protocol-list'),
+    protocolSum: document.getElementById('protocol-sum')
 };
 
 /* === HELPERS === */
@@ -611,8 +637,65 @@ function getSpectrumX(ev, maxEv = getElementData().maxSlider) {
 }
 
 function getY(levelIndex, totalLevels) {
+    if (state.scaleMode === 'proportional') {
+        const el = getElementData();
+        const topEv = Math.max(el.ionizationEv, el.levels[el.levels.length - 1].ev * 1.04);
+        const yBottom = 456, yTop = 58;
+        return yBottom - (el.levels[levelIndex].ev / topEv) * (yBottom - yTop);
+    }
     const step = 380 / (totalLevels - 1);
     return 440 - (levelIndex * step);
+}
+function computeLabelYs(lineYs) {
+    const ys = lineYs.slice();
+    const minGap = 28;
+    for (let i = 1; i < ys.length; i++) {
+        if (ys[i] > ys[i - 1] - minGap) ys[i] = ys[i - 1] - minGap;
+    }
+    if (ys[ys.length - 1] < 26) {
+        const shift = 26 - ys[ys.length - 1];
+        for (let i = ys.length - 1; i >= 0; i--) {
+            ys[i] += shift;
+            if (i < ys.length - 1 && ys[i] < ys[i + 1] + minGap) ys[i] = ys[i + 1] + minGap;
+        }
+    }
+    return ys;
+}
+function renderProtocol() {
+    const el = getElementData();
+    if (!state.transitions.length) {
+        dom.protocolBox.style.display = 'none';
+        dom.protocolList.innerHTML = '';
+        dom.protocolSum.style.display = 'none';
+        return;
+    }
+    dom.protocolBox.style.display = 'grid';
+    dom.protocolList.innerHTML = '';
+    state.transitions.forEach(tr => {
+        const li = document.createElement('li');
+        li.className = `protocol-item ${tr.kind === 'absorption' ? 'abs' : 'em'}`;
+        const fromId = el.levels[tr.fromIdx].id;
+        const toId = el.levels[tr.toIdx].id;
+        const sign = tr.kind === 'absorption' ? '+' : '−';
+        const dir = tr.kind === 'absorption' ? '↑' : '↓';
+        li.innerHTML = `<span>${dir} ${fromId} → ${toId}</span><strong>${sign}${formatEnergy(tr.deltaEv)}</strong>`;
+        dom.protocolList.appendChild(li);
+    });
+    const emissions = state.transitions.filter(t => t.kind === 'emission');
+    if (state.currentLevelIndex === 0 && state.energyIn > 0 && emissions.length > 0 && Math.abs(state.energyIn - state.energyOut) < 0.01) {
+        const parts = emissions.map(t => formatEnergy(t.deltaEv)).join(' + ');
+        dom.protocolSum.textContent = `Bilanz: ${formatEnergy(state.energyIn)} = ${parts}`;
+        dom.protocolSum.style.display = 'block';
+    } else {
+        dom.protocolSum.style.display = 'none';
+    }
+}
+function redrawArrowsFromHistory() {
+    dom.arrowsGroup.innerHTML = '';
+    state.transitions.forEach(tr => {
+        if (tr.kind === 'absorption') drawExcitationArrow(tr.fromIdx, tr.toIdx);
+        else drawArrow(tr.fromIdx, tr.toIdx, getSpectralColor(tr.deltaEv), tr.arrowX);
+    });
 }
 
 function getTransitionTrackX(fromIdx, toIdx) {
@@ -668,22 +751,41 @@ function initApp() {
 function renderLadder() {
     const el = getElementData();
     dom.ladderGroup.innerHTML = '';
+    const lineYs = el.levels.map((_, idx) => getY(idx, el.levels.length));
+    const labelYs = state.scaleMode === 'proportional' ? computeLabelYs(lineYs) : lineYs;
+    if (state.scaleMode === 'proportional') {
+        const topEv = Math.max(el.ionizationEv, el.levels[el.levels.length - 1].ev * 1.04);
+        const ionY = 456 - (el.ionizationEv / topEv) * (456 - 58);
+        dom.ladderGroup.appendChild(createSvgEl('line', {
+            x1: 56, y1: ionY, x2: 294, y2: ionY,
+            stroke: '#8b96bd', 'stroke-width': 1.5, 'stroke-dasharray': '5 5', opacity: 0.75
+        }));
+    }
 
     el.levels.forEach((lvl, idx) => {
-        const y = getY(idx, el.levels.length);
+        const y = lineYs[idx];
+        const ly = labelYs[idx];
 
         const line = createSvgEl('line', {
-            x1: 50,
+            x1: 56,
             y1: y,
-            x2: 300,
+            x2: 294,
             y2: y,
             class: idx === 0 ? 'level-line ground' : 'level-line'
         });
         dom.ladderGroup.appendChild(line);
+        if (Math.abs(ly - y) > 2) {
+            dom.ladderGroup.appendChild(createSvgEl('line', {
+                x1: 45, y1: ly, x2: 56, y2: y, stroke: '#6c7699', 'stroke-width': 1.2
+            }));
+            dom.ladderGroup.appendChild(createSvgEl('line', {
+                x1: 294, y1: y, x2: 307, y2: ly, stroke: '#6c7699', 'stroke-width': 1.2
+            }));
+        }
 
         const txtId = createSvgEl('text', {
-            x: 40,
-            y: y + 5,
+            x: 42,
+            y: ly + 6,
             class: 'level-label',
             'text-anchor': 'end'
         }, lvl.id);
@@ -691,10 +793,20 @@ function renderLadder() {
 
         const txtEv = createSvgEl('text', {
             x: 310,
-            y: y + 5,
+            y: ly + 6,
             class: 'level-value'
         }, formatEnergy(lvl.ev));
         dom.ladderGroup.appendChild(txtEv);
+        if (idx > state.currentLevelIndex) {
+            const deltaEv = lvl.ev - el.levels[state.currentLevelIndex].ev;
+            const hit = createSvgEl('rect', {
+                x: 306, y: ly - 12, width: 206, height: 24, rx: 6,
+                fill: 'transparent', class: 'level-hit', 'data-level-index': String(idx)
+            });
+            hit.appendChild(createSvgEl('title', {}, `${el.levels[state.currentLevelIndex].id} → ${lvl.id} (${formatEnergy(deltaEv)}) – antippen zum Übernehmen`));
+            hit.addEventListener('click', () => { setInputFromEv(deltaEv); updateValidation(); });
+            dom.ladderGroup.appendChild(hit);
+        }
     });
 
     moveElectron(state.currentLevelIndex);
@@ -847,22 +959,44 @@ function renderAbsorptionSpectrum() {
 
     renderSpectrumBase(dom.absSvg, 'abs');
 
+    function appendClickableAbsLines(entries) {
+        entries.sort((a, b) => a.xPos - b.xPos);
+        entries.forEach((entry, pos) => {
+            const prevX = pos > 0 ? entries[pos - 1].xPos : -Infinity;
+            const nextX = pos < entries.length - 1 ? entries[pos + 1].xPos : Infinity;
+            const left = Math.max(0, entry.xPos - 10, (prevX + entry.xPos) / 2);
+            const right = Math.min(SPECTRUM_WIDTH, entry.xPos + 10, (entry.xPos + nextX) / 2);
+            const hit = createSvgEl('rect', {
+                x: left, y: 8, width: Math.max(1, right - left), height: 78,
+                fill: 'transparent', class: 'abs-hit', 'data-target-level': String(entry.idx)
+            });
+            hit.appendChild(createSvgEl('title', {}, entry.title));
+            hit.addEventListener('click', () => { setInputFromEv(entry.deltaEv); updateValidation(); });
+            dom.absSvg.appendChild(hit);
+            dom.absSvg.appendChild(createSvgEl('line', {
+                x1: entry.xPos,
+                y1: 10,
+                x2: entry.xPos,
+                y2: 84,
+                class: entry.classes.join(' '),
+                id: `abs-line-${entry.idx}`
+            }));
+        });
+    }
+
     if (state.showFullSpectra) {
         // ── Vollständig: alle E₀→Eₙ Linien (Eigenschaft des Elements)
+        const fullEntries = [];
         el.levels.forEach((lvl, idx) => {
             if (idx === 0) return;
             const classes = ['abs-line'];
             if (getRegionName(lvl.ev) !== 'VIS') classes.push('non-visible');
-
-            dom.absSvg.appendChild(createSvgEl('line', {
-                x1: getSpectrumX(lvl.ev, el.maxSlider),
-                y1: 10,
-                x2: getSpectrumX(lvl.ev, el.maxSlider),
-                y2: 84,
-                class: classes.join(' '),
-                id: `abs-line-${idx}`
-            }));
+            fullEntries.push({
+                idx, deltaEv: lvl.ev, xPos: getSpectrumX(lvl.ev, el.maxSlider), classes,
+                title: `E₀ → ${lvl.id} (${formatEnergy(lvl.ev)}) – antippen zum Übernehmen`
+            });
         });
+        appendClickableAbsLines(fullEntries);
 
         // Faint lines for all other intermediate transitions (E₁→Eₙ etc.)
         for (let from = 1; from < el.levels.length - 1; from++) {
@@ -884,22 +1018,18 @@ function renderAbsorptionSpectrum() {
     } else {
         // ── Adaptiv: zeige Linien vom aktuellen Niveau nach oben (ΔE-Photonen)
         const currentEv = el.levels[state.currentLevelIndex].ev;
-
+        const adaptiveEntries = [];
         for (let i = state.currentLevelIndex + 1; i < el.levels.length; i++) {
             const deltaEv = el.levels[i].ev - currentEv;
             const classes = ['abs-line'];
             if (getRegionName(deltaEv) !== 'VIS') classes.push('non-visible');
             if (state.targetLevelIndex === i) classes.push('selected', 'highlight');
-
-            dom.absSvg.appendChild(createSvgEl('line', {
-                x1: getSpectrumX(deltaEv, el.maxSlider),
-                y1: 10,
-                x2: getSpectrumX(deltaEv, el.maxSlider),
-                y2: 84,
-                class: classes.join(' '),
-                id: `abs-line-${i}`
-            }));
+            adaptiveEntries.push({
+                idx: i, deltaEv, xPos: getSpectrumX(deltaEv, el.maxSlider), classes,
+                title: `${el.levels[state.currentLevelIndex].id} → ${el.levels[i].id} (${formatEnergy(deltaEv)}) – antippen zum Übernehmen`
+            });
         }
+        appendClickableAbsLines(adaptiveEntries);
 
 
     }
@@ -1035,14 +1165,16 @@ function excite() {
     state.energyIn += deltaE;
     state.absorbedLevelIndex = toIdx;
     state.currentLevelIndex = toIdx;
+    state.transitions.push({ kind: 'absorption', fromIdx, toIdx, deltaEv: deltaE });
 
     dom.btnExcite.classList.remove('ready');
     // Select bleibt gesperrt solange Atom angeregt – select wird in relax() / updateRelaxationOptions() freigegeben
     dom.select.disabled = true;
 
     drawExcitationArrow(fromIdx, toIdx);
-    moveElectron(state.currentLevelIndex);
+    renderLadder();
     updateCounter();
+    renderProtocol();
     updateRelaxationOptions();
     setFeedback('neutral', `Angeregt! In ${el.levels[toIdx].id} · Weiteres Photon eingeben oder Rücksprung wählen.`);
     showPhotonEvent('absorption', deltaE, fromIdx, toIdx);
@@ -1107,9 +1239,11 @@ function relax(targetIndex, energyDiff) {
     state.currentLevelIndex = targetIndex;
     state.energyOut += energyDiff;
     state.emissionLines.push(energyDiff);
+    state.transitions.push({ kind: 'emission', fromIdx: currentIdx, toIdx: targetIndex, deltaEv: energyDiff, arrowX });
 
-    moveElectron(targetIndex);
+    renderLadder();
     updateCounter();
+    renderProtocol();
     renderEmissionSpectrum();
     updateRelaxationOptions();
 
@@ -1197,6 +1331,7 @@ function resetSystem() {
     state.energyIn = 0;
     state.energyOut = 0;
     state.emissionLines = [];
+    state.transitions = [];
     state.showFullSpectra = false;
     dom.toggleFullSpectra.checked = false;
 
@@ -1210,6 +1345,7 @@ function resetSystem() {
     renderAbsorptionSpectrum();
     renderEmissionSpectrum();
     updateCounter();
+    renderProtocol();
     updateRelaxationOptions();
     setFeedback('neutral', 'System zurückgesetzt. Wähle eine neue Energie.');
     updateSpectraBadges();
@@ -1225,6 +1361,29 @@ dom.input.addEventListener('input', (e) => {
     dom.slider.value = e.target.value;
     updateValidation();
 });
+document.querySelectorAll('.nudge-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const delta = parseFloat(btn.dataset.step);
+        const maxDisplay = parseFloat(dom.slider.max);
+        const next = clamp(Math.round((getDisplayedInputValue() + delta) * 100) / 100, 0, maxDisplay);
+        dom.input.value = next.toFixed(2);
+        dom.slider.value = next.toFixed(2);
+        updateValidation();
+    });
+});
+function setScaleMode(mode) {
+    if (mode !== 'proportional' && mode !== 'schematic') return;
+    state.scaleMode = mode;
+    dom.scaleProp.setAttribute('aria-pressed', String(mode === 'proportional'));
+    dom.scaleSchem.setAttribute('aria-pressed', String(mode === 'schematic'));
+    dom.stageSubtitle.textContent = mode === 'proportional'
+        ? 'Proportionale Abstände · ausgewählte Niveaus'
+        : 'Schematische Abstände · ausgewählte Niveaus';
+    renderLadder();
+    redrawArrowsFromHistory();
+}
+dom.scaleProp.addEventListener('click', () => setScaleMode('proportional'));
+dom.scaleSchem.addEventListener('click', () => setScaleMode('schematic'));
 
 dom.select.addEventListener('change', (e) => {
     state.element = e.target.value;
@@ -1254,6 +1413,7 @@ function updateDisplayUnit(unit) {
     renderAbsorptionSpectrum();
     renderEmissionSpectrum();
     updateCounter();
+    renderProtocol();
     updateRelaxationOptions();
     updateSpectraBadges();
 }
