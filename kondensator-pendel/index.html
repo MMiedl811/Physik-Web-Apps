@@ -12,6 +12,7 @@
 @media(hover:hover){:is(.btn:not(:disabled):not(.primary),.home):hover{background:var(--surface-soft)}}
 @media(max-width:819px){.layout,.model-content{grid-template-columns:1fr}.canvas-wrap{height:350px}}
 @media(max-width:620px){body{padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}.heading{order:-1;flex-basis:100%;min-width:0}.actions{flex-basis:100%;justify-content:flex-start}.topbar{gap:12px}.canvas-wrap{height:320px}.model{padding:0 16px}.parameters{grid-template-columns:1fr}}
+.source-bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;background:var(--paper);border-bottom:1px solid var(--line)}.seg-btn{flex:1 1 11em;min-width:48px;min-height:48px;padding:8px 12px;border:1px solid var(--control-line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;overflow-wrap:anywhere}.seg-btn[aria-pressed="true"]{border:2px solid var(--action);padding:7px 11px;background:var(--surface-soft);color:var(--action)}.seg-btn:disabled{color:var(--muted);background:var(--paper);border-color:var(--line);cursor:default}.step-scrubber{grid-column:1/-1;display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--line)}.step-scrubber-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--muted)}.step-scrubber-head strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.step-scrubber input[type=range]{width:100%;min-width:48px;min-height:48px;margin:0;accent-color:var(--action)}.rule-switch{display:flex;flex-wrap:wrap;gap:8px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}.rule-switch .seg-btn{flex:1 1 6.5em;border-radius:12px}.energy-bar-wrap{display:grid;gap:6px}.energy-bar-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}.energy-bar-track{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}.energy-bar-remain{background:var(--petrol);transition:width .12s linear}.energy-bar-released{background:var(--amber);transition:width .12s linear}@media(prefers-reduced-motion:reduce){.energy-bar-remain,.energy-bar-released{transition:none}}
 </style>
 </head>
 <body data-physik-app="kondensator-pendel" data-student-home="../" data-student-title="Kondensator-Pendel" data-student-summary="Du beobachtest, wie eine Pendelkugel Ladung zwischen den Platten transportiert und dabei die Spannung sinkt." data-student-controls="Starte die Animation oder führe einzelne Transporte aus. Beobachte gleichzeitig das U-Q-Diagramm.">
@@ -30,7 +31,10 @@
 <div class="readout"><small>Übertragen</small><strong id="transferRead">0 / 20</strong></div>
 <div class="readout"><small>Feldenergie</small><strong id="storedRead">20,00 µJ</strong></div>
 </div>
-<div class="model-badge">Spannungsquelle getrennt</div>
+<div class="source-bar" role="group" aria-label="Schaltung der Spannungsquelle">
+<button class="seg-btn" type="button" id="sourceOffBtn" aria-pressed="true">Spannungsquelle getrennt</button>
+<button class="seg-btn" type="button" id="sourceOnBtn" aria-pressed="false">Quelle angeschlossen (Vergleich)</button>
+</div>
 <div class="canvas-wrap">
 <canvas id="experimentCanvas" role="img" aria-label="Leitfähige Pendelkugel zwischen einer positiven und einer negativen Kondensatorplatte"></canvas>
 </div>
@@ -39,18 +43,31 @@
 <div class="packet-info"><strong>Rechenmodell: N gleich große Ladungsschritte.</strong><br><span id="packetRead">ΔQ = 5,00 nC</span></div>
 <div class="field"><label for="packetSelect">Ladungsschritte</label><select id="packetSelect"><option value="10">10 · grob</option><option value="20" selected>20 · mittel</option><option value="40">40 · fein</option></select></div>
 <div class="field"><label for="speedSelect">Tempo</label><select id="speedSelect"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+<div class="step-scrubber">
+<div class="step-scrubber-head"><label for="stepSlider">Transportschritt direkt wählen</label><strong id="stepSliderRead">0 / 20</strong></div>
+<input id="stepSlider" type="range" min="0" max="20" step="1" value="0" aria-label="Transportschritt direkt wählen">
+</div>
 </div>
 </section>
 <section class="card diagram" aria-labelledby="diagramTitle">
 <h2 id="diagramTitle">U-Q-Diagramm</h2>
-<p class="lead">Auf der x-Achse wächst die <strong>übertragene Ladung</strong>. Die Spannung fällt linear. Die Fläche unter der Geraden ist Energie.</p>
+<p class="lead" id="diagramLead">Auf der x-Achse wächst die <strong>übertragene Ladung</strong>. Die Spannung fällt linear. Die Fläche unter der Geraden ist Energie.</p>
+<div class="rule-switch" role="group" aria-label="Rechtecknäherung wählen">
+<button class="seg-btn" type="button" id="ruleLeft" aria-pressed="true">Obersumme</button>
+<button class="seg-btn" type="button" id="ruleMid" aria-pressed="false">Mittelpunkt</button>
+<button class="seg-btn" type="button" id="ruleRight" aria-pressed="false">Untersumme</button>
+</div>
 <div class="graph-wrap"><canvas id="graphCanvas" role="img" aria-label="Diagramm der Spannung über der übertragenen Ladung mit Rechtecknäherung"></canvas></div>
-<div class="graph-legend"><span><i style="--c:var(--blue)" aria-hidden="true"></i>Rechtecke: ΔQ · U<sub>k</sub></span><span><i style="--c:var(--petrol)" aria-hidden="true"></i>Gerade: U = (Q<sub>ges</sub> − Q<sub>trans</sub>) / C</span></div>
+<div class="graph-legend"><span id="rectLegend"><i style="--c:var(--blue)" aria-hidden="true"></i>Rechtecke (Obersumme): ΔQ · U<sub>k</sub></span><span id="lineLegend"><i style="--c:var(--petrol)" aria-hidden="true"></i>Gerade: U = (Q<sub>ges</sub> − Q<sub>trans</sub>) / C</span></div>
+<div class="energy-bar-wrap" aria-label="Energieverteilung">
+<div class="energy-bar-head"><span id="barRemainLabel">Noch im Feld: 100 %</span><span id="barReleasedLabel">Abgegeben: 0 %</span></div>
+<div class="energy-bar-track"><div class="energy-bar-remain" id="barRemain" style="width:100%"></div><div class="energy-bar-released" id="barReleased" style="width:0%"></div></div>
+</div>
 <div class="energy-grid">
-<div class="energy-box reference"><small>Anfangsenergie exakt</small><strong id="initialEnergy">20,00 µJ</strong></div>
+<div class="energy-box reference"><small id="initialLabel">Anfangsenergie exakt</small><strong id="initialEnergy">20,00 µJ</strong></div>
 <div class="energy-box"><small>Noch im Feld</small><strong id="remainEnergy">20,00 µJ</strong></div>
-<div class="energy-box"><small>Abgegeben exakt</small><strong id="releasedEnergy">0,00 µJ</strong></div>
-<div class="energy-box approx"><small>Rechtecksumme</small><strong id="rectEnergy">0,00 µJ</strong></div>
+<div class="energy-box"><small id="releasedLabel">Abgegeben exakt</small><strong id="releasedEnergy">0,00 µJ</strong></div>
+<div class="energy-box approx"><small id="rectLabel">Rechtecksumme (Obersumme)</small><strong id="rectEnergy">0,00 µJ</strong></div>
 </div>
 <div class="observation" id="observation">Noch ist die gesamte Energie im elektrischen Feld gespeichert.</div>
 </section>
@@ -69,27 +86,36 @@
 const $=s=>document.querySelector(s);
 const expCanvas=$('#experimentCanvas'),graphCanvas=$('#graphCanvas');
 const ectx=expCanvas.getContext('2d'),gctx=graphCanvas.getContext('2d');
-const els={play:$('#playBtn'),step:$('#stepBtn'),reset:$('#resetBtn'),packets:$('#packetSelect'),speed:$('#speedSelect'),uIn:$('#uInput'),cIn:$('#cInput'),u:$('#uRead'),q:$('#qRead'),transfers:$('#transferRead'),stored:$('#storedRead'),packet:$('#packetRead'),note:$('#motionNote'),initial:$('#initialEnergy'),remain:$('#remainEnergy'),released:$('#releasedEnergy'),rect:$('#rectEnergy'),observation:$('#observation')};
-const params={U0:400,CnF:.25,N:20,speed:1};
+const els={play:$('#playBtn'),step:$('#stepBtn'),reset:$('#resetBtn'),packets:$('#packetSelect'),speed:$('#speedSelect'),stepSlider:$('#stepSlider'),stepSliderRead:$('#stepSliderRead'),sourceOff:$('#sourceOffBtn'),sourceOn:$('#sourceOnBtn'),ruleLeft:$('#ruleLeft'),ruleMid:$('#ruleMid'),ruleRight:$('#ruleRight'),diagramLead:$('#diagramLead'),rectLegend:$('#rectLegend'),lineLegend:$('#lineLegend'),barRemain:$('#barRemain'),barReleased:$('#barReleased'),barRemainLabel:$('#barRemainLabel'),barReleasedLabel:$('#barReleasedLabel'),initialLabel:$('#initialLabel'),releasedLabel:$('#releasedLabel'),rectLabel:$('#rectLabel'),uIn:$('#uInput'),cIn:$('#cInput'),u:$('#uRead'),q:$('#qRead'),transfers:$('#transferRead'),stored:$('#storedRead'),packet:$('#packetRead'),note:$('#motionNote'),initial:$('#initialEnergy'),remain:$('#remainEnergy'),released:$('#releasedEnergy'),rect:$('#rectEnergy'),observation:$('#observation')};
+const params={U0:400,CnF:.25,N:20,speed:1,sourceConnected:false,rectRule:'left'};
 const state={step:0,progress:0,from:'left',to:'right',ballSign:1,playing:false,oneStep:false,lastTime:performance.now()};
+const RULE_LABELS={left:'Obersumme',mid:'Mittelpunkt',right:'Untersumme'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const smooth=t=>t*t*(3-2*t);
 const fmt=(v,d=2)=>Number(v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
 function constants(){const C=params.CnF*1e-9,Q0=C*params.U0,E0=.5*C*params.U0**2;return{C,Q0,E0,dQ:Q0/params.N};}
-function sampleAtStep(rawStep=state.step){const k=clamp(Math.round(rawStep),0,params.N),{C,Q0,E0,dQ}=constants();const Q=Q0-k*dQ,U=Q/C,stored=Q*Q/(2*C),released=E0-stored;let rectSum=0;for(let i=0;i<k;i++)rectSum+=dQ*params.U0*(1-i/params.N);return{k,Q,U,stored,released,E0,Q0,dQ,rectSum,balanceError:E0-stored-released};}
+function stripVoltage(i,n=params.N,rule=params.rectRule,connected=params.sourceConnected){if(connected)return params.U0;const offset=rule==='mid'?0.5:rule==='right'?1:0;return params.U0*(1-(i+offset)/n);}
+function sampleAtStep(rawStep=state.step){const k=clamp(Math.round(rawStep),0,params.N),{C,Q0,E0,dQ}=constants();if(params.sourceConnected){const Q=Q0,U=params.U0,stored=E0,released=k*dQ*params.U0,rectSum=released;return{k,Q,U,stored,released,E0,Q0,dQ,rectSum,balanceError:0,sourceConnected:true,rectRule:params.rectRule};}const Q=Q0-k*dQ,U=Q/C,stored=Q*Q/(2*C),released=E0-stored;let rectSum=0;for(let i=0;i<k;i++)rectSum+=dQ*stripVoltage(i,params.N,params.rectRule,false);return{k,Q,U,stored,released,E0,Q0,dQ,rectSum,balanceError:E0-stored-released,sourceConnected:false,rectRule:params.rectRule};}
 function finishTransfer(){if(state.step>=params.N)return sampleAtStep();state.step++;state.from=state.to;state.to=state.from==='left'?'right':'left';state.ballSign=state.from==='left'?1:-1;state.progress=0;if(state.step>=params.N){state.playing=false;state.oneStep=false;}else if(state.oneStep){state.playing=false;state.oneStep=false;}update();return sampleAtStep();}
 function reset(auto=false){state.step=0;state.progress=0;state.from='left';state.to='right';state.ballSign=1;state.playing=auto;state.oneStep=false;state.lastTime=performance.now();update();}
 function setPacketCount(n,auto=false){params.N=[10,20,40].includes(Number(n))?Number(n):20;els.packets.value=String(params.N);reset(auto);}
 function setParameters(U0,CnF,N=params.N){params.U0=clamp(Number(U0)||400,50,1000);params.CnF=clamp(Number(CnF)||.25,.05,5);els.uIn.value=String(params.U0);els.cIn.value=String(params.CnF);setPacketCount(N,false);return sampleAtStep();}
 function advanceTransfers(count=1){const n=Math.max(0,Math.floor(Number(count)||0));state.playing=false;state.oneStep=false;for(let i=0;i<n&&state.step<params.N;i++){state.to=state.from==='left'?'right':'left';finishTransfer();}update();return sampleAtStep();}
-function approximationFor(n=params.N){const N=Number(n),{Q0,E0}=constants(),dQ=Q0/N;let sum=0;for(let i=0;i<N;i++)sum+=dQ*params.U0*(1-i/N);return{N,sum,exact:E0,relativeError:(sum/E0-1)};}
-function update(){const s=sampleAtStep();els.u.textContent=`${fmt(s.U,0)} V`;els.q.textContent=`${fmt(s.Q*1e9,1)} nC`;els.transfers.textContent=`${s.k} / ${params.N}`;els.stored.textContent=`${fmt(s.stored*1e6)} µJ`;els.packet.textContent=`ΔQ = ${fmt(s.dQ*1e9)} nC`;els.initial.textContent=`${fmt(s.E0*1e6)} µJ`;els.remain.textContent=`${fmt(s.stored*1e6)} µJ`;els.released.textContent=`${fmt(s.released*1e6)} µJ`;els.rect.textContent=`${fmt(s.rectSum*1e6)} µJ`;els.play.textContent=state.playing?'❚❚ Pause':state.step>=params.N?'▶ Noch einmal':'▶ Start';els.step.disabled=state.playing||state.step>=params.N;
- if(state.step===0)els.note.textContent='Die positiv geladene Kugel startet an der positiven Platte.';
- else if(state.step>=params.N)els.note.textContent='Der Kondensator ist entladen: U = 0 V, das Feld treibt die Kugel nicht mehr an.';
+function setSourceConnected(connected){params.sourceConnected=Boolean(connected);reset(false);}
+function setRectRule(rule){if(['left','mid','right'].includes(rule)){params.rectRule=rule;update();}}
+function jumpToStep(rawStep){const k=clamp(Math.round(Number(rawStep)||0),0,params.N);state.playing=false;state.oneStep=false;state.step=k;state.progress=0;state.from=k%2===0?'left':'right';state.to=state.from==='left'?'right':'left';state.ballSign=state.from==='left'?1:-1;update();return sampleAtStep();}
+function approximationFor(n=params.N,rule=params.rectRule){const N=Number(n),{Q0,E0}=constants(),dQ=Q0/N;const exact=params.sourceConnected?Q0*params.U0:E0;let sum=0;for(let i=0;i<N;i++)sum+=dQ*stripVoltage(i,N,rule,params.sourceConnected);return{N,rule,sum,exact,relativeError:(sum/exact-1)};}
+function update(){const s=sampleAtStep(),conn=params.sourceConnected,ruleName=RULE_LABELS[params.rectRule];els.u.textContent=`${fmt(s.U,0)} V`;els.q.textContent=`${fmt(s.Q*1e9,1)} nC`;els.transfers.textContent=`${s.k} / ${params.N}`;els.stored.textContent=`${fmt(s.stored*1e6)} µJ`;els.packet.textContent=`ΔQ = ${fmt(s.dQ*1e9)} nC`;els.stepSlider.max=String(params.N);els.stepSlider.value=String(s.k);els.stepSliderRead.textContent=`${s.k} / ${params.N}`;els.sourceOff.setAttribute('aria-pressed',String(!conn));els.sourceOn.setAttribute('aria-pressed',String(conn));els.ruleLeft.setAttribute('aria-pressed',String(params.rectRule==='left'));els.ruleMid.setAttribute('aria-pressed',String(params.rectRule==='mid'));els.ruleRight.setAttribute('aria-pressed',String(params.rectRule==='right'));els.ruleLeft.disabled=conn;els.ruleMid.disabled=conn;els.ruleRight.disabled=conn;els.initial.textContent=`${fmt(s.E0*1e6)} µJ`;els.remain.textContent=`${fmt(s.stored*1e6)} µJ`;els.released.textContent=`${fmt(s.released*1e6)} µJ`;els.rect.textContent=`${fmt(s.rectSum*1e6)} µJ`;els.initialLabel.textContent=conn?'Feldenergie (konstant)':'Anfangsenergie exakt';els.releasedLabel.textContent=conn?'Arbeit der Quelle (Q·U)':'Abgegeben exakt';els.rectLabel.textContent=conn?'Rechteckfläche Q·U':`Rechtecksumme (${ruleName})`;els.diagramLead.innerHTML=conn?'Die Spannungsquelle hält <strong>U konstant</strong>. Jedes Ladungspaket liefert dieselbe Rechteckfläche ΔQ · U<sub>max</sub>.':'Auf der x-Achse wächst die <strong>übertragene Ladung</strong>. Die Spannung fällt linear. Die Fläche unter der Geraden ist Energie.';els.rectLegend.innerHTML=conn?'<i style="--c:var(--blue)" aria-hidden="true"></i>Rechtecke bei U = konst.: ΔQ · U<sub>max</sub>':`<i style="--c:var(--blue)" aria-hidden="true"></i>Rechtecke (${ruleName}): ΔQ · U<sub>k</sub>`;els.lineLegend.innerHTML=conn?'<i style="--c:var(--petrol)" aria-hidden="true"></i>Konstante Spannung U = U<sub>max</sub> (gestrichelt: getrennter Kondensator)':'<i style="--c:var(--petrol)" aria-hidden="true"></i>Gerade: U = (Q<sub>ges</sub> − Q<sub>trans</sub>) / C';const totalRef=conn?Math.max(s.E0*3,1e-12):Math.max(s.E0,1e-12);const remainPct=Math.round((s.stored/Math.max(s.E0,1e-12))*100);const barRemainW=conn?(s.stored/totalRef)*100:remainPct;const barRelW=conn?(s.released/totalRef)*100:(100-remainPct);els.barRemain.style.width=`${clamp(barRemainW,0,100).toFixed(1)}%`;els.barReleased.style.width=`${clamp(barRelW,0,100).toFixed(1)}%`;els.barRemainLabel.textContent=conn?`Feldenergie konstant: ${fmt(s.stored*1e6)} µJ`:`Noch im Feld: ${remainPct} %`;els.barReleasedLabel.textContent=conn?`Quellenarbeit: ${fmt(s.released*1e6)} µJ (${Math.round(s.k/params.N*200)} % von E₀)`:`Abgegeben: ${100-remainPct} %`;els.play.textContent=state.playing?'❚❚ Pause':state.step>=params.N?'▶ Noch einmal':'▶ Start';els.step.disabled=state.playing||state.step>=params.N;
+ if(state.step===0)els.note.textContent=conn?'Die Spannungsquelle bleibt angeschlossen. Die positiv geladene Kugel startet an der positiven Platte.':'Die positiv geladene Kugel startet an der positiven Platte.';
+ else if(state.step>=params.N)els.note.innerHTML=conn?`Nach ${params.N} Schritten wurde Q<sub>ges</sub> übertragen. U bleibt konstant bei ${fmt(params.U0,0)} V, die Quelle hat Ladung nachgeliefert.`:'Der Kondensator ist entladen: U = 0 V, das Feld treibt die Kugel nicht mehr an.';
  else els.note.textContent=`Kontakt ${state.step}: Die Kugel ist jetzt ${state.ballSign>0?'positiv':'negativ'} und wird zur ${state.to==='left'?'positiven':'negativen'} Platte beschleunigt.`;
- if(state.step===0)els.observation.textContent='Noch ist die gesamte Energie im elektrischen Feld gespeichert.';
- else if(state.step>=params.N){const a=approximationFor();els.observation.textContent=`Die Dreiecksfläche liefert exakt ${fmt(s.E0*1e6)} µJ. ${params.N} linke Rechtecke ergeben ${fmt(a.sum*1e6)} µJ (${fmt(a.relativeError*100,1)} % zu groß). Mehr, kleinere Pakete verbessern die Näherung.`;}
- else els.observation.textContent=`Mit Q sinkt auch U linear. Die bereits abgegebene Feldenergie beträgt exakt ${fmt(s.released*1e6)} µJ; die sichtbaren Rechtecke nähern diese Fläche an.`;
+ if(conn){
+  if(state.step===0)els.observation.textContent=`Mit angeschlossener Quelle bleibt U = ${fmt(params.U0,0)} V konstant. Vergleiche die Rechteckfläche mit der gestrichelten Dreiecksfläche.`;
+  else if(state.step>=params.N)els.observation.innerHTML=`Bei konstanter Spannung beträgt die Rechteckfläche Q<sub>ges</sub> · U<sub>max</sub> = ${fmt(s.released*1e6)} µJ – genau doppelt so groß wie die Feldenergie ½ Q<sub>ges</sub> · U<sub>max</sub> = ${fmt(s.E0*1e6)} µJ.`;
+  else els.observation.textContent=`Da die Quelle nachlädt, bleibt U konstant. Bisher verrichtete Arbeit: ${fmt(s.released*1e6)} µJ (Vergleich: getrennter Kondensator speichert insgesamt ${fmt(s.E0*1e6)} µJ).`;
+ }else if(state.step===0)els.observation.textContent='Noch ist die gesamte Energie im elektrischen Feld gespeichert.';
+ else if(state.step>=params.N){const a=approximationFor();const diff=a.relativeError*100;const diffText=Math.abs(diff)<0.05?'exakt (Überstand und Lücke heben sich auf)':diff>0?`${fmt(diff,1)} % zu groß`:`${fmt(Math.abs(diff),1)} % zu klein`;els.observation.textContent=`Die Dreiecksfläche liefert exakt ${fmt(s.E0*1e6)} µJ. ${params.N} Rechtecke (${ruleName}) ergeben ${fmt(a.sum*1e6)} µJ (${diffText}).`;}
+ else{const errPct=s.released>1e-12?(s.rectSum/s.released-1)*100:0;const errNote=Math.abs(errPct)<0.05?'exakt gleich der Trapezfläche':`${errPct>0?'+':''}${fmt(errPct,1)} % Abweichung`;els.observation.textContent=`Mit Q sinkt U linear, die Feldenergie sinkt quadratisch. Bereits abgegeben: exakt ${fmt(s.released*1e6)} µJ, ${ruleName}: ${fmt(s.rectSum*1e6)} µJ (${errNote}).`;}
  draw();
 }
 els.play.addEventListener('click',()=>{if(state.step>=params.N)reset(true);else{state.playing=!state.playing;state.oneStep=false;state.lastTime=performance.now();update();}});
@@ -97,6 +123,12 @@ els.step.addEventListener('click',()=>{if(state.step<params.N){state.oneStep=tru
 els.reset.addEventListener('click',()=>reset(false));
 els.packets.addEventListener('change',()=>setPacketCount(els.packets.value,false));
 els.speed.addEventListener('change',()=>{params.speed=Number(els.speed.value)||1;});
+els.stepSlider.addEventListener('input',()=>jumpToStep(els.stepSlider.value));
+els.sourceOff.addEventListener('click',()=>setSourceConnected(false));
+els.sourceOn.addEventListener('click',()=>setSourceConnected(true));
+els.ruleLeft.addEventListener('click',()=>setRectRule('left'));
+els.ruleMid.addEventListener('click',()=>setRectRule('mid'));
+els.ruleRight.addEventListener('click',()=>setRectRule('right'));
 function applyInputs(){setParameters(els.uIn.value,els.cIn.value,params.N);}
 els.uIn.addEventListener('change',applyInputs);els.cIn.addEventListener('change',applyInputs);
 document.body.addEventListener('student-intro:close',()=>els.play.focus({preventScroll:true}));
@@ -107,6 +139,7 @@ function vectorForceLabel(ctx,x,y,color){ctx.save();ctx.fillStyle=color;ctx.font
 function drawPlate(ctx,x,y,w,h,positive,level){ctx.save();ctx.fillStyle=positive?'#c77a61':'#658caf';ctx.strokeStyle='#183b3a';ctx.lineWidth=2;ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);ctx.font='800 16px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=.22+.78*level;ctx.fillStyle=positive?'#9f352c':'#244f7b';const sign=positive?'+':'−';for(let yy=y+17;yy<y+h-5;yy+=27)ctx.fillText(sign,positive?x-13:x+w+13,yy);ctx.globalAlpha=1;ctx.font='600 14px system-ui';ctx.fillStyle='#183b3a';const label=positive?'positive Platte':'negative Platte',half=ctx.measureText(label).width/2;ctx.fillText(label,clamp(x+w/2,half+8,ctx.canvas.clientWidth-half-8),y-11);ctx.restore();}
 function drawExperiment(){const{w,h}=resizeCanvas(expCanvas,ectx),s=sampleAtStep();ectx.clearRect(0,0,w,h);const bg=ectx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#dcece7');bg.addColorStop(1,'#f2eee2');ectx.fillStyle=bg;ectx.fillRect(0,0,w,h);
  const cx=w/2,pivotY=58,L=Math.min(h*.57,w*.43),thetaMax=.62,r=17,dx=L*Math.sin(thetaMax),plateY=92,plateH=Math.max(160,h-157),plateW=18,leftX=cx-dx-r-10-plateW,rightX=cx+dx+r+10,level=params.U0?clamp(s.U/params.U0,0,1):0;
+ ectx.save();const wireY=plateY+plateH+22;ectx.strokeStyle=params.sourceConnected?'#0066cc':'#9aa3a0';ectx.lineWidth=2;ectx.beginPath();ectx.moveTo(leftX+plateW/2,plateY+plateH);ectx.lineTo(leftX+plateW/2,wireY);ectx.lineTo(cx-24,wireY);ectx.moveTo(rightX+plateW/2,plateY+plateH);ectx.lineTo(rightX+plateW/2,wireY);ectx.lineTo(cx+24,wireY);ectx.stroke();if(params.sourceConnected){ectx.strokeStyle='#0066cc';ectx.lineWidth=3;ectx.beginPath();ectx.moveTo(cx-24,wireY);ectx.lineTo(cx-6,wireY);ectx.moveTo(cx+6,wireY);ectx.lineTo(cx+24,wireY);ectx.moveTo(cx-6,wireY-10);ectx.lineTo(cx-6,wireY+10);ectx.lineWidth=4.5;ectx.moveTo(cx+6,wireY-6);ectx.lineTo(cx+6,wireY+6);ectx.stroke();ectx.fillStyle='#0055aa';ectx.font='600 13px system-ui';ectx.textAlign='center';ectx.fillText('Quelle U = konst.',cx,wireY+22);}else{ectx.strokeStyle='#85858b';ectx.lineWidth=2;ectx.beginPath();ectx.moveTo(cx-24,wireY);ectx.lineTo(cx-10,wireY);ectx.lineTo(cx+8,wireY-10);ectx.moveTo(cx+10,wireY);ectx.lineTo(cx+24,wireY);ectx.stroke();ectx.fillStyle='#626269';ectx.font='500 13px system-ui';ectx.textAlign='center';ectx.fillText('Schalter offen (getrennt)',cx,wireY+22);}ectx.restore();
  ectx.save();ectx.strokeStyle=`rgba(23,107,104,${.07+.20*level})`;ectx.lineWidth=1;ectx.setLineDash([5,8]);for(let yy=plateY+23;yy<plateY+plateH-12;yy+=36)arrow(ectx,leftX+plateW+4,yy,rightX-4,yy,`rgba(23,107,104,${.12+.45*level})`,1.3,6);ectx.restore();
  drawPlate(ectx,leftX,plateY,plateW,plateH,true,level);drawPlate(ectx,rightX,plateY,plateW,plateH,false,level);
  const a0=state.from==='left'?-thetaMax:thetaMax,a1=state.to==='left'?-thetaMax:thetaMax,theta=a0+(a1-a0)*smooth(state.progress),bx=cx+L*Math.sin(theta),by=pivotY+L*Math.cos(theta);
@@ -120,8 +153,8 @@ function drawGraph(){const{w,h}=resizeCanvas(graphCanvas,gctx),s=sampleAtStep(),
  gctx.strokeStyle='#e7e1d6';gctx.lineWidth=1;gctx.font='14px system-ui';gctx.fillStyle='#68736f';gctx.textAlign='right';gctx.textBaseline='middle';for(let i=0;i<=4;i++){const u=params.U0*i/4,yy=y(u);gctx.beginPath();gctx.moveTo(m.l,yy);gctx.lineTo(w-m.r,yy);gctx.stroke();gctx.fillText(fmt(u,0),m.l-7,yy);}
  gctx.fillStyle='rgba(23,107,104,.12)';gctx.beginPath();gctx.moveTo(x(0),bottom);gctx.lineTo(x(0),y(params.U0));gctx.lineTo(x(s.Q0),bottom);gctx.closePath();gctx.fill();
  if(s.k>0){const xc=x(s.k*s.dQ),yc=y(s.U);gctx.fillStyle='rgba(216,161,63,.22)';gctx.beginPath();gctx.moveTo(x(0),bottom);gctx.lineTo(x(0),y(params.U0));gctx.lineTo(xc,yc);gctx.lineTo(xc,bottom);gctx.closePath();gctx.fill();}
- for(let i=0;i<s.k;i++){const u=params.U0*(1-i/params.N),x1=x(i*s.dQ),x2=x((i+1)*s.dQ),yt=y(u);gctx.fillStyle='rgba(61,116,168,.10)';gctx.fillRect(x1,yt,x2-x1,bottom-yt);gctx.strokeStyle='rgba(61,116,168,.72)';gctx.lineWidth=1;gctx.strokeRect(x1,yt,x2-x1,bottom-yt);}
- gctx.strokeStyle='#176b68';gctx.lineWidth=3;gctx.beginPath();gctx.moveTo(x(0),y(params.U0));gctx.lineTo(x(s.Q0),bottom);gctx.stroke();
+ for(let i=0;i<s.k;i++){const u=stripVoltage(i,params.N,params.rectRule,params.sourceConnected),x1=x(i*s.dQ),x2=x((i+1)*s.dQ),yt=y(u);gctx.fillStyle='rgba(61,116,168,.12)';gctx.fillRect(x1,yt,x2-x1,bottom-yt);gctx.strokeStyle='rgba(61,116,168,.78)';gctx.lineWidth=1.1;gctx.strokeRect(x1,yt,x2-x1,bottom-yt);}
+ if(params.sourceConnected){gctx.save();gctx.strokeStyle='rgba(23,107,104,.55)';gctx.lineWidth=2;gctx.setLineDash([6,5]);gctx.beginPath();gctx.moveTo(x(0),y(params.U0));gctx.lineTo(x(s.Q0),bottom);gctx.stroke();gctx.restore();gctx.strokeStyle='#176b68';gctx.lineWidth=3;gctx.beginPath();gctx.moveTo(x(0),y(params.U0));gctx.lineTo(x(s.Q0),y(params.U0));gctx.stroke();}else{gctx.strokeStyle='#176b68';gctx.lineWidth=3;gctx.beginPath();gctx.moveTo(x(0),y(params.U0));gctx.lineTo(x(s.Q0),bottom);gctx.stroke();}
  const xc=x(s.k*s.dQ),yc=y(s.U);gctx.fillStyle='#bd5d4d';gctx.beginPath();gctx.arc(xc,yc,5,0,Math.PI*2);gctx.fill();
  gctx.strokeStyle='#183b3a';gctx.lineWidth=1.5;arrow(gctx,m.l,bottom,w-m.r+2,bottom,'#183b3a',1.5,7);arrow(gctx,m.l,bottom,m.l,m.t-5,'#183b3a',1.5,7);gctx.fillStyle='#183b3a';gctx.font='600 14px system-ui';gctx.textAlign='center';gctx.textBaseline='top';gctx.fillText('0',m.l,bottom+6);gctx.textAlign='right';gctx.fillText(`Qges = ${fmt(s.Q0*1e9,1)} nC`,x(s.Q0)-2,bottom+6);gctx.textAlign='center';gctx.fillText('übertragene Ladung Qtrans',m.l+pw/2,bottom+29);gctx.save();gctx.translate(13,m.t+ph/2);gctx.rotate(-Math.PI/2);gctx.textAlign='center';gctx.fillText('Spannung U in V',0,0);gctx.restore();
 
@@ -130,7 +163,7 @@ function drawGraph(){const{w,h}=resizeCanvas(graphCanvas,gctx),s=sampleAtStep(),
 function draw(){drawExperiment();drawGraph();}
 function tick(now){const dt=Math.min(.05,Math.max(0,(now-state.lastTime)/1000));state.lastTime=now;if(state.playing&&state.step<params.N){const duration=(1.22+.75*state.step/params.N)/params.speed;state.progress+=dt/duration;if(state.progress>=1)finishTransfer();else draw();}requestAnimationFrame(tick);}
 new ResizeObserver(draw).observe(document.querySelector('.layout'));
-window.__capacitorPendulum={getState:()=>({...sampleAtStep(),step:state.step,progress:state.progress,playing:state.playing,ballSign:state.ballSign,from:state.from,to:state.to,N:params.N,U0:params.U0,CnF:params.CnF}),sampleAtStep,setPacketCount,setParameters,advanceTransfers,approximationFor,reset:()=>reset(false),draw};
+window.__capacitorPendulum={getState:()=>({...sampleAtStep(),step:state.step,progress:state.progress,playing:state.playing,ballSign:state.ballSign,from:state.from,to:state.to,N:params.N,U0:params.U0,CnF:params.CnF,sourceConnected:params.sourceConnected,rectRule:params.rectRule}),sampleAtStep,setPacketCount,setParameters,setSourceConnected,setRectRule,jumpToStep,advanceTransfers,approximationFor,reset:()=>reset(false),draw};
 update();requestAnimationFrame(tick);window.dispatchEvent(new CustomEvent('capacitor-pendulum-ready'));
 })();
 </script>

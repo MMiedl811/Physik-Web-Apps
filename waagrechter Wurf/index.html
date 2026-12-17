@@ -12,6 +12,7 @@
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 300px}}
 @media(max-width:819px){.layout{grid-template-columns:1fr}.canvas-wrap{height:460px}}
 @media(max-width:560px){#app{padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}.header>div{flex-basis:100%}.canvas-wrap{height:400px}}
+.scrubber-bar{display:grid;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface)}.scrubber-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--muted)}.scrubber-head strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.scrubber-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.scrubber-row input[type=range]{flex:1 1 140px;min-width:120px}.superpos-note{display:none;padding:10px 16px;border-top:1px solid var(--line);background:var(--paper);font-size:14px;color:var(--muted)}.superpos-note.show{display:block}.ghost-bar{display:none;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:var(--paper);font-size:14px;color:var(--muted)}.ghost-bar.show{display:grid}.ghost-items{display:grid;gap:6px}.ghost-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.ghost-swatch{display:inline-block;width:22px;height:0;border-top:3px dashed var(--swatch,#6d28d9)}.ghost-actions{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 </head>
 <body data-physik-app="waagrechter-wurf" data-student-home="../" data-student-title="Waagrechter Abwurf" data-student-summary="Du beobachtest, wie sich waagrechte und senkrechte Bewegung beim Abwurf überlagern." data-student-controls="Stelle Höhe und Anfangsgeschwindigkeit ein. Tippe anschließend auf „Start“.">
@@ -28,7 +29,20 @@
     <main class="layout"><section class="scene-card" aria-label="Wurfsimulation">
     <div class="scene-values" aria-label="Aktuelle Messwerte"><div class="scene-value">Zeit t <strong id="value-t">–</strong></div><div class="scene-value">Ort x <strong id="value-x">–</strong></div><div class="scene-value">Höhe y <strong id="value-y">–</strong></div><div class="scene-value">vₓ <strong id="value-vx">–</strong></div><div class="scene-value">vᵧ <strong id="value-vy">–</strong></div></div>
     <div class="canvas-wrap"><canvas id="simCanvas" aria-label="Flugbahn mit Insel und optionalen Geschwindigkeitsvektoren"></canvas></div>
-    <div id="landing-banner" role="status"></div></section>
+    <div id="landing-banner" role="status"></div>
+    <div class="superpos-note" id="superpos-note" aria-live="polite"></div>
+    <div class="scrubber-bar" role="group" aria-label="Flugzeit direkt wählen">
+      <div class="scrubber-head"><label for="time-scrubber">Flugzeit direkt wählen</label><strong id="scrubber-read">–</strong></div>
+      <div class="scrubber-row">
+        <button class="btn" id="step-back" type="button" aria-label="0,1 Sekunden zurück">−0,1 s</button>
+        <input type="range" id="time-scrubber" min="0" max="4.04" step="0.01" value="0" aria-label="Flugzeit direkt wählen">
+        <button class="btn" id="step-forward" type="button" aria-label="0,1 Sekunden vor">+0,1 s</button>
+      </div>
+    </div>
+    <div class="ghost-bar" id="ghost-bar">
+      <div class="ghost-items" id="ghost-items"></div>
+      <div class="ghost-actions"><button class="btn" id="btn-ghost-clear" type="button">Vergleich leeren</button></div>
+    </div></section>
 
     <div class="panel">
         <div class="mode-row">
@@ -41,6 +55,8 @@
             <button class="btn btn-warn"      id="btn-slo" aria-pressed="false">🐢 Tempo: 100 %</button>
             <button class="btn btn-active" id="btn-vec" aria-pressed="true">📐 Vektoren</button>
             <button class="btn btn-secondary" id="btn-traj" aria-pressed="false">〰 Parabel</button>
+            <button class="btn btn-secondary" id="btn-superpos" aria-pressed="false">📍 Zerlegung</button>
+            <button class="btn btn-secondary" id="btn-ghost" type="button">📌 Bahn merken</button>
         </div>
         <div class="slider-grid">
             <!-- Höhe (nur im waagrechten Modus) -->
@@ -249,6 +265,14 @@ class Renderer {
         // Gestrichelte Parabel (nur wenn explizit an)
         if (snap.preTrajectory && snap.preTrajectory.length > 1) {
             this._drawPreTrajectory(snap.preTrajectory);
+        }
+        // Gespeicherte Vergleichsbahnen (Geisterbahnen)
+        if (snap.ghosts && snap.ghosts.length) {
+            snap.ghosts.forEach(g => this._drawGhostTrajectory(g));
+        }
+        // Stroboskop-Punkte und Achsenprojektionen
+        if (snap.superpos) {
+            this._drawSuperposition(snap.superpos, snap.pkg, snap.plane, snap.mode);
         }
 
         // Flugbahn-Spur (während / nach Animation)
@@ -642,6 +666,69 @@ class Renderer {
         ctx.setLineDash([]);
         ctx.restore();
     }
+    /* ---- Gespeicherte Vergleichsbahn ---- */
+    _drawGhostTrajectory(ghost) {
+        const ctx = this.ctx;
+        if (!ghost.pts || ghost.pts.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = ghost.color;
+        ctx.lineWidth   = 2.4;
+        ctx.setLineDash(ghost.dash);
+        ctx.beginPath();
+        ghost.pts.forEach((p, i) => {
+            const cx = this.scaler.toCanvasX(p.x);
+            const cy = this.scaler.toCanvasY(p.y);
+            i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+    }
+    /* ---- Stroboskop-Spur und Achsenprojektionen ---- */
+    _drawSuperposition(superpos, pkg, plane, mode) {
+        const ctx = this.ctx;
+        const sc  = this.scaler;
+        const oX  = sc.toCanvasX(0);
+        const oY  = sc.toCanvasY(0);
+        const yAxisX = (sc.xMin <= 0 && oX >= sc.pad - 8 && oX <= sc.logW - sc.pad + 8) ? oX : sc.toCanvasX(superpos.xs);
+        ctx.save();
+        superpos.strobe.forEach(p => {
+            const cx = sc.toCanvasX(p.x);
+            const cy = sc.toCanvasY(p.y);
+            ctx.fillStyle = 'rgba(21,101,192,0.55)';
+            ctx.beginPath(); ctx.arc(cx, oY, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(198,40,40,0.55)';
+            ctx.beginPath(); ctx.arc(yAxisX, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#7c2d12';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        if (pkg) {
+            const cx = sc.toCanvasX(pkg.x);
+            const cy = sc.toCanvasY(pkg.y);
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = 'rgba(21,101,192,0.65)';
+            ctx.beginPath();
+            ctx.moveTo(cx, mode === 'waagrecht' && plane ? sc.toCanvasY(plane.y) : cy);
+            ctx.lineTo(cx, oY);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(198,40,40,0.65)';
+            ctx.beginPath();
+            ctx.moveTo(yAxisX, cy);
+            ctx.lineTo(cx, cy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#1565c0';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(cx, oY, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#c62828';
+            ctx.beginPath(); ctx.arc(yAxisX, cy, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+    }
 
     /* ---- Flugbahn-Spur ---- */
     _drawTrail(trail) {
@@ -803,6 +890,8 @@ class App {
 
         this.showVectors = true;
         this.showPreTraj = false;   // ← standardmäßig AUS
+        this.showSuperpos = false;
+        this.ghosts      = [];
         this.trail       = [];
         this._paused     = false;
 
@@ -833,30 +922,116 @@ class App {
         this._fitScaler();
         this._bindUI();
         this._updateAllSliderFills();
+        this._syncScrubber(null);
         this._drawStatic();
     }
 
     /* ---- Scaler konfigurieren ---- */
     _fitScaler() {
         const { h, v0, g, xs, xi, iw, mode, alpha } = this.state;
+        let xMax, yTop, xMinStart = xs;
         if (mode === 'schraeg') {
             const a     = alpha * Math.PI / 180;
             const rangeEnd = xs + (v0 * v0 * Math.sin(2 * a)) / g;
             const maxH     = (v0 * v0 * Math.sin(a) * Math.sin(a)) / (2 * g);
-            const xMax     = Math.max(xi + iw / 2 + 30, rangeEnd + 30);
-            this.scaler.fit(xs, xMax, Math.max(maxH, 10));
-            return;
+            xMax = Math.max(xi + iw / 2 + 30, rangeEnd + 30);
+            yTop = Math.max(maxH, 10);
+        } else {
+            const rangeEnd = this.physics.range(h, v0, g, xs);
+            xMax = Math.max(xi + iw / 2 + 30, rangeEnd + 30);
+            yTop = h;
         }
-        const rangeEnd = this.physics.range(h, v0, g, xs);
-        const xMax     = Math.max(xi + iw / 2 + 30, rangeEnd + 30);
-        // Linker Rand: genug Platz für den Einflug
-        this.scaler.fit(xs, xMax, h);
+        this.ghosts.forEach(gh => {
+            xMinStart = Math.min(xMinStart, gh.xs);
+            xMax = Math.max(xMax, gh.maxX + 30);
+            yTop = Math.max(yTop, gh.maxY);
+        });
+        this.scaler.fit(xMinStart, xMax, yTop);
+    }
+    _strobeStep(tFlight) {
+        for (const step of [0.2, 0.5, 1, 2, 5]) {
+            if (tFlight / step <= 13) return step;
+        }
+        return 5;
+    }
+    _buildSuperpos(untilT) {
+        if (!this.showSuperpos) return null;
+        const { h, xs, v0, g, mode, alpha } = this.state;
+        const tFlight = this.physics.flightTime(h, v0, g, mode, alpha);
+        const dt = this._strobeStep(tFlight);
+        const limit = untilT === null ? tFlight : Math.min(untilT, tFlight);
+        const strobe = [];
+        for (let ts = dt; ts <= limit + 1e-6; ts += dt) {
+            strobe.push(this.physics.getState(h, v0, g, xs, Math.min(ts, tFlight), mode, alpha));
+        }
+        return { dt, xs, strobe };
+    }
+    _updateSuperposNote() {
+        const el = document.getElementById('superpos-note');
+        el.classList.toggle('show', this.showSuperpos);
+        if (!this.showSuperpos) { el.textContent = ''; return; }
+        const { h, v0, g, mode, alpha } = this.state;
+        const dt = this._strobeStep(this.physics.flightTime(h, v0, g, mode, alpha));
+        const dtTxt = dt.toFixed(dt < 1 ? 1 : 0).replace('.', ',');
+        el.textContent = `Stroboskop-Abstand Δt = ${dtTxt} s · Blau auf x-Achse (gleichförmig) · Rot auf y-Achse (${mode === 'schraeg' ? 'senkrechter Wurf' : 'freier Fall'}).`;
+    }
+    _syncScrubber(t) {
+        const { h, v0, g, mode, alpha } = this.state;
+        const tF = Math.max(0.01, this.physics.flightTime(h, v0, g, mode, alpha));
+        const sc = document.getElementById('time-scrubber');
+        sc.max = tF.toFixed(2);
+        sc.value = t === null ? '0' : Math.max(0, Math.min(tF, t)).toFixed(2);
+        this._updateSliderFill(sc);
+        document.getElementById('scrubber-read').textContent = t === null ? '–' : `${t.toFixed(2).replace('.', ',')} s / ${tF.toFixed(2).replace('.', ',')} s`;
+    }
+    _scrubTo(rawT) {
+        const { h, xs, v0, g, xi, iw, mode, alpha } = this.state;
+        const schraeg = mode === 'schraeg';
+        const tF = this.physics.flightTime(h, v0, g, mode, alpha);
+        const t = Math.max(0, Math.min(tF, rawT >= tF - 0.012 ? tF : rawT));
+        this.animator.stop();
+        if (this._entryRaf) { cancelAnimationFrame(this._entryRaf); this._entryRaf = null; }
+        if (this._exitRaf)  { cancelAnimationFrame(this._exitRaf);  this._exitRaf  = null; }
+        this._phase = 'scrub';
+        this._paused = true;
+        this.animator.t = t;
+        this.animator.tMax = tF;
+        this._setParameterLock(false);
+        document.getElementById('btn-play').textContent = '▶ Start';
+        this._fitScaler();
+        const steps = Math.max(2, Math.round((t / Math.max(tF, 0.01)) * 90));
+        this.trail = [];
+        for (let i = 0; i <= steps; i++) {
+            const ti = t * i / steps;
+            const p = this.physics.getState(h, v0, g, xs, ti, mode, alpha);
+            this.trail.push({ x: p.x, y: p.y });
+        }
+        const pos = this.physics.getState(h, v0, g, xs, t, mode, alpha);
+        const planeX = xs + v0 * t;
+        const hit = t >= tF - 1e-6 ? (pos.x >= xi - iw/2 && pos.x <= xi + iw/2) : null;
+        this._syncScrubber(t);
+        this.renderer.draw({
+            mode,
+            plane:         !schraeg && planeX <= this.scaler.xMax + 40 ? { x: planeX, y: h, opacity: 1 } : null,
+            cannon:        schraeg ? { x: xs, y: 0, alpha } : null,
+            pkg:           { x: pos.x, y: pos.y },
+            island:        { x1: xi - iw/2, x2: xi + iw/2, hit },
+            preTrajectory: this.showPreTraj ? this.physics.trajectory(h, v0, g, xs, 90, mode, alpha) : null,
+            ghosts:        this.ghosts,
+            superpos:      this._buildSuperpos(t),
+            trail:         this.trail,
+            showVectors:   this.showVectors,
+            vectors:       { vx: pos.vx, vy: pos.vy },
+            overlay:       { t, x: pos.x, y: pos.y, vx: pos.vx, vy: pos.vy }
+        });
     }
 
     /* ---- Statisches Startbild ---- */
     _drawStatic(overrideHit = null) {
         const { h, xs, v0, g, xi, iw, mode, alpha } = this.state;
         const schraeg = mode === 'schraeg';
+        this._updateSuperposNote();
+        this._syncScrubber(null);
         this.renderer.draw({
             mode:          mode,
             plane:         schraeg ? null : { x: xs, y: h, opacity: 1 },
@@ -864,6 +1039,8 @@ class App {
             pkg:           null,
             island:        { x1: xi - iw/2, x2: xi + iw/2, hit: overrideHit },
             preTrajectory: this.showPreTraj ? this.physics.trajectory(h, v0, g, xs, 90, mode, alpha) : null,
+            ghosts:        this.ghosts,
+            superpos:      this._buildSuperpos(null),
             trail:         [],
             showVectors:   false,
             vectors:       null,
@@ -909,6 +1086,8 @@ class App {
                 pkg:           null, // Paket noch nicht sichtbar
                 island:        { x1: xi - iw/2, x2: xi + iw/2, hit: null },
                 preTrajectory: null,
+                ghosts:        this.ghosts,
+                superpos:      null,
                 trail:         [],
                 showVectors:   false,
                 vectors:       null,
@@ -1000,6 +1179,7 @@ class App {
 
         // Plane-Position für diese Phase (nur waagrecht)
         const planeVisible = !schraeg && this._phase === 'exit' && this._planeX <= this.scaler.xMax + 40;
+        this._syncScrubber(t);
 
         this.renderer.draw({
             mode:          mode,
@@ -1008,6 +1188,8 @@ class App {
             pkg:           { x: pos.x, y: pos.y },
             island:        { x1: xi - iw/2, x2: xi + iw/2, hit: null },
             preTrajectory: this.showPreTraj ? this.physics.trajectory(h, v0, g, xs, 90, mode, alpha) : null,
+            ghosts:        this.ghosts,
+            superpos:      this._buildSuperpos(t),
             trail:         this.trail,
             showVectors:   this.showVectors,
             vectors:       { vx: pos.vx, vy: pos.vy },
@@ -1029,6 +1211,7 @@ class App {
         this._phase = 'idle';
         this._paused = false;
         this._setParameterLock(false);
+        this._syncScrubber(tF);
 
         this.renderer.draw({
             mode:          mode,
@@ -1037,6 +1220,8 @@ class App {
             pkg:           { x: pos.x, y: 0 },
             island:        { x1: xi - iw/2, x2: xi + iw/2, hit },
             preTrajectory: null,
+            ghosts:        this.ghosts,
+            superpos:      this._buildSuperpos(tF),
             trail:         this.trail,
             showVectors:   false,
             vectors:       null,
@@ -1083,6 +1268,12 @@ class App {
         document.getElementById('btn-slo').addEventListener('click',      () => this._onSloMo());
         document.getElementById('btn-vec').addEventListener('click',      () => this._onToggleVectors());
         document.getElementById('btn-traj').addEventListener('click',     () => this._onToggleTraj());
+        document.getElementById('btn-superpos').addEventListener('click', () => this._onToggleSuperpos());
+        document.getElementById('btn-ghost').addEventListener('click',    () => this._onSaveGhost());
+        document.getElementById('btn-ghost-clear').addEventListener('click', () => this._onClearGhosts());
+        document.getElementById('time-scrubber').addEventListener('input', e => this._scrubTo(parseFloat(e.target.value)));
+        document.getElementById('step-back').addEventListener('click',    () => this._scrubTo((this._phase === 'idle' ? 0 : this.animator.t) - 0.1));
+        document.getElementById('step-forward').addEventListener('click', () => this._scrubTo((this._phase === 'idle' ? 0 : this.animator.t) + 0.1));
 
         document.getElementById('mode-waagrecht').addEventListener('click', () => this._onSwitchMode('waagrecht'));
         document.getElementById('mode-schraeg').addEventListener('click',   () => this._onSwitchMode('schraeg'));
@@ -1098,6 +1289,7 @@ class App {
     }
 
     _onSliderChange() {
+        if (this._phase === 'scrub') { this._phase = 'idle'; this._paused = false; }
         this._fitScaler();
         this._drawStatic();
     }
@@ -1109,7 +1301,7 @@ class App {
     _onPlayPause() {
         const btn = document.getElementById('btn-play');
 
-        if (this._phase === 'idle' && !this.animator.running) {
+        if ((this._phase === 'idle' || this._phase === 'scrub') && !this.animator.running) {
             // Neu starten → Einflug (waagrecht) oder direkter Abschuss (schräg)
             this._fitScaler();
             this._paused = false;
@@ -1200,6 +1392,63 @@ class App {
             const {h,v0,g,xs,mode,alpha} = this.state;
             this.renderer.draw({...this.renderer.lastSnap, preTrajectory:this.showPreTraj ? this.physics.trajectory(h,v0,g,xs,90,mode,alpha) : null});
         }
+    }
+    _onToggleSuperpos() {
+        this.showSuperpos = !this.showSuperpos;
+        const btn = document.getElementById('btn-superpos');
+        btn.setAttribute('aria-pressed', String(this.showSuperpos));
+        btn.className = 'btn ' + (this.showSuperpos ? 'btn-active' : 'btn-secondary');
+        this._updateSuperposNote();
+        if (this._phase === 'idle') this._drawStatic();
+        else if (this.renderer.lastSnap) {
+            const tNow = this.renderer.lastSnap.overlay ? this.renderer.lastSnap.overlay.t : null;
+            this.renderer.draw({ ...this.renderer.lastSnap, superpos: this._buildSuperpos(tNow) });
+        }
+    }
+    _renderGhostBar() {
+        const bar = document.getElementById('ghost-bar');
+        const list = document.getElementById('ghost-items');
+        bar.classList.toggle('show', this.ghosts.length > 0);
+        list.innerHTML = '';
+        this.ghosts.forEach(gh => {
+            const row = document.createElement('div');
+            row.className = 'ghost-item';
+            const sw = document.createElement('span');
+            sw.className = 'ghost-swatch';
+            sw.style.setProperty('--swatch', gh.color);
+            const txt = document.createElement('span');
+            txt.textContent = gh.label;
+            row.append(sw, txt);
+            list.append(row);
+        });
+    }
+    _onSaveGhost() {
+        const { h, xs, v0, g, mode, alpha } = this.state;
+        const pts = this.physics.trajectory(h, v0, g, xs, 90, mode, alpha);
+        const tF = this.physics.flightTime(h, v0, g, mode, alpha);
+        const range = this.physics.range(h, v0, g, xs, mode, alpha);
+        const maxX = Math.max(...pts.map(p => p.x));
+        const maxY = Math.max(...pts.map(p => p.y), mode === 'waagrecht' ? h : 10);
+        const gTxt = g.toFixed(2).replace('.', ',');
+        const label = mode === 'schraeg'
+            ? `Schräg: α = ${alpha}°, v₀ = ${v0} m/s, g = ${gTxt} m/s² → x = ${range.toFixed(0)} m, t = ${tF.toFixed(2).replace('.', ',')} s`
+            : `Waagrecht: h = ${h} m, v₀ = ${v0} m/s, g = ${gTxt} m/s² → x = ${range.toFixed(0)} m, t = ${tF.toFixed(2).replace('.', ',')} s`;
+        if (this.ghosts.some(item => item.label === label)) return;
+        const styles = [{ color: '#6d28d9', dash: [10, 4, 2, 4] }, { color: '#0f766e', dash: [3, 4] }];
+        if (this.ghosts.length >= 2) this.ghosts.shift();
+        const style = styles[this.ghosts.length % styles.length];
+        this.ghosts.push({ pts, xs, maxX, maxY, label, color: style.color, dash: style.dash });
+        this._renderGhostBar();
+        this._fitScaler();
+        if (this._phase === 'idle') this._drawStatic();
+        else if (this.renderer.lastSnap) this.renderer.draw({ ...this.renderer.lastSnap, ghosts: this.ghosts });
+    }
+    _onClearGhosts() {
+        this.ghosts = [];
+        this._renderGhostBar();
+        this._fitScaler();
+        if (this._phase === 'idle') this._drawStatic();
+        else if (this.renderer.lastSnap) this.renderer.draw({ ...this.renderer.lastSnap, ghosts: this.ghosts });
     }
 
     _updateSliderFill(el) {
