@@ -12,6 +12,18 @@ function sample(point, charges, plates) {
   }
   return {v,ex,ey};
 }
+// Physical field strength |E| in V/m matching each geometry scale:
+// charges: 200 px/m, ideal plates: 120 V / 2.4 m = 50 V/m, finite plates: 50 px/m.
+function fieldStrengthVm(reading, mode) {
+  if (!reading || !Number.isFinite(reading.ex) || !Number.isFinite(reading.ey)) return NaN;
+  if (mode === 'ideal') return 50;
+  const pxPerMetre = mode === 'finite' ? 50 : 200;
+  return Math.hypot(reading.ex, reading.ey) * pxPerMetre;
+}
+function fieldArrowLength(eVm) {
+  if (!Number.isFinite(eVm) || eVm < 0.05) return 0;
+  return Math.max(14, Math.min(72, 12 + 24 * Math.sqrt(eVm / 50)));
+}
 // Marching squares. Shared edge IDs let a click select its connected contour.
 function makeGrid(charges) {
   const rows=[];

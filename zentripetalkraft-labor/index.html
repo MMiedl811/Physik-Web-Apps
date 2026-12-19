@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#f5f5f7">
 <title>Kraft führt zu einer Kreisbewegung</title>
 <style>
-:root{--paper:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--muted:#626269;--action:#0066cc;--pressed:#0055aa;--soft:#eaf3ff;--line:#dedee3;--control:#85858b;--teal:#2b9aa0;--red:#c85b50}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;touch-action:manipulation}main{max-width:1180px;margin:auto;padding:20px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left))}header{display:flex;flex-wrap:wrap;align-items:start;gap:16px;margin-bottom:20px}header>div{flex:1;min-width:0}h1{font-size:clamp(24px,3vw,32px);font-weight:600;line-height:1.2;letter-spacing:-.03em;margin:0}.eyebrow{font-size:14px;color:var(--muted);margin-bottom:8px}.intro{max-width:690px;color:var(--muted);margin:8px 0 0}.overview,.choices button,.transport button,.toggle{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:10px 12px;border:1px solid var(--control);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}.overview{color:var(--action)}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.stage-card,.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:20px}.stage-card{padding:16px}.stage-wrap{width:100%;height:clamp(400px,60vh,620px);overflow:hidden;border-radius:12px;background:var(--surface)}.stage-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.hint{padding:12px 0;color:var(--muted);font-size:14px}.hint.hidden{display:none}.panel{padding:16px;display:grid;gap:16px}.panel h2{overflow-wrap:anywhere;hyphens:auto;font-size:18px;font-weight:600;margin:0 0 4px}.toggle{min-width:0;max-width:100%;hyphens:auto}.group{display:grid;min-width:0;gap:8px}.choices{display:flex;flex-wrap:wrap;gap:8px}.choices button{flex:1 1 6em;max-width:100%}.choices button[aria-pressed=true],.toggle[aria-pressed=true]{background:var(--soft);color:var(--action);border:2px solid var(--action);padding:9px 11px}.transport{display:flex;flex-wrap:wrap;gap:8px}.transport button{flex:1 1 6em}.transport button:first-child{background:var(--action);border-color:var(--action);color:#fff}.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7em),1fr));gap:8px}.readout div{min-width:0;background:var(--paper);border-radius:12px;padding:12px;overflow-wrap:anywhere;hyphens:auto}.readout b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.readout small{color:var(--muted);font-size:14px}.status{color:var(--muted);font-size:14px;overflow-wrap:anywhere}.help{min-width:0;overflow-wrap:anywhere;border-top:1px solid var(--line)}.help summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:600;overflow-wrap:anywhere}.help summary:before{content:'▸';margin-right:8px}.help[open] summary:before{content:'▾'}.help p{font-size:14px;color:var(--muted)}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:12px}.dot{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:8px}.dot.force{background:var(--red)}.dot.velocity{background:var(--teal)}:is(button,.overview,summary):focus{outline:3px solid var(--action);outline-offset:3px}:is(button,.overview):active{background:var(--soft)}.transport button:first-child:active{background:var(--pressed)}@media(hover:hover){:is(.overview,.choices button,.toggle,#reset):hover{background:var(--soft)}}
+:root{--paper:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--muted:#626269;--action:#0066cc;--pressed:#0055aa;--soft:#eaf3ff;--line:#dedee3;--control:#85858b;--teal:#2b9aa0;--red:#c85b50;--ball:#176b73}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;touch-action:manipulation}main{max-width:1180px;margin:auto;padding:20px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left))}header{display:flex;flex-wrap:wrap;align-items:start;gap:16px;margin-bottom:20px}header>div{flex:1;min-width:0}h1{font-size:clamp(24px,3vw,32px);font-weight:600;line-height:1.2;letter-spacing:-.03em;margin:0}.eyebrow{font-size:14px;color:var(--muted);margin-bottom:8px}.intro{max-width:690px;color:var(--muted);margin:8px 0 0}.overview,.choices button,.transport button,.toggle{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:10px 12px;border:1px solid var(--control);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}.overview{color:var(--action)}button:disabled{opacity:.48;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.stage-card,.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:20px}.stage-card{padding:16px}.stage-wrap{width:100%;height:clamp(400px,60vh,620px);overflow:hidden;border-radius:12px;background:var(--surface)}.stage-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.hint{padding:12px 0;color:var(--muted);font-size:14px}.hint.hidden{display:none}.panel{padding:16px;display:grid;gap:16px}.panel h2{overflow-wrap:anywhere;hyphens:auto;font-size:18px;font-weight:600;margin:0 0 4px}.toggle{min-width:0;max-width:100%;hyphens:auto}.group{display:grid;min-width:0;gap:8px}.choices{display:flex;flex-wrap:wrap;gap:8px}.choices button{flex:1 1 6em;max-width:100%}.choices button[aria-pressed=true],.toggle[aria-pressed=true]{background:var(--soft);color:var(--action);border:2px solid var(--action);padding:9px 11px}.transport{display:flex;flex-wrap:wrap;gap:8px}.transport button{flex:1 1 6em}.transport button:first-child{background:var(--action);border-color:var(--action);color:#fff}.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7em),1fr));gap:8px}.readout div{min-width:0;background:var(--paper);border-radius:12px;padding:12px;overflow-wrap:anywhere;hyphens:auto}.readout b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.readout small{color:var(--muted);font-size:14px}.status{color:var(--muted);font-size:14px;overflow-wrap:anywhere}.help{min-width:0;overflow-wrap:anywhere;border-top:1px solid var(--line)}.help summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:600;overflow-wrap:anywhere}.help summary:before{content:"▸";margin-right:8px}.help[open] summary:before{content:"▾"}.help p{font-size:14px;color:var(--muted)}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:12px}.dot{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:8px}.dot.force{background:var(--red)}.dot.velocity{background:var(--teal)}.dot.release{width:10px;height:10px;border-radius:50%;background:var(--surface);border:2.5px solid var(--ball)}:is(button,.overview,summary):focus{outline:3px solid var(--action);outline-offset:3px}:is(button:not(:disabled),.overview):active{background:var(--soft)}.transport button:first-child:active{background:var(--pressed)}@media(hover:hover){:is(.overview,.choices button,.toggle:not(:disabled),#reset):hover{background:var(--soft)}}
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 300px}}
 @media(max-width:819px){.layout{grid-template-columns:1fr}.stage-wrap{height:430px}}
 @media(max-width:560px){main{padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}header>div{flex-basis:100%}.stage-wrap{height:360px}}
@@ -18,50 +18,108 @@
 <main>
 <header><div><div class="eyebrow">Mechanik · freies Kraftlabor</div><h1>Kraft führt zu einer Kreisbewegung</h1><p class="intro">Kannst du den Ball durch deine Kraft auf eine Kreisbahn zwingen? Die Fläche gibt keine Bahn vor – du untersuchst selbst, was dein Zug bewirkt.</p></div><a class="overview" href="../index.html">Übersicht</a></header>
 <div class="layout">
-<section class="stage-card" aria-label="Simulationsfläche"><div class="stage-wrap"><canvas id="stage" aria-label="Interaktive Fläche: mit Maus oder Finger ziehen"></canvas></div><div id="hint" class="hint">Fläche gedrückt halten und zum Ziehen bewegen</div><div class="legend"><span><i class="dot force"></i>Kraft</span><span><i class="dot velocity"></i>Geschwindigkeit</span><span>Spur = berechnete Bahn</span></div></section>
+<section class="stage-card" aria-label="Simulationsfläche"><div class="stage-wrap"><canvas id="stage" aria-label="Interaktive Fläche: mit Maus oder Finger ziehen oder festen Zugpunkt setzen"></canvas></div><div id="hint" class="hint">Fläche gedrückt halten und zum Ziehen bewegen</div><div class="legend"><span><i class="dot force"></i>Kraft</span><span><i class="dot velocity"></i>Geschwindigkeit</span><span><i class="dot release"></i>Ablösepunkt</span><span>Spur = berechnete Bahn</span></div></section>
 <aside class="panel" aria-label="Steuerung">
 <div class="group"><h2>Versuch</h2><div class="transport"><button id="start">Start</button><button id="reset">Neu starten</button></div></div>
 <div class="group"><h2>Startgeschwindigkeit</h2><div class="choices" role="group" aria-label="Startgeschwindigkeit"><button data-speed="slow" aria-pressed="true">Langsam</button><button data-speed="medium" aria-pressed="false">Mittel</button><button data-speed="fast" aria-pressed="false">Schnell</button></div></div>
+<div class="group"><h2>Zugart</h2><div class="choices" role="group" aria-label="Zugart"><button data-drag="free" aria-pressed="true">Freier Zug</button><button data-drag="pin" aria-pressed="false">Fester Zugpunkt</button></div><button class="toggle" id="releasePin" disabled>Zugpunkt loslassen</button></div>
 <div class="group"><h2>Darstellung</h2><button class="toggle" id="velocityToggle" aria-pressed="false">Geschwindigkeitspfeil einblenden</button></div>
 <div class="readout"><div><small>Geschwindigkeit</small><b id="speedReadout">–</b></div><div><small>Kraftbetrag</small><b id="forceReadout">0</b></div></div>
 <div class="status" id="status" aria-live="polite">Wähle eine Geschwindigkeit und starte den Versuch.</div>
-<details class="help"><summary>Was beobachtest du?</summary><p>Der Zug vom Ball zu deinem Finger bestimmt Richtung und Stärke der Kraft. Ohne Zug fliegt der Ball tangential geradeaus weiter. Für eine Kreisbahn muss die Kraft immer wieder zum selbst gewählten Mittelpunkt zeigen.</p><p>Die Simulation berechnet <strong>m·a = F</strong>. Die Zentripetalkraft ist dabei keine zusätzliche Kraftart, sondern die Rolle der resultierenden Kraft bei der Kreisbewegung.</p></details>
+<details class="help"><summary>Was beobachtest du?</summary><p>Der Zug vom Ball zu deinem Finger oder zum festen Zugpunkt bestimmt Richtung und Stärke der Kraft. Die Längen von Kraft- und Geschwindigkeitspfeil sind jeweils proportional zu ihrem Betrag. Beim Loslassen markiert ein Ring den Ablösepunkt – ab dort fliegt der Ball tangential geradeaus weiter. Für eine Kreisbahn muss die Kraft immer wieder zum selbst gewählten Mittelpunkt zeigen.</p><p>Die Simulation berechnet <strong>m·a = F</strong>. Die Zentripetalkraft ist dabei keine zusätzliche Kraftart, sondern die Rolle der resultierenden Kraft bei der Kreisbewegung.</p></details>
 </aside></div></main>
 <script>
 (() => {
   'use strict';
   const canvas = document.getElementById('stage'), ctx = canvas.getContext('2d');
   const startBtn = document.getElementById('start'), resetBtn = document.getElementById('reset'), status = document.getElementById('status');
-  const speedOut = document.getElementById('speedReadout'), forceOut = document.getElementById('forceReadout'), hint = document.getElementById('hint'), velocityToggle = document.getElementById('velocityToggle');
+  const speedOut = document.getElementById('speedReadout'), forceOut = document.getElementById('forceReadout'), hint = document.getElementById('hint');
+  const velocityToggle = document.getElementById('velocityToggle'), releasePinBtn = document.getElementById('releasePin');
   const SPEEDS = { slow: 45, medium: 65, fast: 85 };
-  const model = { x: 0, y: 0, vx: 0, vy: 0, mass: 0.5, running: false, paused: false, pointer: null, speedKey: 'slow', showVelocity: false, trail: [], time: 0, edge: false };
+  const FORCE_SCALE = 0.12;
+  const model = { x: 0, y: 0, vx: 0, vy: 0, mass: 0.5, running: false, paused: false, pointer: null, dragMode: "free", pinned: false, speedKey: "slow", showVelocity: false, trail: [], releasePoints: [], time: 0, edge: false };
   let cssW = 0, cssH = 0, dpr = 1, last = 0, accumulator = 0;
   const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
-  function resize(){ const r=canvas.getBoundingClientRect(); cssW=r.width; cssH=r.height; dpr=Math.min(2,window.devicePixelRatio||1); canvas.width=Math.round(cssW*dpr); canvas.height=Math.round(cssH*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); draw(); }
-  function reset(){ model.x=cssW*.16; model.y=cssH*.52; model.vx=SPEEDS[model.speedKey]; model.vy=0; model.running=false; model.paused=false; model.pointer=null; model.trail=[]; model.time=0; model.edge=false; startBtn.textContent='Start'; status.textContent='Bereit – starte den Versuch.'; hint.classList.remove('hidden'); updateReadout(SPEEDS[model.speedKey],0); draw(); }
-  function worldPointer(e){ const r=canvas.getBoundingClientRect(); return {x:clamp(e.clientX-r.left,0,cssW), y:clamp(e.clientY-r.top,0,cssH)}; }
-  function force(){ if(!model.pointer) return {x:0,y:0}; const dx=model.pointer.x-model.x, dy=model.pointer.y-model.y; const scale=.12; return {x:dx*scale,y:dy*scale}; }
-  function step(dt){ const f=force(), ax=f.x/model.mass, ay=f.y/model.mass; model.vx += ax*dt; model.vy += ay*dt; model.x += model.vx*dt; model.y += model.vy*dt; model.time += dt; model.trail.push({x:model.x,y:model.y}); if(model.trail.length>950) model.trail.shift(); const margin=27; if(model.x<margin||model.x>cssW-margin||model.y<margin||model.y>cssH-margin){ model.x=clamp(model.x,margin,cssW-margin); model.y=clamp(model.y,margin,cssH-margin); model.running=false; model.pointer=null; model.edge=true; startBtn.textContent='Start'; status.textContent='Rand erreicht – starte einen neuen Versuch.'; } updateReadout(Math.hypot(model.vx,model.vy),Math.hypot(f.x,f.y)); }
-  function updateReadout(v,f){ speedOut.textContent=(v/45).toFixed(2).replace('.',',')+' m/s'; forceOut.textContent=(f/45).toFixed(2).replace('.',',')+' N'; }
-  function loop(t){ if(!last) last=t; const frame=Math.min(.05,(t-last)/1000); last=t; if(model.running&&!model.paused){ accumulator+=frame; while(accumulator>=1/120){step(1/120); accumulator-=1/120;} draw(); } requestAnimationFrame(loop); }
-  function arrow(x1,y1,x2,y2,color,width=3){ const a=Math.atan2(y2-y1,x2-x1), len=Math.hypot(x2-x1,y2-y1); if(len<2)return; ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-10*Math.cos(a-.45),y2-10*Math.sin(a-.45));ctx.lineTo(x2-10*Math.cos(a+.45),y2-10*Math.sin(a+.45));ctx.closePath();ctx.fill(); }
-  function draw(){ if(!cssW||!cssH)return; ctx.clearRect(0,0,cssW,cssH); ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cssW,cssH); ctx.strokeStyle='#ebebef';ctx.lineWidth=1; for(let x=30;x<cssW;x+=42){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cssH);ctx.stroke()} for(let y=24;y<cssH;y+=42){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cssW,y);ctx.stroke()}
-    if(model.trail.length>1){ctx.lineWidth=2;ctx.lineCap='round';for(let i=1;i<model.trail.length;i++){const p=model.trail[i-1],q=model.trail[i];ctx.strokeStyle=`rgba(23,107,115,${.08+.55*i/model.trail.length})`;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}
-    if(model.pointer){ctx.strokeStyle='#c85b5060';ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(model.pointer.x,model.pointer.y,9,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]); const f=force(); const mag=Math.hypot(f.x,f.y); if(mag>0.0002) arrow(model.x,model.y,model.x+f.x*520,model.y+f.y*520,'#c85b50',3); }
-    if(model.showVelocity){const m=Math.hypot(model.vx,model.vy); if(m>.01) arrow(model.x,model.y,model.x+model.vx/m*58,model.y+model.vy/m*58,'#2b9aa0',3);}
-    ctx.fillStyle='#176b73';ctx.beginPath();ctx.arc(model.x,model.y,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff80';ctx.beginPath();ctx.arc(model.x-4,model.y-4,4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#0e4e55';ctx.lineWidth=2;ctx.stroke();
+  function forceArrowLength(mag){ return mag <= 0.0002 ? 0 : Math.min(180, mag * 6.25); }
+  function velocityArrowLength(v){ return v <= 0.01 ? 0 : Math.min(140, v * (58 / 65)); }
+  function syncDragUI(){
+    releasePinBtn.disabled = !(model.dragMode === "pin" && model.pinned && model.pointer);
+    hint.textContent = model.dragMode === "pin" ? "Zum Setzen eines festen Zugpunkts auf die Fläche tippen" : "Fläche gedrückt halten und zum Ziehen bewegen";
   }
-  canvas.addEventListener('pointerdown',e=>{ if(!model.running||model.paused)return; canvas.setPointerCapture(e.pointerId); model.pointer=worldPointer(e); hint.classList.add('hidden'); e.preventDefault(); });
-  canvas.addEventListener('pointermove',e=>{ if(model.pointer){model.pointer=worldPointer(e);e.preventDefault();} });
-  function release(e){ if(model.pointer){model.pointer=null; if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId); } }
-  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',()=>{model.pointer=null;});
-  startBtn.addEventListener('click',()=>{ if(model.edge){reset();return;} model.running=!model.running; model.paused=false; if(model.running) hint.classList.add('hidden'); startBtn.textContent=model.running?'Pause':'Start'; status.textContent=model.running?'Ziehe mit Finger oder Maus in die gewünschte Richtung.':'Pausiert – beim Fortsetzen beginnt keine alte Kraft automatisch.'; if(!model.running)model.pointer=null; });
-  resetBtn.addEventListener('click',reset);
-  document.querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');model.speedKey=b.dataset.speed;status.textContent=model.running?'Neue Startgeschwindigkeit gilt beim Neustart.':'Startgeschwindigkeit gewählt – starte den Versuch.';}));
-  velocityToggle.addEventListener('click',()=>{model.showVelocity=!model.showVelocity;velocityToggle.setAttribute('aria-pressed',String(model.showVelocity));velocityToggle.textContent=model.showVelocity?'Geschwindigkeitspfeil ausblenden':'Geschwindigkeitspfeil einblenden';draw();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){model.pointer=null;if(model.running){model.running=false;startBtn.textContent='Start';status.textContent='Pausiert, weil das Fenster verlassen wurde.';}}});
-  window.addEventListener('resize',resize); resize(); reset(); requestAnimationFrame(loop);
-  window.__zentripetalkraft = { getState:()=>({...model, trailLength:model.trail.length}), setPointer:(x,y)=>{model.pointer={x,y}}, step:(dt)=>step(dt), reset };
+  function markRelease(){
+    model.releasePoints.push({ x: model.x, y: model.y });
+    if(model.releasePoints.length > 8) model.releasePoints.shift();
+  }
+  function releasePinPoint(){
+    if(!model.pointer) return;
+    if(model.running && !model.paused) markRelease();
+    model.pointer = null;
+    model.pinned = false;
+    syncDragUI();
+    status.textContent = "Zug gelöst – der Ball fliegt tangential geradeaus weiter.";
+    draw();
+  }
+  function resize(){ const r=canvas.getBoundingClientRect(); cssW=r.width; cssH=r.height; dpr=Math.min(2,window.devicePixelRatio||1); canvas.width=Math.round(cssW*dpr); canvas.height=Math.round(cssH*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); draw(); }
+  function reset(){ model.x=cssW*.16; model.y=cssH*.52; model.vx=SPEEDS[model.speedKey]; model.vy=0; model.running=false; model.paused=false; model.pointer=null; model.pinned=false; model.trail=[]; model.releasePoints=[]; model.time=0; model.edge=false; startBtn.textContent="Start"; status.textContent="Bereit – starte den Versuch."; hint.classList.remove("hidden"); syncDragUI(); updateReadout(SPEEDS[model.speedKey],0); draw(); }
+  function worldPointer(e){ const r=canvas.getBoundingClientRect(); return {x:clamp(e.clientX-r.left,0,cssW), y:clamp(e.clientY-r.top,0,cssH)}; }
+  function force(){ if(!model.pointer) return {x:0,y:0}; const dx=model.pointer.x-model.x, dy=model.pointer.y-model.y; return {x:dx*FORCE_SCALE,y:dy*FORCE_SCALE}; }
+  function step(dt){ const f=force(), ax=f.x/model.mass, ay=f.y/model.mass; model.vx += ax*dt; model.vy += ay*dt; model.x += model.vx*dt; model.y += model.vy*dt; model.time += dt; model.trail.push({x:model.x,y:model.y}); if(model.trail.length>950) model.trail.shift(); const margin=27; if(model.x<margin||model.x>cssW-margin||model.y<margin||model.y>cssH-margin){ model.x=clamp(model.x,margin,cssW-margin); model.y=clamp(model.y,margin,cssH-margin); model.running=false; model.pointer=null; model.pinned=false; model.edge=true; startBtn.textContent="Start"; status.textContent="Rand erreicht – starte einen neuen Versuch."; syncDragUI(); } updateReadout(Math.hypot(model.vx,model.vy),Math.hypot(f.x,f.y)); }
+  function updateReadout(v,f){ speedOut.textContent=(v/45).toFixed(2).replace(".",",")+" m/s"; forceOut.textContent=(f/45).toFixed(2).replace(".",",")+" N"; }
+  function loop(t){ if(!last) last=t; const frame=Math.min(.05,(t-last)/1000); last=t; if(model.running&&!model.paused){ accumulator+=frame; while(accumulator>=1/120){step(1/120); accumulator-=1/120;} draw(); } requestAnimationFrame(loop); }
+  function arrow(x1,y1,x2,y2,color,width=3){ const a=Math.atan2(y2-y1,x2-x1), len=Math.hypot(x2-x1,y2-y1); if(len<2)return; const head=Math.min(10,Math.max(4,len*.45)); ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(a-.45),y2-head*Math.sin(a-.45));ctx.lineTo(x2-head*Math.cos(a+.45),y2-head*Math.sin(a+.45));ctx.closePath();ctx.fill(); }
+  function draw(){ if(!cssW||!cssH)return; ctx.clearRect(0,0,cssW,cssH); ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cssW,cssH); ctx.strokeStyle="#ebebef";ctx.lineWidth=1; for(let x=30;x<cssW;x+=42){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cssH);ctx.stroke()} for(let y=24;y<cssH;y+=42){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cssW,y);ctx.stroke()}
+    if(model.trail.length>1){ctx.lineWidth=2;ctx.lineCap="round";for(let i=1;i<model.trail.length;i++){const p=model.trail[i-1],q=model.trail[i];ctx.strokeStyle=`rgba(23,107,115,${.08+.55*i/model.trail.length})`;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}
+    for(const rp of model.releasePoints){ctx.fillStyle="#ffffff";ctx.strokeStyle="#176b73";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(rp.x,rp.y,5.5,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#176b73";ctx.beginPath();ctx.arc(rp.x,rp.y,2,0,Math.PI*2);ctx.fill();}
+    if(model.pointer){
+      ctx.strokeStyle="rgba(200,91,80,.28)";ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(model.x,model.y);ctx.lineTo(model.pointer.x,model.pointer.y);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle=model.pinned?"#c85b50":"#c85b5088";ctx.lineWidth=model.pinned?2.5:1.8;if(!model.pinned)ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(model.pointer.x,model.pointer.y,9,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      if(model.pinned){ctx.fillStyle="#c85b50";ctx.beginPath();ctx.arc(model.pointer.x,model.pointer.y,3,0,Math.PI*2);ctx.fill();}
+      const f=force(), mag=Math.hypot(f.x,f.y), fl=forceArrowLength(mag);
+      if(fl>=2) arrow(model.x,model.y,model.x+f.x/mag*fl,model.y+f.y/mag*fl,"#c85b50",3);
+    }
+    if(model.showVelocity){const m=Math.hypot(model.vx,model.vy), vl=velocityArrowLength(m); if(vl>=2) arrow(model.x,model.y,model.x+model.vx/m*vl,model.y+model.vy/m*vl,"#2b9aa0",3);}
+    ctx.fillStyle="#176b73";ctx.beginPath();ctx.arc(model.x,model.y,12,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ffffff80";ctx.beginPath();ctx.arc(model.x-4,model.y-4,4,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#0e4e55";ctx.lineWidth=2;ctx.stroke();
+  }
+  canvas.addEventListener("pointerdown",e=>{
+    if(!model.running||model.paused)return;
+    e.preventDefault();
+    hint.classList.add("hidden");
+    if(model.dragMode==="pin"){
+      if(model.pinned&&model.pointer){ releasePinPoint(); return; }
+      model.pointer=worldPointer(e); model.pinned=true; syncDragUI();
+      status.textContent="Fester Zugpunkt aktiv – erneut tippen oder „Zugpunkt loslassen“ löst den Ball.";
+      draw(); return;
+    }
+    canvas.setPointerCapture(e.pointerId); model.pointer=worldPointer(e);
+  });
+  canvas.addEventListener("pointermove",e=>{ if(model.dragMode==="free"&&model.pointer){model.pointer=worldPointer(e);e.preventDefault();} });
+  function release(e){
+    if(model.dragMode==="pin")return;
+    if(model.pointer){
+      if(model.running&&!model.paused) markRelease();
+      model.pointer=null;
+      if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+      draw();
+    }
+  }
+  canvas.addEventListener("pointerup",release);canvas.addEventListener("pointercancel",release);canvas.addEventListener("lostpointercapture",()=>{if(model.dragMode==="free"&&model.pointer){if(model.running&&!model.paused)markRelease();model.pointer=null;draw();}});
+  startBtn.addEventListener("click",()=>{ if(model.edge){reset();return;} model.running=!model.running; model.paused=false; if(model.running) hint.classList.add("hidden"); startBtn.textContent=model.running?"Pause":"Start"; status.textContent=model.running?(model.dragMode==="pin"?"Tippe auf die Fläche, um einen festen Zugpunkt zu setzen.":"Ziehe mit Finger oder Maus in die gewünschte Richtung."):"Pausiert – beim Fortsetzen beginnt keine alte Kraft automatisch."; if(!model.running){model.pointer=null;model.pinned=false;syncDragUI();draw();} });
+  resetBtn.addEventListener("click",reset);
+  releasePinBtn.addEventListener("click",releasePinPoint);
+  document.querySelectorAll("[data-speed]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-speed]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");model.speedKey=b.dataset.speed;status.textContent=model.running?"Neue Startgeschwindigkeit gilt beim Neustart.":"Startgeschwindigkeit gewählt – starte den Versuch.";}));
+  document.querySelectorAll("[data-drag]").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll("[data-drag]").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+    model.dragMode=b.dataset.drag;
+    if(model.dragMode==="free"&&model.pinned){model.pointer=null;model.pinned=false;}
+    syncDragUI();
+    status.textContent=model.dragMode==="pin"?(model.running?"Fester Zugpunkt gewählt – tippe auf die Fläche, um den Mittelpunkt zu setzen.":"Fester Zugpunkt gewählt – starte den Versuch und tippe dann auf die Fläche."):(model.running?"Freier Zug aktiv – halte die Fläche gedrückt und ziehe.":"Freier Zug gewählt – starte den Versuch.");
+    draw();
+  }));
+  velocityToggle.addEventListener("click",()=>{model.showVelocity=!model.showVelocity;velocityToggle.setAttribute("aria-pressed",String(model.showVelocity));velocityToggle.textContent=model.showVelocity?"Geschwindigkeitspfeil ausblenden":"Geschwindigkeitspfeil einblenden";draw();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){model.pointer=null;model.pinned=false;syncDragUI();if(model.running){model.running=false;startBtn.textContent="Start";status.textContent="Pausiert, weil das Fenster verlassen wurde.";}}});
+  window.addEventListener("resize",resize); resize(); reset(); requestAnimationFrame(loop);
+  window.__zentripetalkraft = { getState:()=>({...model, trailLength:model.trail.length, releaseCount:model.releasePoints.length}), setPointer:(x,y)=>{model.pointer={x,y}}, forceArrowLength, velocityArrowLength, releasePin:releasePinPoint, step:(dt)=>step(dt), reset };
 })();
 </script>
 </body>
